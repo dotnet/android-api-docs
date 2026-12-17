@@ -1702,9 +1702,9 @@
           <para>Note that in right-to-left runs, this mapping places
             second surrogates before first ones (which is generally a bad idea)
             and combining characters before base characters.
-            Use of <c>{@link #writeReordered}</c>, optionally with the
-            <c>{@link #KEEP_BASE_COMBINING}</c> option can be considered instead
-            of using the mapping, in order to avoid these issues.</para>
+            Use of <see cref="M:Android.Icu.Text.Bidi.WriteReordered(Android.Icu.Text.BidiOptions)" />, optionally with the
+            <see cref="F:Android.Icu.Text.Bidi.KeepBaseCombining" /> option cast to <see cref="T:Android.Icu.Text.BidiOptions" />,
+            can be considered instead of using the mapping, in order to avoid these issues.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/text/Bidi#getLogicalMap()" title="Reference documentation">Java documentation for <code>android.icu.text.Bidi.getLogicalMap()</code>.</a>
@@ -2154,9 +2154,9 @@
           <para>Note that in right-to-left runs, this mapping places
             second surrogates before first ones (which is generally a bad idea)
             and combining characters before base characters.
-            Use of <c>{@link #writeReordered}</c>, optionally with the
-            <c>{@link #KEEP_BASE_COMBINING}</c> option can be considered instead
-            of using the mapping, in order to avoid these issues.</para>
+            Use of <see cref="M:Android.Icu.Text.Bidi.WriteReordered(Android.Icu.Text.BidiOptions)" />, optionally with the
+            <see cref="F:Android.Icu.Text.Bidi.KeepBaseCombining" /> option cast to <see cref="T:Android.Icu.Text.BidiOptions" />,
+            can be considered instead of using the mapping, in order to avoid these issues.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/text/Bidi#getVisualIndex(int)" title="Reference documentation">Java documentation for <code>android.icu.text.Bidi.getVisualIndex(int)</code>.</a>
@@ -2272,33 +2272,32 @@
             <see cref="M:Android.Icu.Text.Bidi.CountRuns" /> is normally called
             before the runs are retrieved.</para>
           <para>Example:</para>
-          <code lang="text/java">Bidi bidi = new Bidi();
-             String text = "abc 123 DEFG xyz";
-             bidi.setPara(text, Bidi.RTL, null);
-             int i, count=bidi.countRuns(), logicalStart, visualIndex=0, length;
-             BidiRun run;
-             for (i = 0; i &lt; count; ++i) {
-                 run = bidi.getVisualRun(i);
-                 logicalStart = run.getStart();
-                 length = run.getLength();
-                 if (Bidi.LTR == run.getEmbeddingLevel()) {
-                     do { // LTR
-                         show_char(text.charAt(logicalStart++), visualIndex++);
-                     } while (--length &gt; 0);
-                 } else {
-                     logicalStart += length;  // logicalLimit
-                     do { // RTL
-                         show_char(text.charAt(--logicalStart), visualIndex++);
-                     } while (--length &gt; 0);
-                 }
-             }
-            </code>
+          <code lang="csharp">using var bidi = new Android.Icu.Text.Bidi();
+string text = "abc 123 DEFG xyz";
+bidi.SetPara(text, Android.Icu.Text.Bidi.Rtl, null);
+int count = bidi.CountRuns();
+var visual = new System.Text.StringBuilder(text.Length);
+for (int i = 0; i &lt; count; i++)
+{
+    using var run = bidi.GetVisualRun(i)!;
+    if (run.IsEvenRun)
+    {
+        for (int j = run.Start; j &lt; run.Limit; j++)
+            visual.Append(text[j]);
+    }
+    else
+    {
+        for (int j = run.Limit - 1; j &gt;= run.Start; j--)
+            visual.Append(text[j]);
+    }
+}
+System.Console.WriteLine(visual.ToString());</code>
           <para>Note that in right-to-left runs, code like this places
             second surrogates before first ones (which is generally a bad idea)
             and combining characters before base characters.</para>
-          <para>Use of <c>{@link #writeReordered}</c>, optionally with the
-            <c>{@link #KEEP_BASE_COMBINING}</c> option, can be considered in
-            order to avoid these issues.</para>
+          <para>Use of <see cref="M:Android.Icu.Text.Bidi.WriteReordered(Android.Icu.Text.BidiOptions)" />, optionally with the
+            <see cref="F:Android.Icu.Text.Bidi.KeepBaseCombining" /> option cast to <see cref="T:Android.Icu.Text.BidiOptions" />,
+            can be considered in order to avoid these issues.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/text/Bidi#getVisualRun(int)" title="Reference documentation">Java documentation for <code>android.icu.text.Bidi.getVisualRun(int)</code>.</a>
