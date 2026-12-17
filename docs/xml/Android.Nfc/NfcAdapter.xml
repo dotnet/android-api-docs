@@ -2077,8 +2077,8 @@
           <para>Helper to get the default NFC Adapter.</para>
           <para>Most Android devices will only have one NFC Adapter (NFC Controller).</para>
           <para>This helper is the equivalent of:</para>
-          <code lang="text/java">NfcManager manager = (NfcManager) context.getSystemService(Context.NFC_SERVICE);
-            NfcAdapter adapter = manager.getDefaultAdapter();</code>
+          <code lang="csharp">var manager = context.GetSystemService(Context.NfcService) as NfcManager;
+            NfcAdapter? adapter = manager?.DefaultAdapter;</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/nfc/NfcAdapter#getDefaultAdapter(android.content.Context)" title="Reference documentation">Java documentation for <code>android.nfc.NfcAdapter.getDefaultAdapter(android.content.Context)</code>.</a>
@@ -3338,10 +3338,14 @@
             </code>
           <para>Example usage in an Activity that requires to disable poll,
             keep current listen technologies:</para>
-          <code lang="text/java">protected void onResume() {
-                mNfcAdapter = NfcAdapter.getDefaultAdapter(getApplicationContext());
-                mNfcAdapter.setDiscoveryTechnology(this,
-                    NfcAdapter.FLAG_READER_DISABLE, NfcAdapter.FLAG_LISTEN_KEEP);
+          <code lang="csharp">protected override void OnResume()
+            {
+                base.OnResume();
+                if (OperatingSystem.IsAndroidVersionAtLeast(35))
+                {
+                    var nfcAdapter = NfcAdapter.GetDefaultAdapter(ApplicationContext);
+                    nfcAdapter?.SetDiscoveryTechnology(this, NfcReaderFlags.Disable, NfcListenFlags.Keep);
+                }
             }</code>
           <para>
             <format type="text/html">
