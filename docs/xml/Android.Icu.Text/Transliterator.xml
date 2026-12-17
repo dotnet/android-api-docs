@@ -37,13 +37,13 @@
         <c>Transliterator</c> is an abstract class that transliterates text from one format to another. The most common
             kind of transliterator is a script, or alphabet, transliterator. For example, a Russian to Latin transliterator
             changes Russian text written in Cyrillic characters to phonetically equivalent Latin characters. It does not
-            &lt;em&gt;translate&lt;/em&gt; Russian to English! Transliteration, unlike translation, operates on characters, without reference
+            <i>translate</i> Russian to English! Transliteration, unlike translation, operates on characters, without reference
             to the meanings of words and sentences.</para>
       <para>Although script conversion is its most common use, a transliterator can actually perform a more general class of
             tasks. In fact, <c>Transliterator</c> defines a very general API which specifies only that a segment of the
             input text is replaced by new text. The particulars of this conversion are determined entirely by subclasses of
             <c>Transliterator</c>.</para>
-      <para>&lt;b&gt;Transliterators are stateless&lt;/b&gt;</para>
+      <para><b>Transliterators are stateless</b></para>
       <para>
         <c>Transliterator</c> objects are <i>stateless</i>; they retain no information between calls to
             <c>transliterate()</c>. As a result, threads may share transliterators without synchronizing them. This might
@@ -51,7 +51,7 @@
             transliterations by delaying the replacement of text until it is known that no other replacements are possible. In
             other words, although the <c>Transliterator</c> objects are stateless, the source text itself embodies all the
             needed information, and delayed operation allows arbitrary complexity.</para>
-      <para>&lt;b&gt;Batch transliteration&lt;/b&gt;</para>
+      <para><b>Batch transliteration</b></para>
       <para>The simplest way to perform transliteration is all at once, on a string of existing text. This is referred to as
             <i>batch</i> transliteration. For example, given a string <c>input</c> and a transliterator <c>t</c>,
             the call</para>
@@ -59,8 +59,8 @@
       <para>will transliterate it and return the result. Other methods allow the client to specify a substring to be
             transliterated and to use <see cref="T:Android.Icu.Text.IReplaceable" /> objects instead of strings, in order to preserve out-of-band
             information (such as text styles).</para>
-      <para>&lt;b&gt;Keyboard transliteration&lt;/b&gt;</para>
-      <para>Somewhat more involved is &lt;em&gt;keyboard&lt;/em&gt;, or incremental transliteration. This is the transliteration of text that
+      <para><b>Keyboard transliteration</b></para>
+      <para>Somewhat more involved is <i>keyboard</i>, or incremental transliteration. This is the transliteration of text that
             is arriving from some source (typically the user's keyboard) one character at a time, or in some other piecemeal
             fashion.</para>
       <para>In keyboard transliteration, a <c>Replaceable</c> buffer stores the text. As text is inserted, as much as
@@ -92,7 +92,7 @@ t&gt;{tau}</code>
             client code knows that no more characters are forthcoming, perhaps because the user has performed some input
             termination operation, then it should call <see cref="M:Android.Icu.Text.Transliterator.FinishTransliteration(Android.Icu.Text.IReplaceable,Android.Icu.Text.Transliterator.Position)" /> to complete any pending
             transliterations.</para>
-      <para>&lt;b&gt;Inverses&lt;/b&gt;</para>
+      <para><b>Inverses</b></para>
       <para>Pairs of transliterators may be inverses of one another. For example, if transliterator <b>A</b> transliterates
             characters by incrementing their Unicode value (so "abc" -&gt; "def"), and transliterator <b>B</b> decrements character
             values, then <b>A</b> is an inverse of <b>B</b> and vice versa. If we compose <b>A</b> with <b>B</b> in a compound
@@ -111,7 +111,7 @@ t&gt;{tau}</code>
       <para>so <b>AB</b> composed with <b>BA</b> is not the identity. Nonetheless, <b>BA</b> may be usefully considered to be
             <b>AB</b>'s inverse, and it is on this basis that <b>AB</b>.<see cref="P:Android.Icu.Text.Transliterator.Inverse" /> could legitimately return
             <b>BA</b>.</para>
-      <para>&lt;b&gt;Filtering&lt;/b&gt;</para>
+      <para><b>Filtering</b></para>
       <para>Each transliterator has a filter, which restricts changes to those characters selected by the filter. The
             filter affects just the characters that are changed -- the characters outside of the filter are still part of the
             context for the filter. For example, in the following even though 'x' is filtered out, and doesn't convert to y, it does affect the conversion of 'a'.</para>
@@ -120,31 +120,30 @@ using var tempTrans = Android.Icu.Text.Transliterator.CreateFromRules("temp", ru
 tempTrans.Filter = new Android.Icu.Text.UnicodeSet("[a]");
 string? tempResult = tempTrans.Transliterate("xa");
 // results in "xb"</code>
-      <para>&lt;b&gt;IDs and display names&lt;/b&gt;</para>
-      <para>A transliterator is designated by a short identifier string or &lt;em&gt;ID&lt;/em&gt;. IDs follow the format
-            &lt;em&gt;source-destination&lt;/em&gt;, where &lt;em&gt;source&lt;/em&gt; describes the entity being replaced, and &lt;em&gt;destination&lt;/em&gt;
-            describes the entity replacing &lt;em&gt;source&lt;/em&gt;. The entities may be the names of scripts, particular sequences of
+      <para><b>IDs and display names</b></para>
+      <para>A transliterator is designated by a short identifier string or <i>ID</i>. IDs follow the format
+            <i>source-destination</i>, where <i>source</i> describes the entity being replaced, and <i>destination</i>
+            describes the entity replacing <i>source</i>. The entities may be the names of scripts, particular sequences of
             characters, or whatever else it is that the transliterator converts to or from. For example, a transliterator from
             Russian to Latin might be named "Russian-Latin". A transliterator from keyboard escape sequences to Latin-1
             characters might be named "KeyboardEscape-Latin1". By convention, system entity names are in English, with the
             initial letters of words capitalized; user entity names may follow any format so long as they do not contain dashes.</para>
       <para>In addition to programmatic IDs, transliterator objects have display names for presentation in user interfaces,
             returned by <c>GetDisplayName</c>.</para>
-      <para>&lt;b&gt;Composed transliterators&lt;/b&gt;</para>
-      <para>In addition to built-in system transliterators like "Latin-Greek", there are also built-in &lt;em&gt;composed&lt;/em&gt;
+      <para><b>Composed transliterators</b></para>
+      <para>In addition to built-in system transliterators like "Latin-Greek", there are also built-in <i>composed</i>
             transliterators. These are implemented by composing two or more component transliterators. For example, if we have
             scripts "A", "B", "C", and "D", and we want to transliterate between all pairs of them, then we need to write 12
             transliterators: "A-B", "A-C", "A-D", "B-A",..., "D-A", "D-B", "D-C". If it is possible to convert all scripts to an
             intermediate script "M", then instead of writing 12 rule sets, we only need to write 8: "A~M", "B~M", "C~M", "D~M",
-            "M~A", "M~B", "M~C", "M~D". (This might not seem like a big win, but it's really 2&lt;em&gt;n&lt;/em&gt; vs. &lt;em&gt;n&lt;/em&gt;
-            &lt;sup&gt;2&lt;/sup&gt; - &lt;em&gt;n&lt;/em&gt;, so as &lt;em&gt;n&lt;/em&gt; gets larger the gain becomes significant. With 9 scripts, it's 18 vs. 72
+            "M~A", "M~B", "M~C", "M~D". (This might not seem like a big win, but it's really 2<i>n</i> vs. <i>n</i>^2 - <i>n</i>, so as <i>n</i> gets larger the gain becomes significant. With 9 scripts, it's 18 vs. 72
             rule sets, a big difference.) Note the use of "~" rather than "-" for the script separator here; this indicates that
             the given transliterator is intended to be composed with others, rather than be used as is.</para>
       <para>Composed transliterators can be instantiated as usual. For example, the system transliterator "Devanagari-Gujarati"
             is a composed transliterator built internally as "Devanagari~InterIndic;InterIndic~Gujarati". When this
             transliterator is instantiated, it appears externally to be a standard transliterator (e.g., <see cref="P:Android.Icu.Text.Transliterator.ID" /> returns
             "Devanagari-Gujarati").</para>
-      <para>&lt;b&gt;Rule syntax&lt;/b&gt;</para>
+      <para><b>Rule syntax</b></para>
       <para>A set of rules determines how to perform translations.
             Rules within a rule set are separated by semicolons (';').
             To include a literal semicolon, prefix it with a backslash ('\').
@@ -1461,12 +1460,10 @@ $x 1    &gt; 2;   # match '1' after a-z or at the start
             meta-information.</para>
           <para>Warning. You might expect an empty filter to always produce an empty target.
             However, consider the following:</para>
-          <code lang="text/java">[Pp]{}[\u03A3\u03C2\u03C3\u03F7\u03F8\u03FA\u03FB] &gt; \';
-            </code>
+          <code lang="text">[Pp]{}[\u03A3\u03C2\u03C3\u03F7\u03F8\u03FA\u03FB] &gt; \';</code>
           <para>With a filter of [], you still get some elements in the target set, because this rule will still match. It could
             be recast to the following if it were important.</para>
-          <code lang="text/java">[Pp]{([\u03A3\u03C2\u03C3\u03F7\u03F8\u03FA\u03FB])} &gt; \' | $1;
-            </code>
+          <code lang="text">[Pp]{([\u03A3\u03C2\u03C3\u03F7\u03F8\u03FA\u03FB])} &gt; \' | $1;</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/text/Transliterator#getTargetSet()" title="Reference documentation">Java documentation for <code>android.icu.text.Transliterator.getTargetSet()</code>.</a>

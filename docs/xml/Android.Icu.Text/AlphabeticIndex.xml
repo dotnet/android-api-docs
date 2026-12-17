@@ -52,16 +52,15 @@
       <para>AlphabeticIndex supports the creation of a UI index appropriate for a given language.
             It can support either direct use, or use with a client that doesn't support localized collation.
             The following is an example of what an index might look like in a UI:</para>
-      <code lang="text/java">&lt;b&gt;... A B C D E F G H I J K L M N O P Q R S T U V W X Y Z  ...&lt;/b&gt;
-            
-             &lt;b&gt;A&lt;/b&gt;
-                Addison
-                Albertson
-                Azensky
-             &lt;b&gt;B&lt;/b&gt;
-                Baecker
-             ...
-            </code>
+      <code lang="text">... A B C D E F G H I J K L M N O P Q R S T U V W X Y Z  ...
+
+A
+   Addison
+   Albertson
+   Azensky
+B
+   Baecker
+...</code>
       <para>The class can generate a list of labels for use as a UI "index", that is, a list of
             clickable characters (or character sequences) that allow the user to see a segment
             (bucket) of a larger "target" list. That is, each label corresponds to a bucket in
@@ -107,30 +106,38 @@ foreach (AlphabeticIndex.Bucket bucket in index.ToEnumerable&lt;AlphabeticIndex.
       <para>The caller can build different UIs using this class.
             For example, an index character could be omitted or grayed-out
             if its bucket is empty. Small buckets could also be combined based on size, such as:</para>
-      <code lang="text/java">&lt;b&gt;... A-F G-N O-Z ...&lt;/b&gt;
-            </code>
+      <code lang="text">... A-F G-N O-Z ...</code>
       <para><b>Client Support</b></para>
       <para>Callers can also use the <see cref="T:Android.Icu.Text.AlphabeticIndex.ImmutableIndex" />, or the AlphabeticIndex itself,
             to support sorting on a client that doesn't support AlphabeticIndex functionality.</para>
       <para>The ImmutableIndex is both immutable and thread-safe.
             The corresponding AlphabeticIndex methods are not thread-safe because
-            they "lazily" build the index buckets.
-            &lt;ul&gt;
-            &lt;li&gt;ImmutableIndex.getBucket(index) provides random access to all
-                buckets and their labels and label types.
-            &lt;li&gt;AlphabeticIndex.getBucketLabels() or the bucket iterator on either class
-                can be used to get a list of the labels,
-                such as "...", "A", "B",..., and send that list to the client.
-            &lt;li&gt;When the client has a new name, it sends that name to the server.
+            they "lazily" build the index buckets.</para>
+      <list type="bullet">
+        <item>
+          <description>ImmutableIndex.getBucket(index) provides random access to all
+            buckets and their labels and label types.</description>
+        </item>
+        <item>
+          <description>AlphabeticIndex.getBucketLabels() or the bucket iterator on either class
+            can be used to get a list of the labels,
+            such as "...", "A", "B",..., and send that list to the client.</description>
+        </item>
+        <item>
+          <description>When the client has a new name, it sends that name to the server.
             The server needs to call the following methods,
-            and communicate the bucketIndex and collationKey back to the client.</para>
-      <code lang="text/java">int bucketIndex = index.getBucketIndex(name);
-            String label = immutableIndex.getBucket(bucketIndex).getLabel();  // optional
-            RawCollationKey collationKey = collator.getRawCollationKey(name, null);
-            </code>
-      <para>&lt;li&gt;The client would put the name (and associated information) into its bucket for bucketIndex. The collationKey is a
-            sequence of bytes that can be compared with a binary compare, and produce the right localized result.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+            and communicate the bucketIndex and collationKey back to the client.</description>
+        </item>
+      </list>
+      <code lang="csharp">int bucketIndex = index.GetBucketIndex(name);
+string label = immutableIndex.GetBucket(bucketIndex)!.Label!;  // optional
+byte[] collationKey = collator.GetCollationKey(name)!.ToByteArray()!;</code>
+      <list type="bullet">
+        <item>
+          <description>The client would put the name (and associated information) into its bucket for bucketIndex. The collationKey is a
+            sequence of bytes that can be compared with a binary compare, and produce the right localized result.</description>
+        </item>
+      </list>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/icu/text/AlphabeticIndex" title="Reference documentation">Java documentation for <code>android.icu.text.AlphabeticIndex</code>.</a>
@@ -698,8 +705,8 @@ foreach (AlphabeticIndex.Bucket bucket in index.ToEnumerable&lt;AlphabeticIndex.
         <remarks>
           <para>Get a clone of the collator used internally. Note that for performance reasons, the clone is only done once, and
             then stored. The next time it is accessed, the same instance is returned.</para>
-          <para>&lt;b&gt;<i>Don't use this method across threads if you are changing the settings on the collator, at least not without
-            synchronizing.</i>&lt;/b&gt;</para>
+          <para><b><i>Don't use this method across threads if you are changing the settings on the collator, at least not without
+            synchronizing.</i></b></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/text/AlphabeticIndex#getCollator()" title="Reference documentation">Java documentation for <code>android.icu.text.AlphabeticIndex.getCollator()</code>.</a>

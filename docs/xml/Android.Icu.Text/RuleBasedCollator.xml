@@ -47,36 +47,36 @@
             <see href="http://www.unicode.org/reports/tr35/tr35-collation.html#Root_Collation">CLDR root sort order</see>.</para>
       <para>For information about the collation rule syntax and details about customization, please refer to the <see href="https://unicode-org.github.io/icu/userguide/collation/customization">Collation customization</see>
             section of the User Guide.</para>
-      <para><b>Note</b> that there are some differences between the Collation rule syntax used in Java and ICU4J:
-            
-            &lt;ul&gt;
-            &lt;li&gt;According to the JDK documentation: &lt;br&gt;
+      <para><b>Note</b> that there are some differences between the Collation rule syntax used in Java and ICU4J:</para>
+      <list type="bullet">
+        <item>
+          <description>According to the JDK documentation:
             <i>Modifier '!' : Turns on Thai/Lao vowel-consonant swapping. If this rule is in force when a Thai vowel of the range
             &#92;U0E40-&#92;U0E44 precedes a Thai consonant of the range &#92;U0E01-&#92;U0E2E OR a Lao vowel of the range
             &#92;U0EC0-&#92;U0EC4 precedes a Lao consonant of the range &#92;U0E81-&#92;U0EAE then the vowel is placed after the
             consonant for collation purposes.
-            &lt;br&gt;
-            If a rule is without the modifier '!', the Thai/Lao vowel-consonant swapping is not turned on.
-            </i>&lt;br&gt;
+            If a rule is without the modifier '!', the Thai/Lao vowel-consonant swapping is not turned on.</i>
             ICU4J's RuleBasedCollator does not support turning off the Thai/Lao vowel-consonant swapping, since the UCA clearly
-            states that it has to be supported to ensure a correct sorting order. If a '!' is encountered, it is ignored.&lt;/li&gt;
-            &lt;li&gt;As mentioned in the documentation of the base class Collator, compatibility decomposition mode is not supported.&lt;/li&gt;
-            &lt;/ul&gt;</para>
+            states that it has to be supported to ensure a correct sorting order. If a '!' is encountered, it is ignored.</description>
+        </item>
+        <item>
+          <description>As mentioned in the documentation of the base class Collator, compatibility decomposition mode is not supported.</description>
+        </item>
+      </list>
       <para><b>Examples</b></para>
-      <para>Creating Customized RuleBasedCollators: &lt;blockquote&gt;</para>
-      <code lang="text/java">String simple = "&amp; a &lt; b &lt; c &lt; d";
-            RuleBasedCollator simpleCollator = new RuleBasedCollator(simple);
-            
-            String norwegian = "&amp; a , A &lt; b , B &lt; c , C &lt; d , D &lt; e , E "
-                               + "&lt; f , F &lt; g , G &lt; h , H &lt; i , I &lt; j , "
-                               + "J &lt; k , K &lt; l , L &lt; m , M &lt; n , N &lt; "
-                               + "o , O &lt; p , P &lt; q , Q &lt;r , R &lt;s , S &lt; "
-                               + "t , T &lt; u , U &lt; v , V &lt; w , W &lt; x , X "
-                               + "&lt; y , Y &lt; z , Z &lt; &#92;u00E5 = a&#92;u030A "
-                               + ", &#92;u00C5 = A&#92;u030A ; aa , AA &lt; &#92;u00E6 "
-                               + ", &#92;u00C6 &lt; &#92;u00F8 , &#92;u00D8";
-            RuleBasedCollator norwegianCollator = new RuleBasedCollator(norwegian);
-            </code>
+      <para>Creating Customized RuleBasedCollators:</para>
+      <code lang="csharp">string simple = "&amp; a &lt; b &lt; c &lt; d";
+RuleBasedCollator simpleCollator = new RuleBasedCollator(simple);
+
+string norwegian = "&amp; a , A &lt; b , B &lt; c , C &lt; d , D &lt; e , E "
+                   + "&lt; f , F &lt; g , G &lt; h , H &lt; i , I &lt; j , "
+                   + "J &lt; k , K &lt; l , L &lt; m , M &lt; n , N &lt; "
+                   + "o , O &lt; p , P &lt; q , Q &lt;r , R &lt;s , S &lt; "
+                   + "t , T &lt; u , U &lt; v , V &lt; w , W &lt; x , X "
+                   + "&lt; y , Y &lt; z , Z &lt; \u00E5 = a\u030A "
+                   + ", \u00C5 = A\u030A ; aa , AA &lt; \u00E6 "
+                   + ", \u00C6 &lt; \u00F8 , \u00D8";
+RuleBasedCollator norwegianCollator = new RuleBasedCollator(norwegian);</code>
       <para>Concatenating rules to combine <c>Collator</c>s:</para>
       <code lang="csharp">// Create an en_US Collator object
 RuleBasedCollator en_USCollator = (RuleBasedCollator)
@@ -99,32 +99,30 @@ string addRules = "&amp; C &lt; ch, cH, Ch, CH";
 RuleBasedCollator myCollator =
     new RuleBasedCollator(en_USCollator.Rules + addRules);
 // myCollator contains the new rules</code>
-      <para>How to change the order of non-spacing accents: &lt;blockquote&gt;</para>
-      <code lang="text/java">// old rule with main accents
-            String oldRules = "= &#92;u0301 ; &#92;u0300 ; &#92;u0302 ; &#92;u0308 "
-                            + "; &#92;u0327 ; &#92;u0303 ; &#92;u0304 ; &#92;u0305 "
-                            + "; &#92;u0306 ; &#92;u0307 ; &#92;u0309 ; &#92;u030A "
-                            + "; &#92;u030B ; &#92;u030C ; &#92;u030D ; &#92;u030E "
-                            + "; &#92;u030F ; &#92;u0310 ; &#92;u0311 ; &#92;u0312 "
-                            + "&lt; a , A ; ae, AE ; &#92;u00e6 , &#92;u00c6 "
-                            + "&lt; b , B &lt; c, C &lt; e, E &amp; C &lt; d , D";
-            // change the order of accent characters
-            String addOn = "&amp; &#92;u0300 ; &#92;u0308 ; &#92;u0302";
-            RuleBasedCollator myCollator = new RuleBasedCollator(oldRules + addOn);
-            </code>
+      <para>How to change the order of non-spacing accents:</para>
+      <code lang="csharp">// old rule with main accents
+string oldRules = "= \u0301 ; \u0300 ; \u0302 ; \u0308 "
+                + "; \u0327 ; \u0303 ; \u0304 ; \u0305 "
+                + "; \u0306 ; \u0307 ; \u0309 ; \u030A "
+                + "; \u030B ; \u030C ; \u030D ; \u030E "
+                + "; \u030F ; \u0310 ; \u0311 ; \u0312 "
+                + "&lt; a , A ; ae, AE ; \u00e6 , \u00c6 "
+                + "&lt; b , B &lt; c, C &lt; e, E &amp; C &lt; d , D";
+// change the order of accent characters
+string addOn = "&amp; \u0300 ; \u0308 ; \u0302";
+RuleBasedCollator myCollator = new RuleBasedCollator(oldRules + addOn);</code>
       <para>Putting in a new primary ordering before the default setting, e.g. sort English characters before or after Japanese
-            characters in the Japanese <c>Collator</c>: &lt;blockquote&gt;</para>
-      <code lang="text/java">// get en_US Collator rules
-            RuleBasedCollator en_USCollator
-                                   = (RuleBasedCollator)Collator.getInstance(Locale.US);
-            // add a few Japanese characters to sort before English characters
-            // suppose the last character before the first base letter 'a' in
-            // the English collation rule is &#92;u2212
-            String jaString = "&amp; &#92;u2212 &lt;&#92;u3041, &#92;u3042 &lt;&#92;u3043, "
-                              + "&#92;u3044";
-            RuleBasedCollator myJapaneseCollator
-                         = new RuleBasedCollator(en_USCollator.getRules() + jaString);
-            </code>
+            characters in the Japanese <c>Collator</c>:</para>
+      <code lang="csharp">// get en_US Collator rules
+RuleBasedCollator en_USCollator
+                       = (RuleBasedCollator)Collator.GetInstance(Java.Util.Locale.Us)!;
+// add a few Japanese characters to sort before English characters
+// suppose the last character before the first base letter 'a' in
+// the English collation rule is \u2212
+string jaString = "&amp; \u2212 &lt;\u3041, \u3042 &lt;\u3043, "
+                  + "\u3044";
+RuleBasedCollator myJapaneseCollator
+             = new RuleBasedCollator(en_USCollator.Rules + jaString);</code>
       <para>This class is not subclassable</para>
       <para>
         <format type="text/html">

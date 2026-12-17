@@ -1044,78 +1044,80 @@ Console.WriteLine("Date Time in new Pattern: " + format.Format(date));
         <remarks>
           <para>Return the best pattern matching the input skeleton. It is guaranteed to have all of the fields in the skeleton.</para>
           <para>Example code:</para>
-          <code lang="text/java">import java.util.Date;
+          <code lang="csharp">using System;
 
-import android.icu.text.DateFormat;
-import android.icu.text.DateTimePatternGenerator;
-import android.icu.text.SimpleDateFormat;
-import android.icu.util.GregorianCalendar;
-import android.icu.util.TimeZone;
-import android.icu.util.ULocale;
-...
-final String[] skeletons = {
-        "yQQQQ", // year + full name of quarter, i.e., 4th quarter 1999
-        "yMMMM", // year + full name of month, i.e., October 1999
-        "MMMMd", // full name of month + day of the month, i.e., October 25
-        "hhmm",  // 12-hour-cycle format, i.e., 1:32 PM
-        "jjmm"   // preferred hour format for the given locale, i.e., 24-hour-cycle format for fr_FR
-};
-final ULocale[] locales = {
-        new ULocale ("en_US"),
-        new ULocale ("fr_FR"),
-        new ULocale ("zh_CN"),
-};
-DateTimePatternGenerator dtfg = null;
-Date date= new GregorianCalendar(1999,9,13,23,58,59).getTime();
-System.out.printf("%-20s%-35s%-35s%-35s\n\n", "Skeleton", "en_US", "fr_FR","zh_CN");
-for (String skeleton:skeletons) {
-    System.out.printf("%-20s", skeleton);
-    for (ULocale locale:locales) {
-        // create a DateTimePatternGenerator instance for given locale
-        dtfg = DateTimePatternGenerator.getInstance(locale);
-        // use getBestPattern method to get the best pattern for the given skeleton
-        String pattern = dtfg.getBestPattern(skeleton);
-        // Constructs a SimpleDateFormat with the best pattern generated above and the given locale
-        SimpleDateFormat sdf = new SimpleDateFormat(pattern, locale);
-        // Get the format of the given date
-        System.out.printf("%-35s",sdf.format(date));
-    }
-    System.out.println("\n");
-}
-/** output of the sample code:
- *************************************************************************************************************
-   Skeleton            en_US                              fr_FR                              zh_CN
-   yQQQQ               4th quarter 1999                   4e trimestre 1999                  1999&#x5e74;&#x7b2c;&#x56db;&#x5b63;&#x5ea6;
-   yMMMM               October 1999                       octobre 1999                       1999&#x5e74;10&#x6708;
-   MMMMd               October 13                         13 octobre                         10&#x6708;13&#x65e5;
-   hhmm                11:58 PM                           11:58 PM                           &#x4e0b;&#x5348;11:58
-   jjmm                11:58 PM                           23:58                              &#x4e0b;&#x5348;11:58
- **************************************************************************************************************/
-// Use DateTime.getPatternInstance to produce the same Date/Time format with predefined constant field value
-final String[] dtfskeleton = {
-        DateFormat.YEAR_QUARTER, // year + full name of quarter, i.e., 4th quarter 1999
-        DateFormat.YEAR_MONTH,   // year + full name of month, i.e., October 1999
-        DateFormat.MONTH_DAY     // full name of month + day of the month, i.e., October 25
-};
-System.out.printf("%-20s%-35s%-35s%-35s\n\n", "Skeleton", "en_US", "fr_FR","zh_CN");
-for (String skeleton:dtfskeleton) {
-    System.out.printf("%-20s", skeleton);
-    for (ULocale locale:locales) {
-        // Use DateFormat.getPatternInstance to get the date/time format for the locale,
-        // and apply the format to the given date
-        String df=DateFormat.getPatternInstance(skeleton,locale).format(date);
-        System.out.printf("%-35s",df);
-    }
-    System.out.println("\n");
-}
+using Android.Icu.Text;
+using Android.Icu.Util;
 
-/** output of the sample code:
- ************************************************************************************************************
- Skeleton            en_US                              fr_FR                              zh_CN
- yQQQQ               4th quarter 1999                   4e trimestre 1999                  1999&#x5e74;&#x7b2c;&#x56db;&#x5b63;&#x5ea6;
- yMMMM               October 1999                       octobre 1999                       1999&#x5e74;10&#x6708;
- MMMMd               October 13                         13 octobre                         10&#x6708;13&#x65e5;
- ************************************************************************************************************/</code>
+static class DateTimePatternGeneratorSample
+{
+    static void GetBestPatternExample()
+    {
+        string[] skeletons = {
+                "yQQQQ", // year + full name of quarter, i.e., 4th quarter 1999
+                "yMMMM", // year + full name of month, i.e., October 1999
+                "MMMMd", // full name of month + day of the month, i.e., October 25
+                "hhmm",  // 12-hour-cycle format, i.e., 1:32 PM
+                "jjmm"   // preferred hour format for the given locale, i.e., 24-hour-cycle format for fr_FR
+        };
+        ULocale[] locales = {
+                new ULocale ("en_US"),
+                new ULocale ("fr_FR"),
+                new ULocale ("zh_CN"),
+        };
+        DateTimePatternGenerator? dtfg = null;
+        Java.Util.Date date= new GregorianCalendar(1999,9,13,23,58,59).Time!;
+        Console.Write(string.Format("{0,-20}{1,-35}{2,-35}{3,-35}\n\n", "Skeleton", "en_US", "fr_FR","zh_CN"));
+        foreach (string skeleton in skeletons) {
+            Console.Write(string.Format("{0,-20}", skeleton));
+            foreach (ULocale locale in locales) {
+                // create a DateTimePatternGenerator instance for given locale
+                dtfg = DateTimePatternGenerator.GetInstance(locale)!;
+                // use getBestPattern method to get the best pattern for the given skeleton
+                string pattern = dtfg.GetBestPattern(skeleton)!;
+                // Constructs a SimpleDateFormat with the best pattern generated above and the given locale
+                SimpleDateFormat sdf = new SimpleDateFormat(pattern, locale);
+                // Get the format of the given date
+                Console.Write(string.Format("{0,-35}",sdf.Format(date)));
+            }
+            Console.WriteLine("\n");
+        }
+        /* output of the sample code:
+         *************************************************************************************************************
+           Skeleton            en_US                              fr_FR                              zh_CN
+           yQQQQ               4th quarter 1999                   4e trimestre 1999                  1999&#x5e74;&#x7b2c;&#x56db;&#x5b63;&#x5ea6;
+           yMMMM               October 1999                       octobre 1999                       1999&#x5e74;10&#x6708;
+           MMMMd               October 13                         13 octobre                         10&#x6708;13&#x65e5;
+           hhmm                11:58 PM                           11:58 PM                           &#x4e0b;&#x5348;11:58
+           jjmm                11:58 PM                           23:58                              &#x4e0b;&#x5348;11:58
+         **************************************************************************************************************/
+        // Use DateTime.getPatternInstance to produce the same Date/Time format with predefined constant field value
+        string[] dtfskeleton = {
+                Android.Icu.Text.DateFormat.YearQuarter, // year + full name of quarter, i.e., 4th quarter 1999
+                Android.Icu.Text.DateFormat.YearMonth,   // year + full name of month, i.e., October 1999
+                Android.Icu.Text.DateFormat.MonthDay     // full name of month + day of the month, i.e., October 25
+        };
+        Console.Write(string.Format("{0,-20}{1,-35}{2,-35}{3,-35}\n\n", "Skeleton", "en_US", "fr_FR","zh_CN"));
+        foreach (string skeleton in dtfskeleton) {
+            Console.Write(string.Format("{0,-20}", skeleton));
+            foreach (ULocale locale in locales) {
+                // Use DateFormat.getPatternInstance to get the date/time format for the locale,
+                // and apply the format to the given date
+                string? df=Android.Icu.Text.DateFormat.GetPatternInstance(skeleton,locale)!.Format(date);
+                Console.Write(string.Format("{0,-35}",df));
+            }
+            Console.WriteLine("\n");
+        }
+
+        /* output of the sample code:
+         ************************************************************************************************************
+         Skeleton            en_US                              fr_FR                              zh_CN
+         yQQQQ               4th quarter 1999                   4e trimestre 1999                  1999&#x5e74;&#x7b2c;&#x56db;&#x5b63;&#x5ea6;
+         yMMMM               October 1999                       octobre 1999                       1999&#x5e74;10&#x6708;
+         MMMMd               October 13                         13 octobre                         10&#x6708;13&#x65e5;
+         ************************************************************************************************************/
+    }
+}</code>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/icu/text/DateTimePatternGenerator#getBestPattern(java.lang.String)" title="Reference documentation">Android reference for <code>android.icu.text.DateTimePatternGenerator.getBestPattern</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -1444,10 +1446,9 @@ for (String skeleton:dtfskeleton) {
                        pattern. If you want to see the internal order being used,
                        supply a LinkedHashMap. If the input value is null, then a
                        LinkedHashMap is allocated.
-                       &lt;p&gt;
-                       <i>Issue: an alternate API would be to just return a list of
+                       <para><i>Issue: an alternate API would be to just return a list of
                        the skeletons, and then have a separate routine to get from
-                       skeleton to pattern.</i></param>
+                       skeleton to pattern.</i></para></param>
         <summary>Return a list of all the skeletons (in canonical form) from this class,
             and the patterns that they map to.</summary>
         <returns>the input Map containing the values.</returns>
@@ -1930,27 +1931,27 @@ for (String skeleton:dtfskeleton) {
         <remarks>
           <para>Adjusts the field types (width and subtype) of a pattern to match what is in a skeleton. That is, if you supply a pattern like "d-M H:m", and a skeleton of "MMMMddhhmm", then the input pattern is adjusted to be "dd-MMMM hh:mm". This is used internally to get the best match for the input skeleton, but can also be used externally.</para>
           <para>Example code:</para>
-          <code lang="text/java">Date date= new GregorianCalendar(1999,9,13,23,58,59).getTime();
-TimeZone zone = TimeZone.getTimeZone("Europe/Paris");
-ULocale locale = ULocale.FRANCE;
-DateTimePatternGenerator gen = DateTimePatternGenerator.getInstance(locale);
+          <code lang="csharp">Java.Util.Date date= new GregorianCalendar(1999,9,13,23,58,59).Time!;
+Android.Icu.Util.TimeZone zone = Android.Icu.Util.TimeZone.GetTimeZone("Europe/Paris")!;
+ULocale locale = ULocale.France!;
+DateTimePatternGenerator gen = DateTimePatternGenerator.GetInstance(locale)!;
 SimpleDateFormat format = new SimpleDateFormat("EEEE d MMMM y HH:mm:ss zzzz",locale);
-format.setTimeZone(zone);
-String pattern = format.toPattern();
-System.out.println("Pattern before replacement:");
-System.out.println(pattern);
-System.out.println("Date/Time format in fr_FR:");
-System.out.println(format.format(date));
+format.TimeZone = zone;
+string pattern = format.ToPattern()!;
+System.Console.WriteLine("Pattern before replacement:");
+System.Console.WriteLine(pattern);
+System.Console.WriteLine("Date/Time format in fr_FR:");
+System.Console.WriteLine(format.Format(date));
 // Replace zone "zzzz" in the pattern with "vvvv"
-String newPattern = gen.replaceFieldTypes(pattern, "vvvv");
+string newPattern = gen.ReplaceFieldTypes(pattern, "vvvv")!;
 // Apply the new pattern
-format.applyPattern(newPattern);
-System.out.println("Pattern after replacement:");
-System.out.println(newPattern);
-System.out.println("Date/Time format in fr_FR:");
-System.out.println(format.format(date));
+format.ApplyPattern(newPattern);
+System.Console.WriteLine("Pattern after replacement:");
+System.Console.WriteLine(newPattern);
+System.Console.WriteLine("Date/Time format in fr_FR:");
+System.Console.WriteLine(format.Format(date));
 
-/** output of the sample code:
+/* output of the sample code:
 ***************************************************************************************************
  Pattern before replacement:
  EEEE d MMMM y HH:mm:ss zzzz
