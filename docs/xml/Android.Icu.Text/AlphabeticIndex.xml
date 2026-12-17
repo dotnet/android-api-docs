@@ -74,42 +74,43 @@
             into an inflow bucket between the other two scripts.</para>
       <para><i>Note:</i> If you expect to have a lot of ASCII or Latin characters
             as well as characters from the user's language,
-            then it is a good idea to call addLabels(ULocale.English).</para>
+            then it is a good idea to call <see cref="M:Android.Icu.Text.AlphabeticIndex.AddLabels(Android.Icu.Util.ULocale[])">AddLabels(ULocale.English)</see>.</para>
       <para><b>Direct Use</b></para>
       <para>The following shows an example of building an index directly.
              The "show..." methods below are just to illustrate usage.</para>
-      <code lang="text/java">// Create a simple index where the values for the strings are Integers, and add the strings
-            
-            AlphabeticIndex&lt;Integer&gt; index = new AlphabeticIndex&lt;Integer&gt;(desiredLocale).addLabels(additionalLocale);
-            int counter = 0;
-            for (String item : test) {
-                index.addRecord(item, counter++);
-            }
-            ...
-            // Show index at top. We could skip or gray out empty buckets
-            
-            for (AlphabeticIndex.Bucket&lt;Integer&gt; bucket : index) {
-                if (showAll || bucket.size() != 0) {
-                    showLabelAtTop(UI, bucket.getLabel());
-                }
-            }
-             ...
-            // Show the buckets with their contents, skipping empty buckets
-            
-            for (AlphabeticIndex.Bucket&lt;Integer&gt; bucket : index) {
-                if (bucket.size() != 0) {
-                    showLabelInList(UI, bucket.getLabel());
-                    for (AlphabeticIndex.Record&lt;Integer&gt; item : bucket) {
-                        showIndexedItem(UI, item.getName(), item.getData());
-                    }
-            </code>
+      <code lang="csharp">// Create a simple index where the values for the strings are Integers, and add the strings
+
+AlphabeticIndex index = new AlphabeticIndex(desiredLocale).AddLabels(additionalLocale)!;
+int counter = 0;
+foreach (string item in test) {
+    index.AddRecord(item, counter++);
+}
+// ...
+// Show index at top. We could skip or gray out empty buckets
+
+foreach (AlphabeticIndex.Bucket bucket in index.ToEnumerable&lt;AlphabeticIndex.Bucket&gt;().OfType&lt;AlphabeticIndex.Bucket&gt;()) {
+    if (showAll || bucket.Size() != 0) {
+        ShowLabelAtTop(UI, bucket.Label);
+    }
+}
+// ...
+// Show the buckets with their contents, skipping empty buckets
+
+foreach (AlphabeticIndex.Bucket bucket in index.ToEnumerable&lt;AlphabeticIndex.Bucket&gt;().OfType&lt;AlphabeticIndex.Bucket&gt;()) {
+    if (bucket.Size() != 0) {
+        ShowLabelInList(UI, bucket.Label);
+        foreach (AlphabeticIndex.Record item in bucket.ToEnumerable&lt;AlphabeticIndex.Record&gt;().OfType&lt;AlphabeticIndex.Record&gt;()) {
+            ShowIndexedItem(UI, item.Name, item.Data);
+        }
+    }
+}</code>
       <para>The caller can build different UIs using this class.
             For example, an index character could be omitted or grayed-out
             if its bucket is empty. Small buckets could also be combined based on size, such as:</para>
       <code lang="text/java">&lt;b&gt;... A-F G-N O-Z ...&lt;/b&gt;
             </code>
       <para><b>Client Support</b></para>
-      <para>Callers can also use the <c>AlphabeticIndex.ImmutableIndex</c>, or the AlphabeticIndex itself,
+      <para>Callers can also use the <see cref="T:Android.Icu.Text.AlphabeticIndex.ImmutableIndex" />, or the AlphabeticIndex itself,
             to support sorting on a client that doesn't support AlphabeticIndex functionality.</para>
       <para>The ImmutableIndex is both immutable and thread-safe.
             The corresponding AlphabeticIndex methods are not thread-safe because
