@@ -994,7 +994,7 @@
         <remarks>
           <para>Returns a plain <c>BigDecimal</c> whose value is <c>this/rhs</c>, using fixed point arithmetic.</para>
           <para>The same as <see cref="M:Android.Icu.Math.BigDecimal.Divide(Android.Icu.Math.BigDecimal,Android.Icu.Math.RoundOptions)" />, where the <c>BigDecimal</c> is <c>rhs</c>, and the
-            rounding mode is <see cref="F:Android.Icu.Math.RoundOptionsUnused.HalfUp" />.
+            rounding mode is <see cref="F:Android.Icu.Math.RoundOptions.HalfUp" />.
             
             The length of the decimal part (the scale) of the result will be the same as the scale of the current object, if
             the latter were formatted without exponential notation.</para>
@@ -1499,8 +1499,8 @@
                        (no exponential notation).</param>
         <param name="exformint">The <c>int</c> specifying the form of exponential notation to be used (
                        <see cref="F:Android.Icu.Math.MathNotationForm.Scientific" /> or <see cref="F:Android.Icu.Math.MathNotationForm.Engineering" />).</param>
-        <param name="exround">The <c>int</c> specifying the rounding mode to use. Use -1 for the default,
-                       <see cref="F:Android.Icu.Math.RoundOptionsUnused.HalfUp" />.</param>
+        <param name="exround">The <see cref="T:Android.Icu.Math.RoundOptions" /> value specifying the rounding mode to use.
+                       Use <c>(RoundOptions)(-1)</c> for the default, <see cref="F:Android.Icu.Math.RoundOptions.HalfUp" />.</param>
         <summary>Returns the <c>String</c> representation of this <c>BigDecimal</c>, modified by layout parameters and
             allowing exponential notation.</summary>
         <returns>A <c>String</c> representing this <c>BigDecimal</c>, laid out according to the specified
@@ -1515,8 +1515,8 @@
             for BigDecimal arithmetic. However, if the function is provided elsewhere, it may be removed from this class.
             </i>
           </para>
-          <para>The parameters are all of type <c>int</c>. A value of -1 for any parameter indicates that the default
-            action or value for that parameter should be used.</para>
+          <para>The first five parameters are of type <c>int</c>. A value of -1 for any parameter indicates that the default
+            action or value for that parameter should be used. For <paramref name="exround" />, cast -1 to <see cref="T:Android.Icu.Math.RoundOptions" />.</para>
           <para>The first two parameters (<c>before</c> and <c>after</c>) specify the number of characters to be used
             for the integer part and decimal part of the result respectively, as defined for <see cref="M:Android.Icu.Math.BigDecimal.Format(System.Int32,System.Int32)" />. If
             either of these is -1 (which indicates the default action), the number of characters used will be exactly as many
@@ -1542,12 +1542,11 @@
             <see cref="F:Android.Icu.Math.MathNotationForm.Scientific" /> or <see cref="F:Android.Icu.Math.MathNotationForm.Engineering" />. If the latter, engineering, form is requested,
             up to three digits (plus sign, if negative) may be needed for the integer part of the result (<c>before</c>
             ). Otherwise, only one digit (plus sign, if negative) is needed.</para>
-          <para>Finally, the sixth argument, <c>exround</c>, selects the rounding algorithm to be used, and must be one of
-            the values indicated by a public constant in the <c>MathContext</c> class whose name starts with <c>ROUND_
-            </c>. The default (<c>ROUND_HALF_UP</c>) may also be selected by using the value -1, as before.</para>
-          <para>The special value <c>MathContext.ROUND_UNNECESSARY</c> may be used to detect whether non-zero digits are
-            discarded -- if <c>exround</c> has this value than if non-zero digits would be discarded (rounded) during
-            formatting then an <c>ArithmeticException</c> is thrown.</para>
+          <para>Finally, the sixth argument, <paramref name="exround" />, selects the rounding algorithm to be used, and must be one of
+            the values in <see cref="T:Android.Icu.Math.RoundOptions" />. The default (<see cref="F:Android.Icu.Math.RoundOptions.HalfUp" />)
+            may also be selected by using <c>(RoundOptions)(-1)</c>, as before.</para>
+          <para>If <paramref name="exround" /> is <see cref="F:Android.Icu.Math.RoundOptions.Unnecessary" />
+            and formatting would discard non-zero digits, the method throws an <c>ArithmeticException</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/math/BigDecimal#format(int,%20int,%20int,%20int,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.icu.math.BigDecimal.format(int, int, int, int, int, int)</code>.</a>
