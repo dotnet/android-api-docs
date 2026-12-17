@@ -39,14 +39,13 @@
             incoming calls before they are shown to a user. A <c>CallScreeningService</c> can also see
             outgoing calls for the purpose of providing caller ID services for those calls.</para>
       <para>Below is an example manifest registration for a <c>CallScreeningService</c>.</para>
-      <code lang="text/java">{@code
-            &lt;service android:name="your.package.YourCallScreeningServiceImplementation"
-                     android:permission="android.permission.BIND_SCREENING_SERVICE"&gt;
+      <code lang="xml">&lt;service android:name="your.package.YourCallScreeningServiceImplementation"
+                     android:permission="android.permission.BIND_SCREENING_SERVICE"
+                     android:exported="true"&gt;
                  &lt;intent-filter&gt;
                      &lt;action android:name="android.telecom.CallScreeningService"/&gt;
                  &lt;/intent-filter&gt;
             &lt;/service&gt;
-            }
             </code>
       <para>A CallScreeningService performs two functions:</para>
       <list type="number">
@@ -64,25 +63,36 @@
             <c>CallScreeningService</c> API when there are new incoming and outgoing calls.</para>
       <para>The code snippet below illustrates how your app can request that it fills the call screening
             role.</para>
-      <code lang="text/java">{@code
-            private static final int REQUEST_ID = 1;
-            
-            public void requestRole() {
-                RoleManager roleManager = (RoleManager) getSystemService(ROLE_SERVICE);
-                Intent intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING);
-                startActivityForResult(intent, REQUEST_ID);
-            }
-            
-            &#64;Override
-            public void onActivityResult(int requestCode, int resultCode, Intent data) {
-                if (requestCode == REQUEST_ID) {
-                    if (resultCode == android.app.Activity.RESULT_OK) {
+      <code lang="csharp">using Android.App;
+            using Android.App.Roles;
+            using Android.Content;
+
+            public class ScreeningRoleActivity : Activity
+            {
+                private const int RequestId = 1;
+
+                public void RequestRole()
+                {
+                    if (System.OperatingSystem.IsAndroidVersionAtLeast(29) &amp;&amp;
+                        GetSystemService(RoleService) is RoleManager roleManager)
+                    {
+                        Intent intent = roleManager.CreateRequestRoleIntent(RoleManager.RoleCallScreening);
+                        StartActivityForResult(intent, RequestId);
+                    }
+                }
+
+                protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
+                {
+                    base.OnActivityResult(requestCode, resultCode, data);
+                    if (requestCode == RequestId &amp;&amp; resultCode == Result.Ok)
+                    {
                         // Your app is now the call screening app
-                    } else {
+                    }
+                    else if (requestCode == RequestId)
+                    {
                         // Your app is not the call screening app
                     }
                 }
-            }
             }
             </code>
       <para><b>CallScreeningService Lifecycle</b></para>
@@ -306,8 +316,7 @@
       </Parameters>
       <Docs>
         <param name="callDetails">The call to allow.
-                               &lt;p&gt;
-                               Must be the same <c>Call.Details call</c> which was provided to the
+                               Must be the same <see cref="T:Android.Telecom.Call.Details" /> call which was provided to the
                                <c>CallScreeningService</c> via <see cref="M:Android.Telecom.CallScreeningService.OnScreenCall(Android.Telecom.Call.Details)" />.</param>
         <param name="response">The <c>CallScreeningService.CallResponse</c> which contains information
             about how to respond to a call.</param>

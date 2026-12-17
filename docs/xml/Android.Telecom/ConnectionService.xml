@@ -30,10 +30,9 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>An abstract service that should be implemented by any apps which either:
-            &lt;ol&gt;
-                &lt;li&gt;Can make phone calls (VoIP or otherwise) and want those calls to be integrated into the
-                built-in phone app.</summary>
+    <summary>An abstract service that should be implemented by any apps which either: can make phone calls
+            (VoIP or otherwise) and want those calls to be integrated into the built-in phone app; or are a
+            standalone calling app and don't want their calls to be integrated into the built-in phone app.</summary>
     <remarks>
       <para>An abstract service that should be implemented by any apps which either:</para>
       <list type="number">
@@ -49,9 +48,10 @@
       <para>Once implemented, the <c>ConnectionService</c> needs to take the following steps so that Telecom
             will bind to it:</para>
       <para>1. <i>Registration in AndroidManifest.xml</i></para>
-      <code lang="text/java">&lt;service android:name="com.example.package.MyConnectionService"
+      <code lang="xml">&lt;service android:name="com.example.package.MyConnectionService"
                android:label="@string/some_label_for_my_connection_service"
-               android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE"&gt;
+               android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE"
+               android:exported="true"&gt;
              &lt;intent-filter&gt;
               &lt;action android:name="android.telecom.ConnectionService" /&gt;
              &lt;/intent-filter&gt;
@@ -817,7 +817,7 @@
         <param name="request">Details about the incoming call.</param>
         <summary>Ask some other <c>ConnectionService</c> to create a <c>RemoteConnection</c> given an
             incoming request.</summary>
-        <returns>The <c>Connection</c> object to satisfy this call, or <c>null</c> to
+        <returns>The <c>RemoteConnection</c> object to satisfy this call, or <c>null</c> to
                     not handle the call.</returns>
         <remarks>
           <para>Ask some other <c>ConnectionService</c> to create a <c>RemoteConnection</c> given an
@@ -932,7 +932,7 @@
         <param name="request">Details about the outgoing call.</param>
         <summary>Ask some other <c>ConnectionService</c> to create a <c>RemoteConnection</c> given an
             outgoing request.</summary>
-        <returns>The <c>Connection</c> object to satisfy this call, or <c>null</c> to
+        <returns>The <c>RemoteConnection</c> object to satisfy this call, or <c>null</c> to
                     not handle the call.</returns>
         <remarks>
           <para>Ask some other <c>ConnectionService</c> to create a <c>RemoteConnection</c> given an
@@ -1453,7 +1453,7 @@
         <summary>Create a <c>Conference</c> given an incoming request.</summary>
         <returns>The <c>Conference</c> object to satisfy this call. If the conference attempt is
                     failed, the return value will be a result of an invocation of
-                    <see cref="M:Android.Telecom.Connection.CreateFailedConnection(Android.Telecom.DisconnectCause)" />.
+                    <see cref="M:Android.Telecom.Conference.CreateFailedConference(Android.Telecom.DisconnectCause,Android.Telecom.PhoneAccountHandle)" />.
                     Return <c>null</c> if the <c>ConnectionService</c> cannot handle the call.</returns>
         <remarks>
           <para>Create a <c>Conference</c> given an incoming request. This is used to attach to an incoming
@@ -1701,14 +1701,23 @@
             <see cref="M:Android.Telecom.Call.HandoverTo(Android.Telecom.PhoneAccountHandle,Android.Telecom.VideoProfileState,Android.OS.Bundle)" />.</para>
           <para>Implementations of this method should return an instance of <c>Connection</c> which
             represents the handover.  The code below shows an example of how this is done.</para>
-          <code lang="text/java">            public Connection onCreateIncomingHandoverConnection(PhoneAccountHandle
-                fromPhoneAccountHandle, ConnectionRequest request) {
-              // Given that your app requested to accept the handover, you should not return null here.
-              MyConnection connection = new MyConnection();
-              connection.setAddress(request.getAddress(), TelecomManager.PRESENTATION_ALLOWED);
-              connection.setVideoState(request.getVideoState());
-              return connection;
-            }</code>
+          <code lang="csharp">using Android.Telecom;
+
+public class IncomingHandoverService : ConnectionService
+{
+    public override Connection? OnCreateIncomingHandoverConnection(
+        PhoneAccountHandle? fromPhoneAccountHandle, ConnectionRequest? request)
+    {
+        // Given that your app requested to accept the handover, you should not return null here.
+        var connection = new MyConnection();
+        connection.SetAddress(request!.Address, Presentation.Allowed);
+        connection.SetVideoState(request.VideoState);
+        return connection;
+    }
+
+    // Replace this with your app's connection implementation.
+    private sealed class MyConnection : Connection { }
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/ConnectionService#onCreateIncomingHandoverConnection(android.telecom.PhoneAccountHandle,%20android.telecom.ConnectionRequest)" title="Reference documentation">Java documentation for <code>android.telecom.ConnectionService.onCreateIncomingHandoverConnection(android.telecom.PhoneAccountHandle, android.telecom.ConnectionRequest)</code>.</a>
@@ -1758,24 +1767,24 @@
       <Docs>
         <param name="connectionManagerPhoneAccount">The connection manager account to use for managing
                     this call.
-                    &lt;p&gt;
+                    <para>
                     If this parameter is not <c>null</c>, it means that this <c>ConnectionService</c>
                     has registered one or more <c>PhoneAccount</c>s having
                     <see cref="F:Android.Telecom.PhoneAccountCapability.ConnectionManager" />. This parameter will contain
                     one of these <c>PhoneAccount</c>s, while the <c>request</c> will contain another
                     (usually but not always distinct) <c>PhoneAccount</c> to be used for actually
-                    making the connection.
-                    &lt;p&gt;
+                    making the connection.</para>
+                    <para>
                     If this parameter is <c>null</c>, it means that this <c>ConnectionService</c> is
                     being asked to make a direct connection. The
                     <see cref="P:Android.Telecom.ConnectionRequest.AccountHandle" /> of parameter <c>request</c> will be
                     a <c>PhoneAccount</c> registered by this <c>ConnectionService</c> to use for
-                    making the connection.</param>
+                    making the connection.</para></param>
         <param name="request">Details about the outgoing call.</param>
         <summary>Create a <c>Conference</c> given an outgoing request.</summary>
         <returns>The <c>Conference</c> object to satisfy this call. If the conference attempt is
                     failed, the return value will be a result of an invocation of
-                    <see cref="M:Android.Telecom.Connection.CreateFailedConnection(Android.Telecom.DisconnectCause)" />.
+                    <see cref="M:Android.Telecom.Conference.CreateFailedConference(Android.Telecom.DisconnectCause,Android.Telecom.PhoneAccountHandle)" />.
                     Return <c>null</c> if the <c>ConnectionService</c> cannot handle the call.</returns>
         <remarks>
           <para>Create a <c>Conference</c> given an outgoing request. This is used to initiate new
@@ -1882,19 +1891,19 @@
       <Docs>
         <param name="connectionManagerPhoneAccount">The connection manager account to use for managing
                     this call.
-                    &lt;p&gt;
+                    <para>
                     If this parameter is not <c>null</c>, it means that this <c>ConnectionService</c>
                     has registered one or more <c>PhoneAccount</c>s having
                     <see cref="F:Android.Telecom.PhoneAccountCapability.ConnectionManager" />. This parameter will contain
                     one of these <c>PhoneAccount</c>s, while the <c>request</c> will contain another
                     (usually but not always distinct) <c>PhoneAccount</c> to be used for actually
-                    making the connection.
-                    &lt;p&gt;
+                    making the connection.</para>
+                    <para>
                     If this parameter is <c>null</c>, it means that this <c>ConnectionService</c> is
                     being asked to make a direct connection. The
                     <see cref="P:Android.Telecom.ConnectionRequest.AccountHandle" /> of parameter <c>request</c> will be
                     a <c>PhoneAccount</c> registered by this <c>ConnectionService</c> to use for
-                    making the connection.</param>
+                    making the connection.</para></param>
         <param name="request">Details about the outgoing call.</param>
         <summary>Create a <c>Connection</c> given an outgoing request.</summary>
         <returns>The <c>Connection</c> object to satisfy this call, or the result of an invocation
@@ -2034,16 +2043,28 @@
           <para>Implementations of this method should return an instance of <c>Connection</c> which
             represents the handover.  If your app does not wish to accept a handover to it at this time,
             you can return <c>null</c>.  The code below shows an example of how this is done.</para>
-          <code lang="text/java">            public Connection onCreateOutgoingHandoverConnection(PhoneAccountHandle
-                fromPhoneAccountHandle, ConnectionRequest request) {
-              if (!isHandoverAvailable()) {
-                  return null;
-              }
-              MyConnection connection = new MyConnection();
-              connection.setAddress(request.getAddress(), TelecomManager.PRESENTATION_ALLOWED);
-              connection.setVideoState(request.getVideoState());
-              return connection;
-            }</code>
+          <code lang="csharp">using Android.Telecom;
+
+public class OutgoingHandoverService : ConnectionService
+{
+    // Set this when your app can accept the handover.
+    public bool HandoverAvailable { get; set; }
+
+    public override Connection? OnCreateOutgoingHandoverConnection(
+        PhoneAccountHandle? fromPhoneAccountHandle, ConnectionRequest? request)
+    {
+        if (!HandoverAvailable)
+            return null;
+
+        var connection = new MyConnection();
+        connection.SetAddress(request!.Address, Presentation.Allowed);
+        connection.SetVideoState(request.VideoState);
+        return connection;
+    }
+
+    // Replace this with your app's connection implementation.
+    private sealed class MyConnection : Connection { }
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/ConnectionService#onCreateOutgoingHandoverConnection(android.telecom.PhoneAccountHandle,%20android.telecom.ConnectionRequest)" title="Reference documentation">Java documentation for <code>android.telecom.ConnectionService.onCreateOutgoingHandoverConnection(android.telecom.PhoneAccountHandle, android.telecom.ConnectionRequest)</code>.</a>
@@ -2098,10 +2119,10 @@
       <Docs>
         <param name="request">Details about the call which failed to handover.</param>
         <param name="error">Reason for handover failure.  Will be one of the</param>
-        <summary>Called by Telecom in response to a <c>TelecomManager#acceptHandover()</c>
+        <summary>Called by Telecom in response to a <see cref="M:Android.Telecom.TelecomManager.AcceptHandover(Android.Net.Uri,Android.Telecom.VideoProfileState,Android.Telecom.PhoneAccountHandle)" />
             invocation which failed.</summary>
         <remarks>
-          <para>Called by Telecom in response to a <c>TelecomManager#acceptHandover()</c>
+          <para>Called by Telecom in response to a <see cref="M:Android.Telecom.TelecomManager.AcceptHandover(Android.Net.Uri,Android.Telecom.VideoProfileState,Android.Telecom.PhoneAccountHandle)" />
             invocation which failed.</para>
           <para>For a full discussion of the handover process and the APIs involved, see
             <see cref="M:Android.Telecom.Call.HandoverTo(Android.Telecom.PhoneAccountHandle,Android.Telecom.VideoProfileState,Android.OS.Bundle)" /></para>
