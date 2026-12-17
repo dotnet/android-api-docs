@@ -95,8 +95,8 @@
             is <i>asynchronously closed</i> or the thread interrupted during the copy
             is highly output stream and file system provider specific and therefore
             not specified.</para>
-          <para>Note that if the given output stream is <c>java.io.Flushable</c>
-            then its <c>java.io.Flushable#flush flush</c> method may need to invoked
+          <para>Note that if the given output stream is <see cref="T:Java.IO.IFlushable" />
+            then its <see cref="M:Java.IO.IFlushable.Flush" /> method may need to invoked
             after this method completes so as to flush any buffered output.</para>
           <para>
             <format type="text/html">
@@ -109,6 +109,10 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs when reading or writing</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="Copy">
@@ -173,7 +177,12 @@
         <exception cref="T:Java.Nio.FileNio.FileAlreadyExistsException">if the target file exists but cannot be replaced because the REPLACE_EXISTING option is not specified (optional specific exception)</exception>
         <exception cref="T:Java.Nio.FileNio.DirectoryNotEmptyException">the REPLACE_EXISTING option is specified but the file cannot be replaced because it is a non-empty directory (optional specific exception)</exception>
         <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
-        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is installed, the checkRead method is invoked to check read access to the source file, the checkWrite method is invoked to check write access to the target file. If a symbolic link is copied the security manager is invoked to check LinkPermission("symbolic").</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the source file, the
+                <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" /> is invoked
+                to check write access to the target file. If a symbolic link is
+                copied the security manager is invoked to check <see cref="T:Java.Nio.FileNio.LinkPermission" /><c>("symbolic")</c>.</exception>
       </Docs>
     </Member>
     <Member MemberName="Copy">
@@ -216,12 +225,39 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="in">The stream that supplies the bytes to copy to the target file.</param>
+        <param name="in">the input stream to read from</param>
         <param name="target">the path to the file</param>
         <param name="options">options specifying how the copy should be done</param>
         <summary>Copies all bytes from an input stream to a file.</summary>
         <returns>the number of bytes read or written</returns>
         <remarks>
+          <para>Copies all bytes from an input stream to a file. On return, the input
+            stream will be at end of stream.</para>
+          <para>By default, the copy fails if the target file already exists or is a
+            symbolic link. If the <see cref="P:Java.Nio.FileNio.StandardCopyOption.ReplaceExisting" /> option is specified, and the target file already exists,
+            then it is replaced if it is not a non-empty directory. If the target
+            file exists and is a symbolic link, then the symbolic link is replaced.
+            In this release, the <c>REPLACE_EXISTING</c> option is the only option
+            required to be supported by this method. Additional options may be
+            supported in future releases.</para>
+          <para>If an I/O error occurs reading from the input stream or writing to
+            the file, then it may do so after the target file has been created and
+            after some bytes have been read or written. Consequently the input
+            stream may not be at end of stream and may be in an inconsistent state.
+            It is strongly recommended that the input stream be promptly closed if an
+            I/O error occurs.</para>
+          <para>This method may block indefinitely reading from the input stream (or
+            writing to the file). The behavior for the case that the input stream is
+            <i>asynchronously closed</i> or the thread interrupted during the copy is
+            highly input stream and file system provider specific and therefore not
+            specified.</para>
+          <para><b>Usage example</b>: Suppose we want to capture a web page and save
+            it to a file:</para>
+          <code lang="text/java">Path path = ...
+URI u = URI.create("http://java.sun.com/");
+try (InputStream in = u.toURL().openStream()) {
+    Files.copy(in, path);
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#copy(java.io.InputStream,%20java.nio.file.Path,%20java.nio.file.CopyOption[])" title="Reference documentation">Java documentation for <code>java.nio.file.Files.copy(java.io.InputStream, java.nio.file.Path, java.nio.file.CopyOption[])</code>.</a>
@@ -236,9 +272,16 @@
         </remarks>
         <exception cref="T:Java.IO.IOException">if an I/O error occurs when reading or writing</exception>
         <exception cref="T:Java.Nio.FileNio.FileAlreadyExistsException">if the target file exists but cannot be replaced because the REPLACE_EXISTING option is not specified (optional specific exception)</exception>
-        <exception cref="T:Java.Nio.FileNio.DirectoryNotEmptyException">the REPLACE_EXISTING option is specified but the file cannot be replaced because it is a non-empty directory (optional specific exception)</exception>
+        <exception cref="T:Java.Nio.FileNio.DirectoryNotEmptyException">the <c>REPLACE_EXISTING</c> option is specified but the file
+                cannot be replaced because it is a non-empty directory
+                <i>(optional specific exception)</i></exception>
         <exception cref="T:Java.Lang.UnsupportedOperationException">if options contains a copy option that is not supported</exception>
-        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is installed, the checkWrite method is invoked to check write access to the file. Where the REPLACE_EXISTING option is specified, the security manager's checkDelete method is invoked to check that an existing file can be deleted.</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method is invoked to check write access to the file. Where the
+                <c>REPLACE_EXISTING</c> option is specified, the security
+                manager's <see cref="M:Java.Lang.SecurityManager.CheckDelete(System.String)" />
+                method is invoked to check that an existing file can be deleted.</exception>
       </Docs>
     </Member>
     <Member MemberName="CreateDirectories">
@@ -286,6 +329,15 @@
         <summary>Creates a directory by creating all nonexistent parent directories first.</summary>
         <returns>the directory</returns>
         <remarks>
+          <para>Creates a directory by creating all nonexistent parent directories first.
+            Unlike the <see cref="M:Java.Nio.FileNio.Files.CreateDirectory(Java.Nio.FileNio.IPath,Java.Nio.FileNio.Attributes.IFileAttribute[])" /> method, an exception
+            is not thrown if the directory could not be created because it already
+            exists.</para>
+          <para>The <c>attrs</c> parameter is optional <see cref="T:Java.Nio.FileNio.Attributes.IFileAttribute">file-attributes</see> to set atomically when creating the nonexistent
+            directories. Each file attribute is identified by its <see cref="M:Java.Nio.FileNio.Attributes.IFileAttribute.Name" />. If more than one attribute of the same name is
+            included in the array then all but the last occurrence is ignored.</para>
+          <para>If this method fails, then it may do so after creating some, but not
+            all, of the parent directories.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#createDirectories(java.nio.file.Path,%20java.nio.file.attribute.FileAttribute)" title="Reference documentation">Java documentation for <code>java.nio.file.Files.createDirectories(java.nio.file.Path, java.nio.file.attribute.FileAttribute)</code>.</a>
@@ -297,6 +349,18 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the array contains an attribute that cannot be set atomically
+                when creating the directory</exception>
+        <exception cref="T:Java.Nio.FileNio.FileAlreadyExistsException">if <c>dir</c> exists but is not a directory <i>(optional specific
+                exception)</i></exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">in the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method is invoked prior to attempting to create a directory and
+                its <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" /> is
+                invoked for each parent directory that is checked. If <c>dir</c> is not an absolute path then its <see cref="M:Java.Nio.FileNio.IPath.ToAbsolutePath" /> may need to be invoked to get its absolute path.
+                This may invoke the security manager's <see cref="M:Java.Lang.SecurityManager.CheckPropertyAccess(System.String)" />
+                method to check access to the system property <c>user.dir</c></exception>
       </Docs>
     </Member>
     <Member MemberName="CreateDirectory">
@@ -344,6 +408,16 @@
         <summary>Creates a new directory.</summary>
         <returns>the directory</returns>
         <remarks>
+          <para>Creates a new directory. The check for the existence of the file and the
+            creation of the directory if it does not exist are a single operation
+            that is atomic with respect to all other filesystem activities that might
+            affect the directory. The <see cref="M:Java.Nio.FileNio.Files.CreateDirectories(Java.Nio.FileNio.IPath,Java.Nio.FileNio.Attributes.IFileAttribute[])" />
+            method should be used where it is required to create all nonexistent
+            parent directories first.</para>
+          <para>The <c>attrs</c> parameter is optional <see cref="T:Java.Nio.FileNio.Attributes.IFileAttribute">file-attributes</see> to set atomically when creating the directory. Each
+            attribute is identified by its <see cref="M:Java.Nio.FileNio.Attributes.IFileAttribute.Name" />. If more
+            than one attribute of the same name is included in the array then all but
+            the last occurrence is ignored.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#createDirectory(java.nio.file.Path,%20java.nio.file.attribute.FileAttribute)" title="Reference documentation">Java documentation for <code>java.nio.file.Files.createDirectory(java.nio.file.Path, java.nio.file.attribute.FileAttribute)</code>.</a>
@@ -355,6 +429,14 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the array contains an attribute that cannot be set atomically
+                when creating the directory</exception>
+        <exception cref="T:Java.Nio.FileNio.FileAlreadyExistsException">if a directory could not otherwise be created because a file of
+                that name already exists <i>(optional specific exception)</i></exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs or the parent directory does not exist</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method is invoked to check write access to the new directory.</exception>
       </Docs>
     </Member>
     <Member MemberName="CreateFile">
@@ -402,6 +484,14 @@
         <summary>Creates a new and empty file, failing if the file already exists.</summary>
         <returns>the file</returns>
         <remarks>
+          <para>Creates a new and empty file, failing if the file already exists. The
+            check for the existence of the file and the creation of the new file if
+            it does not exist are a single operation that is atomic with respect to
+            all other filesystem activities that might affect the directory.</para>
+          <para>The <c>attrs</c> parameter is optional <see cref="T:Java.Nio.FileNio.Attributes.IFileAttribute">file-attributes</see> to set atomically when creating the file. Each attribute
+            is identified by its <see cref="M:Java.Nio.FileNio.Attributes.IFileAttribute.Name" />. If more than one
+            attribute of the same name is included in the array then all but the last
+            occurrence is ignored.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#createFile(java.nio.file.Path,%20java.nio.file.attribute.FileAttribute)" title="Reference documentation">Java documentation for <code>java.nio.file.Files.createFile(java.nio.file.Path, java.nio.file.attribute.FileAttribute)</code>.</a>
@@ -413,6 +503,14 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the array contains an attribute that cannot be set atomically
+                when creating the file</exception>
+        <exception cref="T:Java.Nio.FileNio.FileAlreadyExistsException">if a file of that name already exists
+                <i>(optional specific exception)</i></exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs or the parent directory does not exist</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method is invoked to check write access to the new file.</exception>
       </Docs>
     </Member>
     <Member MemberName="CreateLink">
@@ -473,6 +571,16 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the implementation does not support adding an existing file
+                to a directory</exception>
+        <exception cref="T:Java.Nio.FileNio.FileAlreadyExistsException">if the entry could not otherwise be created because a file of
+                that name already exists <i>(optional specific exception)</i></exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager
+                is installed, it denies <see cref="T:Java.Nio.FileNio.LinkPermission" /><c>("hard")</c>
+                or its <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method denies write access to either the link or the
+                existing file.</exception>
       </Docs>
     </Member>
     <Member MemberName="CreateSymbolicLink">
@@ -522,6 +630,19 @@
         <summary>Creates a symbolic link to a target <i>(optional operation)</i>.</summary>
         <returns>the path to the symbolic link</returns>
         <remarks>
+          <para>Creates a symbolic link to a target <i>(optional operation)</i>.</para>
+          <para>The <c>target</c> parameter is the target of the link. It may be an
+            <see cref="P:Java.Nio.FileNio.IPath.IsAbsolute">absolute</see> or relative path and may not exist. When
+            the target is a relative path then file system operations on the resulting
+            link are relative to the path of the link.</para>
+          <para>The <c>attrs</c> parameter is optional <see cref="T:Java.Nio.FileNio.Attributes.IFileAttribute">attributes</see> to set atomically when creating the link. Each attribute is
+            identified by its <see cref="M:Java.Nio.FileNio.Attributes.IFileAttribute.Name" />. If more than one attribute
+            of the same name is included in the array then all but the last occurrence
+            is ignored.</para>
+          <para>Where symbolic links are supported, but the underlying <see cref="T:Java.Nio.FileNio.FileStore" />
+            does not support symbolic links, then this may fail with an <see cref="T:Java.IO.IOException" />. Additionally, some operating systems may require that the
+            Java virtual machine be started with implementation specific privileges to
+            create symbolic links, in which case this method may throw <c>IOException</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#createSymbolicLink(java.nio.file.Path,%20java.nio.file.Path,%20java.nio.file.attribute.FileAttribute)" title="Reference documentation">Java documentation for <code>java.nio.file.Files.createSymbolicLink(java.nio.file.Path, java.nio.file.Path, java.nio.file.attribute.FileAttribute)</code>.</a>
@@ -533,6 +654,16 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the implementation does not support symbolic links or the
+                array contains an attribute that cannot be set atomically when
+                creating the symbolic link</exception>
+        <exception cref="T:Java.Nio.FileNio.FileAlreadyExistsException">if a file with the name already exists <i>(optional specific
+                exception)</i></exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager
+                is installed, it denies <see cref="T:Java.Nio.FileNio.LinkPermission" /><c>("symbolic")</c>
+                or its <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method denies write access to the path of the symbolic link.</exception>
       </Docs>
     </Member>
     <Member MemberName="CreateTempDirectory">
@@ -583,6 +714,11 @@
         <returns>the path to the newly created directory that did not exist before
                      this method was invoked</returns>
         <remarks>
+          <para>Creates a new directory in the default temporary-file directory, using
+            the given prefix to generate its name. The resulting <c>Path</c> is
+            associated with the default <c>FileSystem</c>.</para>
+          <para>This method works in exactly the manner specified by <see cref="M:Java.Nio.FileNio.Files.CreateTempDirectory(Java.Nio.FileNio.IPath,System.String,Java.Nio.FileNio.Attributes.IFileAttribute[])" /> method for the case
+            that the <c>dir</c> parameter is the temporary-file directory.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#createTempDirectory(java.lang.String,%20java.nio.file.attribute.FileAttribute)" title="Reference documentation">Java documentation for <code>java.nio.file.Files.createTempDirectory(java.lang.String, java.nio.file.attribute.FileAttribute)</code>.</a>
@@ -594,6 +730,15 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the prefix cannot be used to generate a candidate directory name</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the array contains an attribute that cannot be set atomically
+                when creating the directory</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs or the temporary-file directory does not
+                exist</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method is invoked to check write access when creating the
+                directory.</exception>
       </Docs>
     </Member>
     <Member MemberName="CreateTempDirectory">
@@ -645,6 +790,19 @@
         <returns>the path to the newly created directory that did not exist before
                      this method was invoked</returns>
         <remarks>
+          <para>Creates a new directory in the specified directory, using the given
+            prefix to generate its name.  The resulting <c>Path</c> is associated
+            with the same <c>FileSystem</c> as the given directory.</para>
+          <para>The details as to how the name of the directory is constructed is
+            implementation dependent and therefore not specified. Where possible
+            the <c>prefix</c> is used to construct candidate names.</para>
+          <para>As with the <c>createTempFile</c> methods, this method is only
+            part of a temporary-file facility. A <see cref="M:Java.Lang.Runtime.AddShutdownHook(Java.Lang.Thread)">shutdown-hook</see>, or the <see cref="M:Java.IO.File.DeleteOnExit" /> mechanism may be
+            used to delete the directory automatically.</para>
+          <para>The <c>attrs</c> parameter is optional <see cref="T:Java.Nio.FileNio.Attributes.IFileAttribute">file-attributes</see> to set atomically when creating the directory. Each
+            attribute is identified by its <see cref="M:Java.Nio.FileNio.Attributes.IFileAttribute.Name" />. If more
+            than one attribute of the same name is included in the array then all but
+            the last occurrence is ignored.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#createTempDirectory(java.nio.file.Path,%20java.lang.String,%20java.nio.file.attribute.FileAttribute%3C?%3E...)" title="Reference documentation">Java documentation for <code>java.nio.file.Files.createTempDirectory(java.nio.file.Path, java.lang.String, java.nio.file.attribute.FileAttribute&lt;?&gt;...)</code>.</a>
@@ -660,7 +818,10 @@
         <exception cref="T:Java.Lang.IllegalArgumentException">if the prefix cannot be used to generate a candidate directory name</exception>
         <exception cref="T:Java.Lang.UnsupportedOperationException">if the array contains an attribute that cannot be set atomically when creating the directory</exception>
         <exception cref="T:Java.IO.IOException">if an I/O error occurs or dir does not exist</exception>
-        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is installed, the checkWrite method is invoked to check write access when creating the directory.</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method is invoked to check write access when creating the
+                directory.</exception>
       </Docs>
     </Member>
     <Member MemberName="CreateTempFile">
@@ -714,6 +875,11 @@
         <returns>the path to the newly created file that did not exist before
                      this method was invoked</returns>
         <remarks>
+          <para>Creates an empty file in the default temporary-file directory, using
+            the given prefix and suffix to generate its name. The resulting <c>Path</c> is associated with the default <c>FileSystem</c>.</para>
+          <para>This method works in exactly the manner specified by the
+            <see cref="M:Java.Nio.FileNio.Files.CreateTempFile(Java.Nio.FileNio.IPath,System.String,System.String,Java.Nio.FileNio.Attributes.IFileAttribute[])" /> method for
+            the case that the <c>dir</c> parameter is the temporary-file directory.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#createTempFile(java.lang.String,%20java.lang.String,%20java.nio.file.attribute.FileAttribute)" title="Reference documentation">Java documentation for <code>java.nio.file.Files.createTempFile(java.lang.String, java.lang.String, java.nio.file.attribute.FileAttribute)</code>.</a>
@@ -725,6 +891,15 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the prefix or suffix parameters cannot be used to generate
+                a candidate file name</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the array contains an attribute that cannot be set atomically
+                when creating the file</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs or the temporary-file directory does not
+                exist</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method is invoked to check write access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="CreateTempFile">
@@ -779,6 +954,28 @@
         <returns>the path to the newly created file that did not exist before
                      this method was invoked</returns>
         <remarks>
+          <para>Creates a new empty file in the specified directory, using the given
+            prefix and suffix strings to generate its name. The resulting
+            <c>Path</c> is associated with the same <c>FileSystem</c> as the given
+            directory.</para>
+          <para>The details as to how the name of the file is constructed is
+            implementation dependent and therefore not specified. Where possible
+            the <c>prefix</c> and <c>suffix</c> are used to construct candidate
+            names in the same manner as the <see cref="M:Java.IO.File.CreateTempFile(System.String,System.String,Java.IO.File)" /> method.</para>
+          <para>As with the <c>File.createTempFile</c> methods, this method is only
+            part of a temporary-file facility. Where used as a <i>work files</i>,
+            the resulting file may be opened using the <see cref="P:Java.Nio.FileNio.StandardOpenOption.DeleteOnClose" /> option so that the
+            file is deleted when the appropriate <c>close</c> method is invoked.
+            Alternatively, a <see cref="M:Java.Lang.Runtime.AddShutdownHook(Java.Lang.Thread)">shutdown-hook</see>, or the
+            <see cref="M:Java.IO.File.DeleteOnExit" /> mechanism may be used to delete the
+            file automatically.</para>
+          <para>The <c>attrs</c> parameter is optional <see cref="T:Java.Nio.FileNio.Attributes.IFileAttribute">file-attributes</see> to set atomically when creating the file. Each attribute
+            is identified by its <see cref="M:Java.Nio.FileNio.Attributes.IFileAttribute.Name" />. If more than one
+            attribute of the same name is included in the array then all but the last
+            occurrence is ignored. When no file attributes are specified, then the
+            resulting file may have more restrictive access permissions to files
+            created by the <see cref="M:Java.IO.File.CreateTempFile(System.String,System.String,Java.IO.File)" />
+            method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#createTempFile(java.nio.file.Path,%20java.lang.String,%20java.lang.String,%20java.nio.file.attribute.FileAttribute%3C?%3E...)" title="Reference documentation">Java documentation for <code>java.nio.file.Files.createTempFile(java.nio.file.Path, java.lang.String, java.lang.String, java.nio.file.attribute.FileAttribute&lt;?&gt;...)</code>.</a>
@@ -792,9 +989,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.IllegalArgumentException">if the prefix or suffix parameters cannot be used to generate a candidate file name</exception>
-        <exception cref="T:Java.Lang.UnsupportedOperationException">if the array contains an attribute that cannot be set atomically when creating the file</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the array contains an attribute that cannot be set atomically
+                when creating the file</exception>
         <exception cref="T:Java.IO.IOException">if an I/O error occurs or dir does not exist</exception>
-        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is installed, the checkWrite method is invoked to check write access to the file.</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method is invoked to check write access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="Delete">
@@ -836,7 +1036,7 @@
             implementations a directory has entries for special files or links that
             are created when the directory is created. In such implementations a
             directory is considered empty when only the special entries exist.
-            This method can be used with the <c>#walkFileTree walkFileTree</c>
+            This method can be used with the <c>walkFileTree</c>
             method to delete a directory and all entries in the directory, or an
             entire <i>file-tree</i> where required.</para>
           <para>On some operating systems it may not be possible to remove a file when
@@ -852,6 +1052,14 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.FileNio.NoSuchFileException">if the file does not exist <i>(optional specific exception)</i></exception>
+        <exception cref="T:Java.Nio.FileNio.DirectoryNotEmptyException">if the file is a directory and could not otherwise be deleted
+                because the directory is not empty <i>(optional specific
+                exception)</i></exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckDelete(System.String)" /> method
+                is invoked to check delete access to the file</exception>
       </Docs>
     </Member>
     <Member MemberName="DeleteIfExists">
@@ -888,7 +1096,7 @@
                      exist</returns>
         <remarks>
           <para>Deletes a file if it exists.</para>
-          <para>As with the <c>#delete(Path) delete(Path)</c> method, an
+          <para>As with the <see cref="M:Java.Nio.FileNio.Files.Delete(Java.Nio.FileNio.IPath)">delete(Path)</see> method, an
             implementation may need to examine the file to determine if the file is a
             directory. Consequently this method may not be atomic with respect to
             other file system operations.  If the file is a symbolic link, then the
@@ -910,6 +1118,13 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.FileNio.DirectoryNotEmptyException">if the file is a directory and could not otherwise be deleted
+                because the directory is not empty <i>(optional specific
+                exception)</i></exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckDelete(System.String)" /> method
+                is invoked to check delete access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="Exists">
@@ -959,6 +1174,14 @@
           <c>true</c> if the file exists; <c>false</c> if the file does
                      not exist or its existence cannot be determined.</returns>
         <remarks>
+          <para>Tests whether a file exists.</para>
+          <para>The <c>options</c> parameter may be used to indicate how symbolic links
+            are handled for the case that the file is a symbolic link. By default,
+            symbolic links are followed. If the option <see cref="P:Java.Nio.FileNio.LinkOption.NofollowLinks" /> is present then symbolic links are not followed.</para>
+          <para>Note that the result of this method is immediately outdated. If this
+            method indicates the file exists then there is no guarantee that a
+            subsequent access will succeed. Care should be taken when using this
+            method in security sensitive applications.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#exists(java.nio.file.Path,%20java.nio.file.LinkOption[])" title="Reference documentation">Java documentation for <code>java.nio.file.Files.exists(java.nio.file.Path, java.nio.file.LinkOption[])</code>.</a>
@@ -970,6 +1193,8 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" /> is invoked to check
+                read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetAttribute">
@@ -1018,6 +1243,25 @@
         <summary>Reads the value of a file attribute.</summary>
         <returns>the attribute value</returns>
         <remarks>
+          <para>Reads the value of a file attribute.</para>
+          <para>The <c>attribute</c> parameter identifies the attribute to be read
+            and takes the form:</para>
+          <para>[<i>view-name</i><b>:</b>]<i>attribute-name</i></para>
+          <para>where square brackets [...] delineate an optional component and the
+            character <c>':'</c> stands for itself.</para>
+          <para><i>view-name</i> is the <see cref="M:Java.Nio.FileNio.Attributes.IAttributeView.Name" /> of a <see cref="T:Java.Nio.FileNio.Attributes.IFileAttributeView" /> that identifies a set of file attributes. If not
+            specified then it defaults to <c>"basic"</c>, the name of the file
+            attribute view that identifies the basic set of file attributes common to
+            many file systems. <i>attribute-name</i> is the name of the attribute.</para>
+          <para>The <c>options</c> array may be used to indicate how symbolic links
+            are handled for the case that the file is a symbolic link. By default,
+            symbolic links are followed and the file attribute of the final target
+            of the link is read. If the option <see cref="P:Java.Nio.FileNio.LinkOption.NofollowLinks" /> is present then symbolic links are not followed.</para>
+          <para><b>Usage Example:</b>
+            Suppose we require the user ID of the file owner on a system that
+            supports a "<c>unix</c>" view:</para>
+          <code lang="text/java">Path path = ...
+int uid = (Integer)Files.getAttribute(path, "unix:uid");</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#getAttribute(java.nio.file.Path,%20java.lang.String,%20java.nio.file.LinkOption[])" title="Reference documentation">Java documentation for <code>java.nio.file.Files.getAttribute(java.nio.file.Path, java.lang.String, java.nio.file.LinkOption[])</code>.</a>
@@ -1029,6 +1273,14 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the attribute view is not available</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the attribute name is not specified or is not recognized</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, its <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method denies read access to the file. If this method is invoked
+                to read security sensitive attributes then the security manager
+                may be invoked to check for additional permissions.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetFileAttributeView">
@@ -1082,6 +1334,29 @@
         <returns>a file attribute view of the specified type, or <c>null</c> if
                      the attribute view type is not available</returns>
         <remarks>
+          <para>Returns a file attribute view of a given type.</para>
+          <para>A file attribute view provides a read-only or updatable view of a
+            set of file attributes. This method is intended to be used where the file
+            attribute view defines type-safe methods to read or update the file
+            attributes. The <c>type</c> parameter is the type of the attribute view
+            required and the method returns an instance of that type if supported.
+            The <see cref="T:Java.Nio.FileNio.Attributes.IBasicFileAttributeView" /> type supports access to the basic
+            attributes of a file. Invoking this method to select a file attribute
+            view of that type will always return an instance of that class.</para>
+          <para>The <c>options</c> array may be used to indicate how symbolic links
+            are handled by the resulting file attribute view for the case that the
+            file is a symbolic link. By default, symbolic links are followed. If the
+            option <see cref="P:Java.Nio.FileNio.LinkOption.NofollowLinks" /> is present then
+            symbolic links are not followed. This option is ignored by implementations
+            that do not support symbolic links.</para>
+          <para><b>Usage Example:</b>
+            Suppose we want read or set a file's ACL, if supported:</para>
+          <code lang="text/java">Path path = ...
+AclFileAttributeView view = Files.getFileAttributeView(path, AclFileAttributeView.class);
+if (view != null) {
+    List&lt;AclEntry&gt; acl = view.getAcl();
+    :
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#getFileAttributeView(java.nio.file.Path,%20java.lang.Class,%20java.nio.file.LinkOption)" title="Reference documentation">Java documentation for <code>java.nio.file.Files.getFileAttributeView(java.nio.file.Path, java.lang.Class, java.nio.file.LinkOption)</code>.</a>
@@ -1123,15 +1398,15 @@
       </Parameters>
       <Docs>
         <param name="path">the path to the file</param>
-        <summary>Returns the <c>FileStore</c> representing the file store where a file
+        <summary>Returns the <see cref="T:Java.Nio.FileNio.FileStore" /> representing the file store where a file
             is located.</summary>
         <returns>the file store where the file is stored</returns>
         <remarks>
-          <para>Returns the <c>FileStore</c> representing the file store where a file
+          <para>Returns the <see cref="T:Java.Nio.FileNio.FileStore" /> representing the file store where a file
             is located.</para>
           <para>Once a reference to the <c>FileStore</c> is obtained it is
             implementation specific if operations on the returned <c>FileStore</c>,
-            or <c>FileStoreAttributeView</c> objects obtained from it, continue
+            or <see cref="T:Java.Nio.FileNio.Attributes.IFileStoreAttributeView" /> objects obtained from it, continue
             to depend on the existence of the file. In particular the behavior is not
             defined for the case that the file is deleted or moved to a different
             file store.</para>
@@ -1146,6 +1421,12 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the file, and in
+                addition it checks
+                <see cref="T:Java.Lang.RuntimePermission" /><c>("getFileStoreAttributes")</c></exception>
       </Docs>
     </Member>
     <Member MemberName="GetLastModifiedTime">
@@ -1195,6 +1476,11 @@
                      stamp to indicate the time of last modification is not supported
                      by the file system</returns>
         <remarks>
+          <para>Returns a file's last modified time.</para>
+          <para>The <c>options</c> array may be used to indicate how symbolic links
+            are handled for the case that the file is a symbolic link. By default,
+            symbolic links are followed and the file attribute of the final target
+            of the link is read. If the option <see cref="P:Java.Nio.FileNio.LinkOption.NofollowLinks" /> is present then symbolic links are not followed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#getLastModifiedTime(java.nio.file.Path,%20java.nio.file.LinkOption[])" title="Reference documentation">Java documentation for <code>java.nio.file.Files.getLastModifiedTime(java.nio.file.Path, java.nio.file.LinkOption[])</code>.</a>
@@ -1206,6 +1492,10 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, its <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method denies read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetOwner">
@@ -1252,6 +1542,10 @@
         <summary>Returns the owner of a file.</summary>
         <returns>A user principal representing the owner of the file</returns>
         <remarks>
+          <para>Returns the owner of a file.</para>
+          <para>The <c>path</c> parameter is associated with a file system that
+            supports <see cref="T:Java.Nio.FileNio.Attributes.IFileOwnerAttributeView" />. This file attribute view provides
+            access to a file attribute that is the owner of the file.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#getOwner(java.nio.file.Path,%20java.nio.file.LinkOption[])" title="Reference documentation">Java documentation for <code>java.nio.file.Files.getOwner(java.nio.file.Path, java.nio.file.LinkOption[])</code>.</a>
@@ -1263,6 +1557,13 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the associated file system does not support the <c>FileOwnerAttributeView</c></exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, it denies
+                <see cref="T:Java.Lang.RuntimePermission" /><c>("accessUserInformation")</c>
+                or its <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" /> method
+                denies read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetPosixFilePermissions">
@@ -1315,6 +1616,16 @@
         <summary>Returns a file's POSIX file permissions.</summary>
         <returns>the file permissions</returns>
         <remarks>
+          <para>Returns a file's POSIX file permissions.</para>
+          <para>The <c>path</c> parameter is associated with a <c>FileSystem</c>
+            that supports the <see cref="T:Java.Nio.FileNio.Attributes.IPosixFileAttributeView" />. This attribute view
+            provides access to file attributes commonly associated with files on file
+            systems used by operating systems that implement the Portable Operating
+            System Interface (POSIX) family of standards.</para>
+          <para>The <c>options</c> array may be used to indicate how symbolic links
+            are handled for the case that the file is a symbolic link. By default,
+            symbolic links are followed and the file attribute of the final target
+            of the link is read. If the option <see cref="P:Java.Nio.FileNio.LinkOption.NofollowLinks" /> is present then symbolic links are not followed.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#getPosixFilePermissions(java.nio.file.Path,%20java.nio.file.LinkOption[])" title="Reference documentation">Java documentation for <code>java.nio.file.Files.getPosixFilePermissions(java.nio.file.Path, java.nio.file.LinkOption[])</code>.</a>
@@ -1326,6 +1637,13 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the associated file system does not support the <c>PosixFileAttributeView</c></exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, a security manager is
+                installed, and it denies
+                <see cref="T:Java.Lang.RuntimePermission" /><c>("accessUserInformation")</c>
+                or its <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" /> method
+                denies read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="IsDirectory">
@@ -1375,6 +1693,14 @@
                      the file does not exist, is not a directory, or it cannot
                      be determined if the file is a directory or not.</returns>
         <remarks>
+          <para>Tests whether a file is a directory.</para>
+          <para>The <c>options</c> array may be used to indicate how symbolic links
+            are handled for the case that the file is a symbolic link. By default,
+            symbolic links are followed and the file attribute of the final target
+            of the link is read. If the option <see cref="P:Java.Nio.FileNio.LinkOption.NofollowLinks" /> is present then symbolic links are not followed.</para>
+          <para>Where it is required to distinguish an I/O exception from the case
+            that the file is not a directory then the file attributes can be
+            read with the <see cref="M:Java.Nio.FileNio.Files.ReadAttributes(Java.Nio.FileNio.IPath,Java.Lang.Class,Java.Nio.FileNio.LinkOption[])" /> method and the file type tested with the <see cref="P:Java.Nio.FileNio.Attributes.IBasicFileAttributes.IsDirectory" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#isDirectory(java.nio.file.Path,%20java.nio.file.LinkOption[])" title="Reference documentation">Java documentation for <code>java.nio.file.Files.isDirectory(java.nio.file.Path, java.nio.file.LinkOption[])</code>.</a>
@@ -1386,6 +1712,9 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, its <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method denies read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="IsExecutable">
@@ -1424,7 +1753,7 @@
                      cannot be determined</returns>
         <remarks>
           <para>Tests whether a file is executable. This method checks that a file exists
-            and that this Java virtual machine has appropriate privileges to <c>Runtime#exec execute</c> the file. The semantics may differ when checking
+            and that this Java virtual machine has appropriate privileges to <c>execute</c> the file. The semantics may differ when checking
             access to a directory. For example, on UNIX systems, checking for
             execute access checks that the Java virtual machine has permission to
             search the directory in order to access file or subdirectories.</para>
@@ -1447,6 +1776,8 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckExec(System.String)" /> is invoked to check execute access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="IsHidden">
@@ -1485,7 +1816,7 @@
             definition of hidden is platform or provider dependent. On UNIX for
             example a file is considered to be hidden if its name begins with a
             period character ('.'). On Windows a file is considered hidden if it
-            isn't a directory and the DOS <c>DosFileAttributes#isHidden hidden</c>
+            isn't a directory and the DOS <see cref="P:Java.Nio.FileNio.Attributes.IDosFileAttributes.IsHidden">hidden</see>
             attribute is set.</para>
           <para>Depending on the implementation this method may require to access
             the file system to determine if the file is considered hidden.</para>
@@ -1501,7 +1832,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
-        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is installed, the checkRead method is invoked to check read access to the file.</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="IsReadable">
@@ -1561,6 +1894,9 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                is invoked to check read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="IsRegularFile">
@@ -1610,6 +1946,14 @@
                      the file does not exist, is not a regular file, or it
                      cannot be determined if the file is a regular file or not.</returns>
         <remarks>
+          <para>Tests whether a file is a regular file with opaque content.</para>
+          <para>The <c>options</c> array may be used to indicate how symbolic links
+            are handled for the case that the file is a symbolic link. By default,
+            symbolic links are followed and the file attribute of the final target
+            of the link is read. If the option <see cref="P:Java.Nio.FileNio.LinkOption.NofollowLinks" /> is present then symbolic links are not followed.</para>
+          <para>Where it is required to distinguish an I/O exception from the case
+            that the file is not a regular file then the file attributes can be
+            read with the <see cref="M:Java.Nio.FileNio.Files.ReadAttributes(Java.Nio.FileNio.IPath,Java.Lang.Class,Java.Nio.FileNio.LinkOption[])" /> method and the file type tested with the <see cref="P:Java.Nio.FileNio.Attributes.IBasicFileAttributes.IsRegularFile" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#isRegularFile(java.nio.file.Path,%20java.nio.file.LinkOption[])" title="Reference documentation">Java documentation for <code>java.nio.file.Files.isRegularFile(java.nio.file.Path, java.nio.file.LinkOption[])</code>.</a>
@@ -1621,6 +1965,9 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, its <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method denies read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="IsSameFile">
@@ -1658,7 +2005,7 @@
           <c>true</c> if, and only if, the two paths locate the same file</returns>
         <remarks>
           <para>Tests if two paths locate the same file.</para>
-          <para>If both <c>Path</c> objects are <c>Path#equals(Object) equal</c>
+          <para>If both <c>Path</c> objects are <see cref="M:Java.Nio.FileNio.IPath.Equals(Java.Lang.Object)">equal</see>
             then this method returns <c>true</c> without checking if the file exists.
             If the two <c>Path</c> objects are associated with different providers
             then this method returns <c>false</c>. Otherwise, this method checks if
@@ -1668,17 +2015,18 @@
             an equivalence relation for non-null <c>Paths</c>.</para>
           <list type="bullet">
             <item>
-              <description>It is <i>reflexive</i>: for <c>Path</c><c>f</c>,
+              <description>It is <i>reflexive</i>: for <c>Path</c> <c>f</c>,
                 <c>isSameFile(f,f)</c> should return <c>true</c>.</description>
             </item>
             <item>
-              <description>It is <i>symmetric</i>: for two <c>Paths</c><c>f</c> and <c>g</c>,
+              <description>It is <i>symmetric</i>: for two <c>Paths</c> <c>f</c> and <c>g</c>,
                 <c>isSameFile(f,g)</c> will equal <c>isSameFile(g,f)</c>.</description>
             </item>
             <item>
-              <description>It is <i>transitive</i>: for three <c>Paths</c><c>f</c>, <c>g</c>, and <c>h</c>, if <c>isSameFile(f,g)</c> returns
+              <description>It is <i>transitive</i>: for three <c>Paths</c>
+                <c>f</c>, <c>g</c>, and <c>h</c>, if <c>isSameFile(f,g)</c> returns
                 <c>true</c> and <c>isSameFile(g,h)</c> returns <c>true</c>, then
-                <c>isSameFile(f,h)</c> will return return <c>true</c>.</description>
+                <c>isSameFile(f,h)</c> will return <c>true</c>.</description>
             </item>
           </list>
           <para>
@@ -1692,6 +2040,10 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to both files.</exception>
       </Docs>
     </Member>
     <Member MemberName="IsSymbolicLink">
@@ -1731,8 +2083,7 @@
           <para>Tests whether a file is a symbolic link.</para>
           <para>Where it is required to distinguish an I/O exception from the case
             that the file is not a symbolic link then the file attributes can be
-            read with the <c>#readAttributes(Path,Class,LinkOption[])
-            readAttributes</c> method and the file type tested with the <see cref="P:Java.Nio.FileNio.Attributes.IBasicFileAttributes.IsSymbolicLink" /> method.</para>
+            read with the <see cref="M:Java.Nio.FileNio.Files.ReadAttributes(Java.Nio.FileNio.IPath,Java.Lang.Class,Java.Nio.FileNio.LinkOption[])" /> method and the file type tested with the <see cref="P:Java.Nio.FileNio.Attributes.IBasicFileAttributes.IsSymbolicLink" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#isSymbolicLink(java.nio.file.Path)" title="Reference documentation">Java documentation for <code>java.nio.file.Files.isSymbolicLink(java.nio.file.Path)</code>.</a>
@@ -1744,6 +2095,9 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, its <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method denies read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="IsWritable">
@@ -1803,6 +2157,9 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                is invoked to check write access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
@@ -1901,6 +2258,21 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the array contains a copy option that is not supported</exception>
+        <exception cref="T:Java.Nio.FileNio.FileAlreadyExistsException">if the target file exists but cannot be replaced because the
+                <c>REPLACE_EXISTING</c> option is not specified <i>(optional
+                specific exception)</i></exception>
+        <exception cref="T:Java.Nio.FileNio.DirectoryNotEmptyException">the <c>REPLACE_EXISTING</c> option is specified but the file
+                cannot be replaced because it is a non-empty directory, or the
+                source is a non-empty directory containing entries that would
+                be required to be moved <i>(optional specific exceptions)</i></exception>
+        <exception cref="T:Java.Nio.FileNio.AtomicMoveNotSupportedException">if the options array contains the <c>ATOMIC_MOVE</c> option but
+                the file cannot be moved as an atomic file system operation.</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method is invoked to check write access to both the source and
+                target file.</exception>
       </Docs>
     </Member>
     <Member MemberName="NewBufferedReader">
@@ -1938,13 +2310,10 @@
         <remarks>
           <para>Opens a file for reading, returning a <c>BufferedReader</c> to read text
             from the file in an efficient manner. Bytes from the file are decoded into
-            characters using the <c>StandardCharsets#UTF_8 UTF-8</c><c>Charset
-            charset</c>.</para>
+            characters using the <see cref="P:Java.Nio.Charset.StandardCharsets.Utf8">UTF-8</see> <see cref="T:Java.Nio.Charset.Charset" />.</para>
           <para>This method works as if invoking it were equivalent to evaluating the
             expression:</para>
-          <code lang="text/java">{@code
-            Files.newBufferedReader(path, StandardCharsets.UTF_8)
-            }</code>
+          <code lang="text/java">Files.newBufferedReader(path, StandardCharsets.UTF_8)</code>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -1957,6 +2326,10 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs opening the file</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="NewBufferedReader">
@@ -2010,6 +2383,10 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs opening the file</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="NewBufferedWriter">
@@ -2054,10 +2431,17 @@
         <param name="path">the path to the file</param>
         <param name="options">options specifying how the file is opened</param>
         <summary>Opens or creates a file for writing, returning a <c>BufferedWriter</c>
-            that may be used to write text to the file in an efficient manner.</summary>
+            to write text to the file in an efficient manner.</summary>
         <returns>a new buffered writer, with default buffer size, to write text
                      to the file</returns>
         <remarks>
+          <para>Opens or creates a file for writing, returning a <c>BufferedWriter</c>
+            to write text to the file in an efficient manner. The text is encoded
+            into bytes for writing using the <see cref="P:Java.Nio.Charset.StandardCharsets.Utf8">UTF-8</see>
+            <see cref="T:Java.Nio.Charset.Charset" />.</para>
+          <para>This method works as if invoking it were equivalent to evaluating the
+            expression:</para>
+          <code lang="text/java">Files.newBufferedWriter(path, StandardCharsets.UTF_8, options)</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#newBufferedWriter(java.nio.file.Path,%20java.nio.file.OpenOption[])" title="Reference documentation">Java documentation for <code>java.nio.file.Files.newBufferedWriter(java.nio.file.Path, java.nio.file.OpenOption[])</code>.</a>
@@ -2069,6 +2453,14 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>options</c> contains an invalid combination of options</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs opening or creating the file</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if an unsupported option is specified</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method is invoked to check write access to the file. The <see cref="M:Java.Lang.SecurityManager.CheckDelete(System.String)" /> method is
+                invoked to check delete access if the file is opened with the
+                <c>DELETE_ON_CLOSE</c> option.</exception>
       </Docs>
     </Member>
     <Member MemberName="NewBufferedWriter">
@@ -2119,6 +2511,15 @@
         <returns>a new buffered writer, with default buffer size, to write text
                      to the file</returns>
         <remarks>
+          <para>Opens or creates a file for writing, returning a <c>BufferedWriter</c>
+            that may be used to write text to the file in an efficient manner.
+            The <c>options</c> parameter specifies how the file is created or
+            opened. If no options are present then this method works as if the <see cref="P:Java.Nio.FileNio.StandardOpenOption.Create" />, <see cref="P:Java.Nio.FileNio.StandardOpenOption.TruncateExisting" />, and <see cref="P:Java.Nio.FileNio.StandardOpenOption.Write" /> options are present. In other words, it
+            opens the file for writing, creating the file if it doesn't exist, or
+            initially truncating an existing <see cref="M:Java.Nio.FileNio.Files.IsRegularFile(Java.Nio.FileNio.IPath,Java.Nio.FileNio.LinkOption[])">regular-file</see> to
+            a size of <c>0</c> if it exists.</para>
+          <para>The <c>Writer</c> methods to write text throw <c>IOException</c>
+            if the text cannot be encoded using the specified charset.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#newBufferedWriter(java.nio.file.Path,%20java.nio.charset.Charset,%20java.nio.file.OpenOption[])" title="Reference documentation">Java documentation for <code>java.nio.file.Files.newBufferedWriter(java.nio.file.Path, java.nio.charset.Charset, java.nio.file.OpenOption[])</code>.</a>
@@ -2130,6 +2531,14 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>options</c> contains an invalid combination of options</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs opening or creating the file</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if an unsupported option is specified</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method is invoked to check write access to the file. The <see cref="M:Java.Lang.SecurityManager.CheckDelete(System.String)" /> method is
+                invoked to check delete access if the file is opened with the
+                <c>DELETE_ON_CLOSE</c> option.</exception>
       </Docs>
     </Member>
     <Member MemberName="NewByteChannel">
@@ -2177,6 +2586,11 @@
             file.</summary>
         <returns>a new seekable byte channel</returns>
         <remarks>
+          <para>Opens or creates a file, returning a seekable byte channel to access the
+            file.</para>
+          <para>This method opens or creates a file in exactly the manner specified
+            by the <see cref="M:Java.Nio.FileNio.Files.NewByteChannel(Java.Nio.FileNio.IPath,System.Collections.Generic.ICollection{Java.Nio.FileNio.IOpenOption},Java.Nio.FileNio.Attributes.IFileAttribute[])" />
+            method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#newByteChannel(java.nio.file.Path,%20java.nio.file.OpenOption[])" title="Reference documentation">Java documentation for <code>java.nio.file.Files.newByteChannel(java.nio.file.Path, java.nio.file.OpenOption[])</code>.</a>
@@ -2188,6 +2602,18 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the set contains an invalid combination of options</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if an unsupported open option is specified</exception>
+        <exception cref="T:Java.Nio.FileNio.FileAlreadyExistsException">if a file of that name already exists and the <see cref="P:Java.Nio.FileNio.StandardOpenOption.CreateNew" /> option is specified
+                <i>(optional specific exception)</i></exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the path if the file is
+                opened for reading. The <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" /> method is invoked to check write access to the path
+                if the file is opened for writing. The <see cref="M:Java.Lang.SecurityManager.CheckDelete(System.String)" /> method is
+                invoked to check delete access if the file is opened with the
+                <c>DELETE_ON_CLOSE</c> option.</exception>
       </Docs>
     </Member>
     <Member MemberName="NewByteChannel">
@@ -2258,9 +2684,16 @@
         </remarks>
         <exception cref="T:Java.Lang.IllegalArgumentException">if the set contains an invalid combination of options</exception>
         <exception cref="T:Java.Lang.UnsupportedOperationException">if an unsupported open option is specified or the array contains attributes that cannot be set atomically when creating the file</exception>
-        <exception cref="T:Java.Nio.FileNio.FileAlreadyExistsException">if a file of that name already exists and the CREATE_NEW option is specified (optional specific exception)</exception>
+        <exception cref="T:Java.Nio.FileNio.FileAlreadyExistsException">if a file of that name already exists and the <see cref="P:Java.Nio.FileNio.StandardOpenOption.CreateNew" /> option is specified
+                <i>(optional specific exception)</i></exception>
         <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
-        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is installed, the checkRead method is invoked to check read access to the path if the file is opened for reading. The checkWrite method is invoked to check write access to the path if the file is opened for writing. The checkDelete method is invoked to check delete access if the file is opened with the DELETE_ON_CLOSE option.</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the path if the file is
+                opened for reading. The <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" /> method is invoked to check write access to the path
+                if the file is opened for writing. The <see cref="M:Java.Lang.SecurityManager.CheckDelete(System.String)" /> method is
+                invoked to check delete access if the file is opened with the
+                <c>DELETE_ON_CLOSE</c> option.</exception>
       </Docs>
     </Member>
     <Member MemberName="NewDirectoryStream">
@@ -2291,14 +2724,14 @@
       </Parameters>
       <Docs>
         <param name="dir">the path to the directory</param>
-        <summary>Opens a directory, returning a <c>DirectoryStream</c> to iterate over
+        <summary>Opens a directory, returning a <see cref="T:Java.Nio.FileNio.IDirectoryStream" /> to iterate over
             all entries in the directory.</summary>
         <returns>a new and open <c>DirectoryStream</c> object</returns>
         <remarks>
-          <para>Opens a directory, returning a <c>DirectoryStream</c> to iterate over
+          <para>Opens a directory, returning a <see cref="T:Java.Nio.FileNio.IDirectoryStream" /> to iterate over
             all entries in the directory. The elements returned by the directory
-            stream's <c>DirectoryStream#iterator iterator</c> are of type <c>Path</c>, each one representing an entry in the directory. The <c>Path</c>
-            objects are obtained as if by <c>Path#resolve(Path) resolving</c> the
+            stream's <see cref="M:Java.Nio.FileNio.IDirectoryStream.Iterator" /> are of type <c>Path</c>, each one representing an entry in the directory. The <c>Path</c>
+            objects are obtained as if by <see cref="M:Java.Nio.FileNio.IPath.Resolve(Java.Nio.FileNio.IPath)">resolving</see> the
             name of the directory entry against <c>dir</c>.</para>
           <para>When not using the try-with-resources construct, then directory
             stream's <c>close</c> method should be invoked after iteration is
@@ -2306,7 +2739,7 @@
           <para>In .NET, a C# <c>using</c> statement calls <c>Dispose</c>, not <see cref="M:Java.IO.ICloseable.Close" />. <c>Dispose</c> releases the .NET reference to the Java object, but it does not close the directory stream. Call <see cref="M:Java.IO.ICloseable.Close" /> explicitly, for example in a <c>finally</c> block.</para>
           <para>When an implementation supports operations on entries in the
             directory that execute in a race-free manner then the returned directory
-            stream is a <c>SecureDirectoryStream</c>.</para>
+            stream is a <see cref="T:Java.Nio.FileNio.ISecureDirectoryStream" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#newDirectoryStream(java.nio.file.Path)" title="Reference documentation">Java documentation for <code>java.nio.file.Files.newDirectoryStream(java.nio.file.Path)</code>.</a>
@@ -2318,6 +2751,12 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.FileNio.NotDirectoryException">if the file could not otherwise be opened because it is not
+                a directory <i>(optional specific exception)</i></exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the directory.</exception>
       </Docs>
     </Member>
     <Member MemberName="NewDirectoryStream">
@@ -2350,10 +2789,37 @@
       <Docs>
         <param name="dir">the path to the directory</param>
         <param name="filter">the directory stream filter</param>
-        <summary>Opens a directory, returning a <c>DirectoryStream</c> to iterate over
+        <summary>Opens a directory, returning a <see cref="T:Java.Nio.FileNio.IDirectoryStream" /> to iterate over
             the entries in the directory.</summary>
         <returns>a new and open <c>DirectoryStream</c> object</returns>
         <remarks>
+          <para>Opens a directory, returning a <see cref="T:Java.Nio.FileNio.IDirectoryStream" /> to iterate over
+            the entries in the directory. The elements returned by the directory
+            stream's <see cref="M:Java.Nio.FileNio.IDirectoryStream.Iterator" /> are of type <c>Path</c>, each one representing an entry in the directory. The <c>Path</c>
+            objects are obtained as if by <see cref="M:Java.Nio.FileNio.IPath.Resolve(Java.Nio.FileNio.IPath)">resolving</see> the
+            name of the directory entry against <c>dir</c>. The entries returned by
+            the iterator are filtered by the given <see cref="T:Java.Nio.FileNio.IDirectoryStreamFilter">filter</see>.</para>
+          <para>When not using the try-with-resources construct, then directory
+            stream's <c>close</c> method should be invoked after iteration is
+            completed so as to free any resources held for the open directory.</para>
+          <para>Where the filter terminates due to an uncaught error or runtime
+            exception then it is propagated to the <see cref="P:Java.Util.IIterator.HasNext" /> or <see cref="M:Java.Util.IIterator.Next" /> method. Where an <c>IOException</c> is thrown, it results in the <c>hasNext</c> or <c>next</c> method throwing a <see cref="T:Java.Nio.FileNio.DirectoryIteratorException" /> with the
+            <c>IOException</c> as the cause.</para>
+          <para>When an implementation supports operations on entries in the
+            directory that execute in a race-free manner then the returned directory
+            stream is a <see cref="T:Java.Nio.FileNio.ISecureDirectoryStream" />.</para>
+          <para><b>Usage Example:</b>
+            Suppose we want to iterate over the files in a directory that are
+            larger than 8K.</para>
+          <code lang="text/java">DirectoryStream.Filter&lt;Path&gt; filter = new DirectoryStream.Filter&lt;Path&gt;() {
+    public boolean accept(Path file) throws IOException {
+        return (Files.size(file) &gt; 8192L);
+    }
+};
+Path dir = ...
+try (DirectoryStream&lt;Path&gt; stream = Files.newDirectoryStream(dir, filter)) {
+    :
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#newDirectoryStream(java.nio.file.Path,%20java.nio.file.DirectoryStream.Filter%3C?%20super%20java.nio.file.Path%3E)" title="Reference documentation">Java documentation for <code>java.nio.file.Files.newDirectoryStream(java.nio.file.Path, java.nio.file.DirectoryStream.Filter&lt;? super java.nio.file.Path&gt;)</code>.</a>
@@ -2366,6 +2832,12 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.FileNio.NotDirectoryException">if the file could not otherwise be opened because it is not
+                a directory <i>(optional specific exception)</i></exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the directory.</exception>
       </Docs>
     </Member>
     <Member MemberName="NewDirectoryStream">
@@ -2398,32 +2870,31 @@
       <Docs>
         <param name="dir">the path to the directory</param>
         <param name="glob">the glob pattern</param>
-        <summary>Opens a directory, returning a <c>DirectoryStream</c> to iterate over
+        <summary>Opens a directory, returning a <see cref="T:Java.Nio.FileNio.IDirectoryStream" /> to iterate over
             the entries in the directory.</summary>
         <returns>a new and open <c>DirectoryStream</c> object</returns>
         <remarks>
-          <para>Opens a directory, returning a <c>DirectoryStream</c> to iterate over
+          <para>Opens a directory, returning a <see cref="T:Java.Nio.FileNio.IDirectoryStream" /> to iterate over
             the entries in the directory. The elements returned by the directory
-            stream's <c>DirectoryStream#iterator iterator</c> are of type <c>Path</c>, each one representing an entry in the directory. The <c>Path</c>
-            objects are obtained as if by <c>Path#resolve(Path) resolving</c> the
+            stream's <see cref="M:Java.Nio.FileNio.IDirectoryStream.Iterator" /> are of type <c>Path</c>, each one representing an entry in the directory. The <c>Path</c>
+            objects are obtained as if by <see cref="M:Java.Nio.FileNio.IPath.Resolve(Java.Nio.FileNio.IPath)">resolving</see> the
             name of the directory entry against <c>dir</c>. The entries returned by
             the iterator are filtered by matching the <c>String</c> representation
             of their file names against the given <i>globbing</i> pattern.</para>
           <para>For example, suppose we want to iterate over the files ending with
             ".java" in a directory:</para>
           <code lang="text/java">Path dir = ...
-                try (DirectoryStream&lt;Path&gt; stream = Files.newDirectoryStream(dir, "*.java")) {
-                    :
-                }
-            </code>
-          <para>The globbing pattern is specified by the <c>FileSystem#getPathMatcher getPathMatcher</c> method.</para>
+try (DirectoryStream&lt;Path&gt; stream = Files.newDirectoryStream(dir, "*.java")) {
+    :
+}</code>
+          <para>The globbing pattern is specified by the <see cref="M:Java.Nio.FileNio.FileSystem.GetPathMatcher(System.String)" /> method.</para>
           <para>When not using the try-with-resources construct, then directory
             stream's <c>close</c> method should be invoked after iteration is
             completed so as to free any resources held for the open directory.</para>
           <para>In .NET, a C# <c>using</c> statement calls <c>Dispose</c>, not <see cref="M:Java.IO.ICloseable.Close" />. <c>Dispose</c> releases the .NET reference to the Java object, but it does not close the directory stream. Call <see cref="M:Java.IO.ICloseable.Close" /> explicitly, for example in a <c>finally</c> block.</para>
           <para>When an implementation supports operations on entries in the
             directory that execute in a race-free manner then the returned directory
-            stream is a <c>SecureDirectoryStream</c>.</para>
+            stream is a <see cref="T:Java.Nio.FileNio.ISecureDirectoryStream" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#newDirectoryStream(java.nio.file.Path,%20java.lang.String)" title="Reference documentation">Java documentation for <code>java.nio.file.Files.newDirectoryStream(java.nio.file.Path, java.lang.String)</code>.</a>
@@ -2438,7 +2909,9 @@
         <exception cref="T:Java.Util.Regex.PatternSyntaxException">if the pattern is invalid</exception>
         <exception cref="T:Java.Nio.FileNio.NotDirectoryException">if the file could not otherwise be opened because it is not a directory (optional specific exception)</exception>
         <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
-        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is installed, the checkRead method is invoked to check read access to the directory.</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the directory.</exception>
       </Docs>
     </Member>
     <Member MemberName="NewInputStream">
@@ -2485,6 +2958,16 @@
         <summary>Opens a file, returning an input stream to read from the file.</summary>
         <returns>a new input stream</returns>
         <remarks>
+          <para>Opens a file, returning an input stream to read from the file. The stream
+            will not be buffered, and is not required to support the <see cref="M:Java.IO.InputStream.Mark(System.Int32)" /> or <see cref="M:Java.IO.InputStream.Reset" /> methods. The
+            stream will be safe for access by multiple concurrent threads. Reading
+            commences at the beginning of the file. Whether the returned stream is
+            <i>asynchronously closeable</i> and/or <i>interruptible</i> is highly
+            file system provider specific and therefore not specified.</para>
+          <para>The <c>options</c> parameter determines how the file is opened.
+            If no options are present then it is equivalent to opening the file with
+            the <see cref="P:Java.Nio.FileNio.StandardOpenOption.Read" /> option. In addition to the <c>READ</c> option, an implementation may also support additional implementation
+            specific options.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#newInputStream(java.nio.file.Path,%20java.nio.file.OpenOption[])" title="Reference documentation">Java documentation for <code>java.nio.file.Files.newInputStream(java.nio.file.Path, java.nio.file.OpenOption[])</code>.</a>
@@ -2496,6 +2979,12 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if an invalid combination of options is specified</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if an unsupported option is specified</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="NewOutputStream">
@@ -2543,6 +3032,35 @@
             write bytes to the file.</summary>
         <returns>a new output stream</returns>
         <remarks>
+          <para>Opens or creates a file, returning an output stream that may be used to
+            write bytes to the file. The resulting stream will not be buffered. The
+            stream will be safe for access by multiple concurrent threads. Whether
+            the returned stream is <i>asynchronously closeable</i> and/or
+            <i>interruptible</i> is highly file system provider specific and
+            therefore not specified.</para>
+          <para>This method opens or creates a file in exactly the manner specified
+            by the <see cref="M:Java.Nio.FileNio.Files.NewByteChannel(Java.Nio.FileNio.IPath,System.Collections.Generic.ICollection{Java.Nio.FileNio.IOpenOption},Java.Nio.FileNio.Attributes.IFileAttribute[])" />
+            method with the exception that the <see cref="P:Java.Nio.FileNio.StandardOpenOption.Read" />
+            option may not be present in the array of options. If no options are
+            present then this method works as if the <see cref="P:Java.Nio.FileNio.StandardOpenOption.Create" />, <see cref="P:Java.Nio.FileNio.StandardOpenOption.TruncateExisting" />,
+            and <see cref="P:Java.Nio.FileNio.StandardOpenOption.Write" /> options are present. In other
+            words, it opens the file for writing, creating the file if it doesn't
+            exist, or initially truncating an existing <see cref="M:Java.Nio.FileNio.Files.IsRegularFile(Java.Nio.FileNio.IPath,Java.Nio.FileNio.LinkOption[])">regular-file</see> to a size of <c>0</c> if it exists.</para>
+          <para><b>Usage Examples:</b></para>
+          <code lang="text/java">Path path = ...
+
+// truncate and overwrite an existing file, or create the file if
+// it doesn't initially exist
+OutputStream out = Files.newOutputStream(path);
+
+// append to an existing file, fail if the file does not exist
+out = Files.newOutputStream(path, APPEND);
+
+// append to an existing file, create file if it doesn't initially exist
+out = Files.newOutputStream(path, CREATE, APPEND);
+
+// always create new file, failing if it already exists
+out = Files.newOutputStream(path, CREATE_NEW);</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#newOutputStream(java.nio.file.Path,%20java.nio.file.OpenOption[])" title="Reference documentation">Java documentation for <code>java.nio.file.Files.newOutputStream(java.nio.file.Path, java.nio.file.OpenOption[])</code>.</a>
@@ -2554,6 +3072,14 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>options</c> contains an invalid combination of options</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if an unsupported option is specified</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method is invoked to check write access to the file. The <see cref="M:Java.Lang.SecurityManager.CheckDelete(System.String)" /> method is
+                invoked to check delete access if the file is opened with the
+                <c>DELETE_ON_CLOSE</c> option.</exception>
       </Docs>
     </Member>
     <Member MemberName="NotExists">
@@ -2602,6 +3128,18 @@
           <c>true</c> if the file does not exist; <c>false</c> if the
                      file exists or its existence cannot be determined</returns>
         <remarks>
+          <para>Tests whether the file located by this path does not exist. This method
+            is intended for cases where it is required to take action when it can be
+            confirmed that a file does not exist.</para>
+          <para>The <c>options</c> parameter may be used to indicate how symbolic links
+            are handled for the case that the file is a symbolic link. By default,
+            symbolic links are followed. If the option <see cref="P:Java.Nio.FileNio.LinkOption.NofollowLinks" /> is present then symbolic links are not followed.</para>
+          <para>Note that this method is not the complement of the <see cref="M:Java.Nio.FileNio.Files.Exists(Java.Nio.FileNio.IPath,Java.Nio.FileNio.LinkOption[])" /> method. Where it is not possible to determine if a file exists
+            or not then both methods return <c>false</c>. As with the <c>exists</c>
+            method, the result of this method is immediately outdated. If this
+            method indicates the file does exist then there is no guarantee that a
+            subsequent attempt to create the file will succeed. Care should be taken
+            when using this method in security sensitive applications.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#notExists(java.nio.file.Path,%20java.nio.file.LinkOption[])" title="Reference documentation">Java documentation for <code>java.nio.file.Files.notExists(java.nio.file.Path, java.nio.file.LinkOption[])</code>.</a>
@@ -2613,6 +3151,8 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" /> is invoked to check
+                read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="ProbeContentType">
@@ -2648,22 +3188,21 @@
                      type cannot be determined</returns>
         <remarks>
           <para>Probes the content type of a file.</para>
-          <para>This method uses the installed <c>FileTypeDetector</c> implementations
+          <para>This method uses the installed <see cref="T:Java.Nio.FileNio.Spi.FileTypeDetector" /> implementations
             to probe the given file to determine its content type. Each file type
-            detector's <c>FileTypeDetector#probeContentType probeContentType</c> is
+            detector's <see cref="M:Java.Nio.FileNio.Spi.FileTypeDetector.ProbeContentType(Java.Nio.FileNio.IPath)" /> is
             invoked, in turn, to probe the file type. If the file is recognized then
             the content type is returned. If the file is not recognized by any of the
             installed file type detectors then a system-default file type detector is
             invoked to guess the content type.</para>
           <para>A given invocation of the Java virtual machine maintains a system-wide
             list of file type detectors. Installed file type detectors are loaded
-            using the service-provider loading facility defined by the <c>ServiceLoader</c>
+            using the service-provider loading facility defined by the <see cref="T:Java.Util.ServiceLoader" />
             class. Installed file type detectors are loaded using the system class
-            loader. If the system class loader cannot be found then the extension class
-            loader is used; If the extension class loader cannot be found then the
-            bootstrap class loader is used. File type detectors are typically installed
-            by placing them in a JAR file on the application class path or in the
-            extension directory, the JAR file contains a provider-configuration file
+            loader. If the system class loader cannot be found then the platform class
+            loader is used. File type detectors are typically installed
+            by placing them in a JAR file on the application class path,
+            the JAR file contains a provider-configuration file
             named <c>java.nio.file.spi.FileTypeDetector</c> in the resource directory
             <c>META-INF/services</c>, and the file lists one or more fully-qualified
             names of concrete subclass of <c>FileTypeDetector</c> that have a zero
@@ -2673,7 +3212,7 @@
             specific.</para>
           <para>The return value of this method is the string form of the value of a
             Multipurpose Internet Mail Extension (MIME) content type as
-            defined by <see href="http://www.ietf.org/rfc/rfc2045.txt"><i>RFC&amp;nbsp;2045:
+            defined by <see href="http://www.ietf.org/rfc/rfc2045.txt"><i>RFC 2045:
             Multipurpose Internet Mail Extensions (MIME) Part One: Format of Internet
             Message Bodies</i></see>. The string is guaranteed to be parsable according
             to the grammar in the RFC.</para>
@@ -2688,6 +3227,9 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager is installed and it denies an unspecified
+                permission required by a file type detector implementation.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadAllBytes">
@@ -2738,6 +3280,12 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs reading from the stream</exception>
+        <exception cref="T:Java.Lang.OutOfMemoryError">if an array of the required size cannot be allocated, for
+                example the file is larger that <c>2GB</c></exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadAllLines">
@@ -2779,12 +3327,10 @@
                      therefore not specified</returns>
         <remarks>
           <para>Read all lines from a file. Bytes from the file are decoded into characters
-            using the <c>StandardCharsets#UTF_8 UTF-8</c><c>Charset charset</c>.</para>
+            using the <see cref="P:Java.Nio.Charset.StandardCharsets.Utf8">UTF-8</see> <see cref="T:Java.Nio.Charset.Charset" />.</para>
           <para>This method works as if invoking it were equivalent to evaluating the
             expression:</para>
-          <code lang="text/java">{@code
-            Files.readAllLines(path, StandardCharsets.UTF_8)
-            }</code>
+          <code lang="text/java">Files.readAllLines(path, StandardCharsets.UTF_8)</code>
           <para>Added in 1.8.</para>
           <para>
             <format type="text/html">
@@ -2797,6 +3343,11 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs reading from the file or a malformed or
+                unmappable byte sequence is read</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadAllLines">
@@ -2873,7 +3424,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.IO.IOException">if an I/O error occurs reading from the file or a malformed or unmappable byte sequence is read</exception>
-        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is installed, the checkRead method is invoked to check read access to the file.</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadAttributes">
@@ -2927,6 +3480,25 @@
         <summary>Reads a file's attributes as a bulk operation.</summary>
         <returns>the file attributes</returns>
         <remarks>
+          <para>Reads a file's attributes as a bulk operation.</para>
+          <para>The <c>type</c> parameter is the type of the attributes required
+            and this method returns an instance of that type if supported. All
+            implementations support a basic set of file attributes and so invoking
+            this method with a  <c>type</c> parameter of <c>BasicFileAttributes.class</c> will not throw <c>UnsupportedOperationException</c>.</para>
+          <para>The <c>options</c> array may be used to indicate how symbolic links
+            are handled for the case that the file is a symbolic link. By default,
+            symbolic links are followed and the file attribute of the final target
+            of the link is read. If the option <see cref="P:Java.Nio.FileNio.LinkOption.NofollowLinks" /> is present then symbolic links are not followed.</para>
+          <para>It is implementation specific if all file attributes are read as an
+            atomic operation with respect to other file system operations.</para>
+          <para><b>Usage Example:</b>
+            Suppose we want to read a file's attributes in bulk:</para>
+          <code lang="text/java">Path path = ...
+BasicFileAttributes attrs = Files.readAttributes(path, BasicFileAttributes.class);</code>
+          <para>Alternatively, suppose we want to read file's POSIX attributes without
+            following symbolic links:</para>
+          <code lang="text/java">PosixFileAttributes attrs =
+    Files.readAttributes(path, PosixFileAttributes.class, NOFOLLOW_LINKS);</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#readAttributes(java.nio.file.Path,%20java.lang.Class,%20java.nio.file.LinkOption)" title="Reference documentation">Java documentation for <code>java.nio.file.Files.readAttributes(java.nio.file.Path, java.lang.Class, java.nio.file.LinkOption)</code>.</a>
@@ -2938,6 +3510,13 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if an attributes of the given type are not supported</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, a security manager is
+                installed, its <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the file. If this
+                method is invoked to read security sensitive attributes then the
+                security manager may be invoke to check for additional permissions.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadAttributes">
@@ -2989,8 +3568,9 @@
         <param name="path">the path to the file</param>
         <param name="attributes">the attributes to read</param>
         <param name="options">options indicating how symbolic links are handled</param>
-        <summary>Reads a file's attributes as a bulk operation.</summary>
-        <returns>the file attributes</returns>
+        <summary>Reads a set of file attributes as a bulk operation.</summary>
+        <returns>a map of the attributes returned; The map's keys are the
+                attribute names, its values are the attribute values</returns>
         <remarks>
           <para>
             <format type="text/html">
@@ -3007,7 +3587,11 @@
         <exception cref="T:Java.Lang.UnsupportedOperationException">if the attribute view is not available</exception>
         <exception cref="T:Java.Lang.IllegalArgumentException">if no attributes are specified or an unrecognized attribute is specified</exception>
         <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
-        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is installed, its checkRead method denies read access to the file. If this method is invoked to read security sensitive attributes then the security manager may be invoked to check for additional permissions.</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, its <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method denies read access to the file. If this method is invoked
+                to read security sensitive attributes then the security manager
+                may be invoke to check for additional permissions.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadString">
@@ -3039,11 +3623,11 @@
       <Docs>
         <param name="path">the path to the file</param>
         <summary>Reads all content from a file into a string, decoding from bytes to characters
-            using the <c>StandardCharsets#UTF_8 UTF-8</c><c>Charset charset</c>.</summary>
+            using the <see cref="P:Java.Nio.Charset.StandardCharsets.Utf8">UTF-8</see> <see cref="T:Java.Nio.Charset.Charset" />.</summary>
         <returns>a String containing the content read from the file</returns>
         <remarks>
           <para>Reads all content from a file into a string, decoding from bytes to characters
-            using the <c>StandardCharsets#UTF_8 UTF-8</c><c>Charset charset</c>.
+            using the <see cref="P:Java.Nio.Charset.StandardCharsets.Utf8">UTF-8</see> <see cref="T:Java.Nio.Charset.Charset" />.
             The method ensures that the file is closed when all content have been read
             or an I/O error, or other runtime exception, is thrown.</para>
           <para>This method is equivalent to:
@@ -3062,7 +3646,9 @@
         </remarks>
         <exception cref="T:Java.IO.IOException">if an I/O error occurs reading from the file or a malformed or unmappable byte sequence is read</exception>
         <exception cref="T:Java.Lang.OutOfMemoryError">if the file is extremely large, for example larger than 2GB</exception>
-        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is installed, the checkRead method is invoked to check read access to the file.</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadString">
@@ -3096,11 +3682,11 @@
         <param name="path">the path to the file</param>
         <param name="cs">the charset to use for decoding</param>
         <summary>Reads all characters from a file into a string, decoding from bytes to characters
-            using the specified Charset charset.</summary>
+            using the specified <see cref="T:Java.Nio.Charset.Charset" />.</summary>
         <returns>a String containing the content read from the file</returns>
         <remarks>
           <para>Reads all characters from a file into a string, decoding from bytes to characters
-            using the specified Charset charset.
+            using the specified <see cref="T:Java.Nio.Charset.Charset" />.
             The method ensures that the file is closed when all content have been read
             or an I/O error, or other runtime exception, is thrown.</para>
           <para>This method reads all content including the line separators in the middle
@@ -3120,7 +3706,9 @@
         </remarks>
         <exception cref="T:Java.IO.IOException">if an I/O error occurs reading from the file or a malformed or unmappable byte sequence is read</exception>
         <exception cref="T:Java.Lang.OutOfMemoryError">if the file is extremely large, for example larger than 2GB</exception>
-        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is installed, the checkRead method is invoked to check read access to the file.</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="ReadSymbolicLink">
@@ -3171,6 +3759,13 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the implementation does not support symbolic links</exception>
+        <exception cref="T:Java.Nio.FileNio.NotLinkException">if the target could otherwise not be read because the file
+                is not a symbolic link <i>(optional specific exception)</i></exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager
+                is installed, it checks that <c>FilePermission</c> has been
+                granted with the "<c>readlink</c>" action to read the link.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetAttribute">
@@ -3219,8 +3814,27 @@
         <param name="value">the attribute value</param>
         <param name="options">options indicating how symbolic links are handled</param>
         <summary>Sets the value of a file attribute.</summary>
-        <returns>the <c>path</c> parameter</returns>
+        <returns>the given path</returns>
         <remarks>
+          <para>Sets the value of a file attribute.</para>
+          <para>The <c>attribute</c> parameter identifies the attribute to be set
+            and takes the form:</para>
+          <para>[<i>view-name</i><b>:</b>]<i>attribute-name</i></para>
+          <para>where square brackets [...] delineate an optional component and the
+            character <c>':'</c> stands for itself.</para>
+          <para><i>view-name</i> is the <see cref="M:Java.Nio.FileNio.Attributes.IAttributeView.Name" /> of a <see cref="T:Java.Nio.FileNio.Attributes.IFileAttributeView" /> that identifies a set of file attributes. If not
+            specified then it defaults to <c>"basic"</c>, the name of the file
+            attribute view that identifies the basic set of file attributes common to
+            many file systems. <i>attribute-name</i> is the name of the attribute
+            within the set.</para>
+          <para>The <c>options</c> array may be used to indicate how symbolic links
+            are handled for the case that the file is a symbolic link. By default,
+            symbolic links are followed and the file attribute of the final target
+            of the link is set. If the option <see cref="P:Java.Nio.FileNio.LinkOption.NofollowLinks" /> is present then symbolic links are not followed.</para>
+          <para><b>Usage Example:</b>
+            Set the last modified time of the file identified by <paramref name="path" />:</para>
+          <code lang="csharp">var time = Java.Nio.FileNio.Attributes.FileTime.FromMillis(1_700_000_000_000L);
+Java.Nio.FileNio.Files.SetAttribute(path, "basic:lastModifiedTime", time);</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#setAttribute(java.nio.file.Path,%20java.lang.String,%20java.lang.Object,%20java.nio.file.LinkOption[])" title="Reference documentation">Java documentation for <code>java.nio.file.Files.setAttribute(java.nio.file.Path, java.lang.String, java.lang.Object, java.nio.file.LinkOption[])</code>.</a>
@@ -3232,6 +3846,19 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if the attribute view is not available</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the attribute name is not specified, or is not recognized, or
+                the attribute value is of the correct type but has an
+                inappropriate value</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the attribute value is not of the expected type or is a
+                collection containing elements that are not of the expected
+                type</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, its <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method denies write access to the file. If this method is invoked
+                to set security sensitive attributes then the security manager
+                may be invoked to check for additional permissions.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetLastModifiedTime">
@@ -3292,7 +3919,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
-        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is installed, its checkWrite method denies write access to the file.</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, its <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" /> method denies write access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetOwner">
@@ -3330,16 +3958,15 @@
         <remarks>
           <para>Updates the file owner.</para>
           <para>The <c>path</c> parameter is associated with a file system that
-            supports <c>FileOwnerAttributeView</c>. This file attribute view provides
+            supports <see cref="T:Java.Nio.FileNio.Attributes.IFileOwnerAttributeView" />. This file attribute view provides
             access to a file attribute that is the owner of the file.</para>
           <para><b>Usage Example:</b>
             Suppose we want to make "joe" the owner of a file:</para>
           <code lang="text/java">Path path = ...
-                UserPrincipalLookupService lookupService =
-                    provider(path).getUserPrincipalLookupService();
-                UserPrincipal joe = lookupService.lookupPrincipalByName("joe");
-                Files.setOwner(path, joe);
-            </code>
+UserPrincipalLookupService lookupService =
+    provider(path).getUserPrincipalLookupService();
+UserPrincipal joe = lookupService.lookupPrincipalByName("joe");
+Files.setOwner(path, joe);</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#setOwner(java.nio.file.Path,%20java.nio.file.attribute.UserPrincipal)" title="Reference documentation">Java documentation for <code>java.nio.file.Files.setOwner(java.nio.file.Path, java.nio.file.attribute.UserPrincipal)</code>.</a>
@@ -3353,7 +3980,11 @@
         </remarks>
         <exception cref="T:Java.Lang.UnsupportedOperationException">if the associated file system does not support the FileOwnerAttributeView</exception>
         <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
-        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is installed, it denies RuntimePermission("accessUserInformation") or its checkWrite method denies write access to the file.</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, it denies
+                <see cref="T:Java.Lang.RuntimePermission" /><c>("accessUserInformation")</c>
+                or its <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method denies write access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetPosixFilePermissions">
@@ -3398,7 +4029,7 @@
         <remarks>
           <para>Sets a file's POSIX permissions.</para>
           <para>The <c>path</c> parameter is associated with a <c>FileSystem</c>
-            that supports the <c>PosixFileAttributeView</c>. This attribute view
+            that supports the <see cref="T:Java.Nio.FileNio.Attributes.IPosixFileAttributeView" />. This attribute view
             provides access to file attributes commonly associated with files on file
             systems used by operating systems that implement the Portable Operating
             System Interface (POSIX) family of standards.</para>
@@ -3414,9 +4045,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.UnsupportedOperationException">if the associated file system does not support the PosixFileAttributeView</exception>
-        <exception cref="T:Java.Lang.ClassCastException">if the set contains elements that are not of type PosixFilePermission</exception>
+        <exception cref="T:Java.Lang.ClassCastException">if the sets contains elements that are not of type <c>PosixFilePermission</c></exception>
         <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
-        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is installed, it denies RuntimePermission("accessUserInformation") or its checkWrite method denies write access to the file.</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, it denies
+                <see cref="T:Java.Lang.RuntimePermission" /><c>("accessUserInformation")</c>
+                or its <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method denies write access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="Size">
@@ -3452,7 +4087,7 @@
         <remarks>
           <para>Returns the size of a file (in bytes). The size may differ from the
             actual size on the file system due to compression, support for sparse
-            files, or other reasons. The size of files that are not <c>#isRegularFile regular</c> files is implementation specific and
+            files, or other reasons. The size of files that are not <see cref="M:Java.Nio.FileNio.Files.IsRegularFile(Java.Nio.FileNio.IPath,Java.Nio.FileNio.LinkOption[])">regular</see> files is implementation specific and
             therefore unspecified.</para>
           <para>
             <format type="text/html">
@@ -3465,6 +4100,10 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, its <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method denies read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="ThresholdClass">
@@ -3588,7 +4227,9 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.SecurityException">If the security manager denies access to the starting file. In the case of the default provider, the checkRead method is invoked to check read access to the directory.</exception>
+        <exception cref="T:Java.Lang.SecurityException">If the security manager denies access to the starting file.
+                In the case of the default provider, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" /> method is invoked
+                to check read access to the directory.</exception>
         <exception cref="T:Java.IO.IOException">if an I/O error is thrown by a visitor method</exception>
       </Docs>
     </Member>
@@ -3638,17 +4279,15 @@
         <remarks>
           <para>Walks a file tree.</para>
           <para>This method walks a file tree rooted at a given starting file. The
-            file tree traversal is <i>depth-first</i> with the given <c>FileVisitor</c> invoked for each file encountered. File tree traversal
+            file tree traversal is <i>depth-first</i> with the given <see cref="T:Java.Nio.FileNio.IFileVisitor" /> invoked for each file encountered. File tree traversal
             completes when all accessible files in the tree have been visited, or a
-            visit method returns a result of <c>FileVisitResult#TERMINATE
-            TERMINATE</c>. Where a visit method terminates due an <c>IOException</c>,
+            visit method returns a result of <see cref="P:Java.Nio.FileNio.FileVisitResult.Terminate" />. Where a visit method terminates due an <c>IOException</c>,
             an uncaught error, or runtime exception, then the traversal is terminated
             and the error or exception is propagated to the caller of this method.</para>
-          <para>For each file encountered this method attempts to read its <c>java.nio.file.attribute.BasicFileAttributes</c>. If the file is not a
-            directory then the <c>FileVisitor#visitFile visitFile</c> method is
+          <para>For each file encountered this method attempts to read its <see cref="T:Java.Nio.FileNio.Attributes.IBasicFileAttributes" />. If the file is not a
+            directory then the <see cref="M:Java.Nio.FileNio.IFileVisitor.VisitFile(Java.Lang.Object,Java.Nio.FileNio.Attributes.IBasicFileAttributes)" /> method is
             invoked with the file attributes. If the file attributes cannot be read,
-            due to an I/O exception, then the <c>FileVisitor#visitFileFailed
-            visitFileFailed</c> method is invoked with the I/O exception.</para>
+            due to an I/O exception, then the <see cref="M:Java.Nio.FileNio.IFileVisitor.VisitFileFailed(Java.Lang.Object,Java.IO.IOException)" /> method is invoked with the I/O exception.</para>
           <para>Where the file is a directory, and the directory could not be opened,
             then the <c>visitFileFailed</c> method is invoked with the I/O exception,
             after which, the file tree walk continues, by default, at the next
@@ -3656,25 +4295,24 @@
           <para>Where the directory is opened successfully, then the entries in the
             directory, and their <i>descendants</i> are visited. When all entries
             have been visited, or an I/O error occurs during iteration of the
-            directory, then the directory is closed and the visitor's <c>FileVisitor#postVisitDirectory postVisitDirectory</c> method is invoked.
+            directory, then the directory is closed and the visitor's <see cref="M:Java.Nio.FileNio.IFileVisitor.PostVisitDirectory(Java.Lang.Object,Java.IO.IOException)" /> method is invoked.
             The file tree walk then continues, by default, at the next <i>sibling</i>
             of the directory.</para>
           <para>By default, symbolic links are not automatically followed by this
-            method. If the <c>options</c> parameter contains the <c>FileVisitOption#FOLLOW_LINKS FOLLOW_LINKS</c> option then symbolic links are
+            method. If the <c>options</c> parameter contains the <see cref="P:Java.Nio.FileNio.FileVisitOption.FollowLinks" /> option then symbolic links are
             followed. When following links, and the attributes of the target cannot
             be read, then this method attempts to get the <c>BasicFileAttributes</c>
             of the link. If they can be read then the <c>visitFile</c> method is
             invoked with the attributes of the link (otherwise the <c>visitFileFailed</c>
             method is invoked as specified above).</para>
-          <para>If the <c>options</c> parameter contains the <c>FileVisitOption#FOLLOW_LINKS FOLLOW_LINKS</c> option then this method keeps
+          <para>If the <c>options</c> parameter contains the <see cref="P:Java.Nio.FileNio.FileVisitOption.FollowLinks" /> option then this method keeps
             track of directories visited so that cycles can be detected. A cycle
             arises when there is an entry in a directory that is an ancestor of the
-            directory. Cycle detection is done by recording the <c>java.nio.file.attribute.BasicFileAttributes#fileKey file-key</c> of directories,
-            or if file keys are not available, by invoking the <c>#isSameFile
-            isSameFile</c> method to test if a directory is the same file as an
+            directory. Cycle detection is done by recording the <see cref="M:Java.Nio.FileNio.Attributes.IBasicFileAttributes.FileKey">file-key</see> of directories,
+            or if file keys are not available, by invoking the <see cref="M:Java.Nio.FileNio.Files.IsSameFile(Java.Nio.FileNio.IPath,Java.Nio.FileNio.IPath)" /> method to test if a directory is the same file as an
             ancestor. When a cycle is detected it is treated as an I/O error, and the
-            <c>FileVisitor#visitFileFailed visitFileFailed</c> method is invoked with
-            an instance of <c>FileSystemLoopException</c>.</para>
+            <see cref="M:Java.Nio.FileNio.IFileVisitor.VisitFileFailed(Java.Lang.Object,Java.IO.IOException)" /> method is invoked with
+            an instance of <see cref="T:Java.Nio.FileNio.FileSystemLoopException" />.</para>
           <para>The <c>maxDepth</c> parameter is the maximum number of levels of
             directories to visit. A value of <c>0</c> means that only the starting
             file is visited, unless denied by the security manager. A value of
@@ -3698,7 +4336,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Lang.IllegalArgumentException">if the maxDepth parameter is negative</exception>
-        <exception cref="T:Java.Lang.SecurityException">If the security manager denies access to the starting file. In the case of the default provider, the checkRead method is invoked to check read access to the directory.</exception>
+        <exception cref="T:Java.Lang.SecurityException">If the security manager denies access to the starting file.
+                In the case of the default provider, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" /> method is invoked
+                to check read access to the directory.</exception>
         <exception cref="T:Java.IO.IOException">if an I/O error is thrown by a visitor method</exception>
       </Docs>
     </Member>
@@ -3748,6 +4388,11 @@
         <summary>Write lines of text to a file.</summary>
         <returns>the path</returns>
         <remarks>
+          <para>Write lines of text to a file. Characters are encoded into bytes using
+            the <see cref="P:Java.Nio.Charset.StandardCharsets.Utf8">UTF-8</see> <see cref="T:Java.Nio.Charset.Charset" />.</para>
+          <para>This method works as if invoking it were equivalent to evaluating the
+            expression:</para>
+          <code lang="text/java">Files.write(path, lines, StandardCharsets.UTF_8, options);</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#write(java.nio.file.Path,%20java.lang.Iterable&lt;?%20extends%20java.lang.CharSequence&gt;,%20java.nio.file.OpenOption[])" title="Reference documentation">Java documentation for <code>java.nio.file.Files.write(java.nio.file.Path, java.lang.Iterable&lt;? extends java.lang.CharSequence&gt;, java.nio.file.OpenOption[])</code>.</a>
@@ -3759,6 +4404,15 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>options</c> contains an invalid combination of options</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs writing to or creating the file, or the
+                text cannot be encoded as <c>UTF-8</c></exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if an unsupported option is specified</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method is invoked to check write access to the file. The <see cref="M:Java.Lang.SecurityManager.CheckDelete(System.String)" /> method is
+                invoked to check delete access if the file is opened with the
+                <c>DELETE_ON_CLOSE</c> option.</exception>
       </Docs>
     </Member>
     <Member MemberName="Write">
@@ -3807,6 +4461,22 @@
         <summary>Writes bytes to a file.</summary>
         <returns>the path</returns>
         <remarks>
+          <para>Writes bytes to a file. The <c>options</c> parameter specifies how
+            the file is created or opened. If no options are present then this method
+            works as if the <see cref="P:Java.Nio.FileNio.StandardOpenOption.Create" />, <see cref="P:Java.Nio.FileNio.StandardOpenOption.TruncateExisting" />, and <see cref="P:Java.Nio.FileNio.StandardOpenOption.Write" /> options are present. In other words, it
+            opens the file for writing, creating the file if it doesn't exist, or
+            initially truncating an existing <see cref="M:Java.Nio.FileNio.Files.IsRegularFile(Java.Nio.FileNio.IPath,Java.Nio.FileNio.LinkOption[])">regular-file</see> to
+            a size of <c>0</c>. All bytes in the byte array are written to the file.
+            The method ensures that the file is closed when all bytes have been
+            written (or an I/O error or other runtime exception is thrown). If an I/O
+            error occurs then it may do so after the file has been created or
+            truncated, or after some bytes have been written to the file.</para>
+          <para><b>Usage example</b>: By default the method creates a new file or
+            overwrites an existing file. Suppose you instead want to append bytes
+            to an existing file:</para>
+          <code lang="text/java">Path path = ...
+byte[] bytes = ...
+Files.write(path, bytes, StandardOpenOption.APPEND);</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#write(java.nio.file.Path,%20byte[],%20java.nio.file.OpenOption[])" title="Reference documentation">Java documentation for <code>java.nio.file.Files.write(java.nio.file.Path, byte[], java.nio.file.OpenOption[])</code>.</a>
@@ -3822,7 +4492,11 @@
         <exception cref="T:Java.Lang.IllegalArgumentException">if options contains an invalid combination of options</exception>
         <exception cref="T:Java.IO.IOException">if an I/O error occurs writing to or creating the file</exception>
         <exception cref="T:Java.Lang.UnsupportedOperationException">if an unsupported option is specified</exception>
-        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is installed, the checkWrite method is invoked to check write access to the file. The checkDelete method is invoked to check delete access if the file is opened with the DELETE_ON_CLOSE option.</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method is invoked to check write access to the file. The <see cref="M:Java.Lang.SecurityManager.CheckDelete(System.String)" /> method is
+                invoked to check delete access if the file is opened with the
+                <c>DELETE_ON_CLOSE</c> option.</exception>
       </Docs>
     </Member>
     <Member MemberName="Write">
@@ -3873,6 +4547,20 @@
         <summary>Write lines of text to a file.</summary>
         <returns>the path</returns>
         <remarks>
+          <para>Write lines of text to a file. Each line is a char sequence and is
+            written to the file in sequence with each line terminated by the
+            platform's line separator, as defined by the system property <c>line.separator</c>. Characters are encoded into bytes using the specified
+            charset.</para>
+          <para>The <c>options</c> parameter specifies how the file is created
+            or opened. If no options are present then this method works as if the
+            <see cref="P:Java.Nio.FileNio.StandardOpenOption.Create" />, <see cref="P:Java.Nio.FileNio.StandardOpenOption.TruncateExisting" />, and <see cref="P:Java.Nio.FileNio.StandardOpenOption.Write" /> options are present. In other words, it
+            opens the file for writing, creating the file if it doesn't exist, or
+            initially truncating an existing <see cref="M:Java.Nio.FileNio.Files.IsRegularFile(Java.Nio.FileNio.IPath,Java.Nio.FileNio.LinkOption[])">regular-file</see> to
+            a size of <c>0</c>. The method ensures that the file is closed when all
+            lines have been written (or an I/O error or other runtime exception is
+            thrown). If an I/O error occurs then it may do so after the file has
+            been created or truncated, or after some bytes have been written to the
+            file.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/Files#write(java.nio.file.Path,%20java.lang.Iterable,%20java.nio.charset.Charset,%20java.nio.file.OpenOption)" title="Reference documentation">Java documentation for <code>java.nio.file.Files.write(java.nio.file.Path, java.lang.Iterable, java.nio.charset.Charset, java.nio.file.OpenOption)</code>.</a>
@@ -3884,6 +4572,15 @@
                      and used according to terms described in the
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>options</c> contains an invalid combination of options</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs writing to or creating the file, or the
+                text cannot be encoded using the specified charset</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if an unsupported option is specified</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method is invoked to check write access to the file. The <see cref="M:Java.Lang.SecurityManager.CheckDelete(System.String)" /> method is
+                invoked to check delete access if the file is opened with the
+                <c>DELETE_ON_CLOSE</c> option.</exception>
       </Docs>
     </Member>
     <Member MemberName="WriteString">
@@ -3929,16 +4626,26 @@
         <param name="path">the path to the file</param>
         <param name="csq">the CharSequence to be written</param>
         <param name="options">options specifying how the file is opened</param>
-        <summary>Write a CharSequence to a file.</summary>
+        <summary>Write a <see cref="T:Java.Lang.ICharSequence" /> to a file.</summary>
         <returns>the path</returns>
         <remarks>
-          <para>Write a CharSequence to a file. Characters are encoded into bytes using the UTF-8 charset. This method is equivalent to: writeString(path, csq, StandardCharsets.UTF_8, options).</para>
+          <para>Write a <see cref="T:Java.Lang.ICharSequence" /> to a file.
+            Characters are encoded into bytes using the
+            <see cref="P:Java.Nio.Charset.StandardCharsets.Utf8">UTF-8</see> <see cref="T:Java.Nio.Charset.Charset" />.</para>
+          <para>This method is equivalent to:
+            <c>writeString(path, csq, StandardCharsets.UTF_8, options)</c></para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html#writeString(java.nio.file.Path,java.lang.CharSequence,java.nio.file.OpenOption...)" title="Reference documentation">Java reference for <code>java.nio.file.Files.writeString</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="options" /> contains an invalid combination of options.</exception>
-        <exception cref="T:Java.IO.IOException">If an I/O error occurs while writing to or creating the file, or if the text cannot be encoded using the specified charset.</exception>
-        <exception cref="T:Java.Lang.UnsupportedOperationException">If an unsupported option is specified.</exception>
-        <exception cref="T:Java.Lang.SecurityException">If the default provider is used and a security manager denies write access to the file, or denies delete access when <see cref="P:Java.Nio.FileNio.StandardOpenOption.DeleteOnClose" /> is specified.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>options</c> contains an invalid combination of options</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs writing to or creating the file, or the
+                text cannot be encoded using the specified charset</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if an unsupported option is specified</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method is invoked to check write access to the file. The <see cref="M:Java.Lang.SecurityManager.CheckDelete(System.String)" /> method is
+                invoked to check delete access if the file is opened with the
+                <see cref="P:Java.Nio.FileNio.StandardOpenOption.DeleteOnClose" /> option.</exception>
       </Docs>
     </Member>
     <Member MemberName="WriteString">
@@ -4035,16 +4742,32 @@
         <param name="csq">the CharSequence to be written</param>
         <param name="cs">the charset to use for encoding</param>
         <param name="options">options specifying how the file is opened</param>
-        <summary>Write a CharSequence to a file.</summary>
+        <summary>Write a <see cref="T:Java.Lang.ICharSequence" /> to a file.</summary>
         <returns>the path</returns>
         <remarks>
-          <para>Write a CharSequence to a file. Characters are encoded into bytes using the specified charset. All characters are written as they are, including the line separators in the char sequence. No extra characters are added. The options parameter specifies how the file is created or opened. If no options are present then this method works as if the CREATE, TRUNCATE_EXISTING, and WRITE options are present. In other words, it opens the file for writing, creating the file if it doesn't exist, or initially truncating an existing regular-file to a size of 0.</para>
+          <para>Write a <see cref="T:Java.Lang.ICharSequence" /> to a file.
+            Characters are encoded into bytes using the specified
+            <see cref="T:Java.Nio.Charset.Charset">charset</see>.</para>
+          <para>All characters are written as they are, including the line separators in
+            the char sequence. No extra characters are added.</para>
+          <para>The <c>options</c> parameter specifies how the file is created
+            or opened. If no options are present then this method works as if the
+            <see cref="P:Java.Nio.FileNio.StandardOpenOption.Create" />, <see cref="P:Java.Nio.FileNio.StandardOpenOption.TruncateExisting" />, and <see cref="P:Java.Nio.FileNio.StandardOpenOption.Write" /> options are present. In other words, it
+            opens the file for writing, creating the file if it doesn't exist, or
+            initially truncating an existing <see cref="M:Java.Nio.FileNio.Files.IsRegularFile(Java.Nio.FileNio.IPath,Java.Nio.FileNio.LinkOption[])">regular-file</see> to
+            a size of <c>0</c>.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html#writeString(java.nio.file.Path,java.lang.CharSequence,java.nio.charset.Charset,java.nio.file.OpenOption...)" title="Reference documentation">Java reference for <code>java.nio.file.Files.writeString</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalArgumentException">If <paramref name="options" /> contains an invalid combination of options.</exception>
-        <exception cref="T:Java.IO.IOException">If an I/O error occurs while writing to or creating the file, or if the text cannot be encoded using the specified charset.</exception>
-        <exception cref="T:Java.Lang.UnsupportedOperationException">If an unsupported option is specified.</exception>
-        <exception cref="T:Java.Lang.SecurityException">If the default provider is used and a security manager denies write access to the file, or denies delete access when <see cref="P:Java.Nio.FileNio.StandardOpenOption.DeleteOnClose" /> is specified.</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>options</c> contains an invalid combination of options</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs writing to or creating the file, or the
+                text cannot be encoded using the specified charset</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if an unsupported option is specified</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method is invoked to check write access to the file. The <see cref="M:Java.Lang.SecurityManager.CheckDelete(System.String)" /> method is
+                invoked to check delete access if the file is opened with the
+                <see cref="P:Java.Nio.FileNio.StandardOpenOption.DeleteOnClose" /> option.</exception>
       </Docs>
     </Member>
     <Member MemberName="WriteString">

@@ -49,14 +49,13 @@
             file <i>owner</i>, <i>group-owner</i>, and related <i>access
             permissions</i>. This file attribute view provides read and write access
             to these attributes.</para>
-      <para>The <c>#readAttributes() readAttributes</c> method is used to read the
-            file's attributes. The file <c>PosixFileAttributes#owner() owner</c> is
+      <para>The <see cref="M:Java.Nio.FileNio.Attributes.IPosixFileAttributeView.ReadAttributes" /> method is used to read the
+            file's attributes. The file <see cref="M:Java.Nio.FileNio.Attributes.IPosixFileAttributes.Owner" /> is
             represented by a <c>UserPrincipal</c> that is the identity of the file owner
-            for the purposes of access control. The <c>PosixFileAttributes#group()
-            group-owner</c>, represented by a <c>GroupPrincipal</c>, is the identity of the
+            for the purposes of access control. The <see cref="M:Java.Nio.FileNio.Attributes.IPosixFileAttributes.Group">group-owner</see>, represented by a <c>GroupPrincipal</c>, is the identity of the
             group owner, where a group is an identity created for administrative purposes
             so as to determine the access rights for the members of the group.</para>
-      <para>The <c>PosixFileAttributes#permissions() permissions</c> attribute is a
+      <para>The <see cref="M:Java.Nio.FileNio.Attributes.IPosixFileAttributes.Permissions" /> attribute is a
             set of access permissions. This file attribute view provides access to the nine
             permission defined by the <c>PosixFilePermission</c> class.
             These nine permission bits determine the <i>read</i>, <i>write</i>, and
@@ -99,20 +98,18 @@
             &lt;/table&gt;
             &lt;/blockquote&gt;</para>
       <para>The <c>Files#getAttribute getAttribute</c> method may be used to read
-            any of these attributes, or any of the attributes defined by <c>BasicFileAttributeView</c> as if by invoking the <c>#readAttributes
-            readAttributes()</c> method.</para>
+            any of these attributes, or any of the attributes defined by <c>BasicFileAttributeView</c> as if by invoking the <see cref="M:Java.Nio.FileNio.Attributes.IPosixFileAttributeView.ReadAttributes" /> method.</para>
       <para>The <c>Files#setAttribute setAttribute</c> method may be used to update
             the file's last modified time, last access time or create time attributes as
             defined by <c>BasicFileAttributeView</c>. It may also be used to update
-            the permissions, owner, or group-owner as if by invoking the <c>#setPermissions setPermissions</c>, <c>#setOwner setOwner</c>, and <c>#setGroup setGroup</c> methods respectively.</para>
+            the permissions, owner, or group-owner as if by invoking the <see cref="M:Java.Nio.FileNio.Attributes.IPosixFileAttributeView.SetPermissions(System.Collections.Generic.ICollection{Java.Nio.FileNio.Attributes.PosixFilePermission})" />, <see cref="P:Java.Nio.FileNio.Attributes.IFileOwnerAttributeView.Owner" />, and <see cref="M:Java.Nio.FileNio.Attributes.IPosixFileAttributeView.SetGroup(Java.Nio.FileNio.Attributes.IGroupPrincipal)" /> methods respectively.</para>
       <para><b>Setting Initial Permissions</b></para>
       <para>Implementations supporting this attribute view may also support setting
             the initial permissions when creating a file or directory. The
             initial permissions are provided to the <c>Files#createFile createFile</c>
-            or <c>Files#createDirectory createDirectory</c> methods as a <c>FileAttribute</c> with <c>FileAttribute#name name</c><c>"posix:permissions"</c>
-            and a <c>FileAttribute#value value</c> that is the set of permissions. The
-            following example uses the <c>PosixFilePermissions#asFileAttribute
-            asFileAttribute</c> method to construct a <c>FileAttribute</c> when creating a
+            or <c>Files#createDirectory createDirectory</c> methods as a <c>FileAttribute</c> with <see cref="M:Java.Nio.FileNio.Attributes.IFileAttribute.Name" /><c>"posix:permissions"</c>
+            and a <see cref="M:Java.Nio.FileNio.Attributes.IFileAttribute.Value" /> that is the set of permissions. The
+            following example uses the <see cref="M:Java.Nio.FileNio.Attributes.PosixFilePermissions.AsFileAttribute(System.Collections.Generic.ICollection{Java.Nio.FileNio.Attributes.PosixFilePermission})" /> method to construct a <c>FileAttribute</c> when creating a
             file:</para>
       <code lang="text/java">Path path = ...
                 Set&lt;PosixFilePermission&gt; perms =
@@ -177,7 +174,7 @@
       <Parameters />
       <Docs>
         <summary>Returns the name of the attribute view.</summary>
-        <returns>The name of the POSIX attribute view, <c>"posix"</c>.</returns>
+        <returns>the name of the attribute view</returns>
         <remarks>
           <para>Returns the name of the attribute view. Attribute views of this type
             have the name <c>"posix"</c>.</para>
@@ -229,6 +226,9 @@
         <summary>Reads the POSIX file attributes as a bulk operation.</summary>
         <returns>The POSIX file attributes.</returns>
         <remarks>
+          <para>Reads the POSIX file attributes as a bulk operation.</para>
+          <para>It is implementation specific if all file attributes are read as an
+            atomic operation with respect to other file system operations.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/attribute/PosixFileAttributeView#readAttributes()" title="Reference documentation">Java documentation for <code>java.nio.file.attribute.PosixFileAttributeView.readAttributes()</code>.</a>
@@ -240,6 +240,12 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, a security manager is
+                installed, and it denies
+                <see cref="T:Java.Lang.RuntimePermission" /><c>("accessUserInformation")</c>
+                or its <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" /> method
+                denies read access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetGroup">
@@ -288,6 +294,12 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, it denies
+                <see cref="T:Java.Lang.RuntimePermission" /><c>("accessUserInformation")</c>
+                or its <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method denies write access to the file.</exception>
       </Docs>
     </Member>
     <Member MemberName="SetPermissions">
@@ -339,6 +351,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.ClassCastException">if the sets contains elements that are not of type <c>PosixFilePermission</c></exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, a security manager is
+                installed, and it denies
+                <see cref="T:Java.Lang.RuntimePermission" /><c>("accessUserInformation")</c>
+                or its <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method denies write access to the file.</exception>
       </Docs>
     </Member>
   </Members>

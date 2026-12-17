@@ -36,64 +36,62 @@
     <summary>A visitor of files.</summary>
     <remarks>
       <para>A visitor of files. An implementation of this interface is provided to the
-            <c>Files#walkFileTree Files.walkFileTree</c> methods to visit each file in
+            <c>Files.walkFileTree</c> methods to visit each file in
             a file tree.</para>
       <para><b>Usage Examples:</b>
             Suppose we want to delete a file tree. In that case, each directory should
             be deleted after the entries in the directory are deleted.</para>
       <code lang="text/java">Path start = ...
-                Files.walkFileTree(start, new SimpleFileVisitor&lt;Path&gt;() {
-                    &#64;Override
-                    public FileVisitResult visitFile(Path file, BasicFileAttributes attrs)
-                        throws IOException
-                    {
-                        Files.delete(file);
-                        return FileVisitResult.CONTINUE;
-                    }
-                    &#64;Override
-                    public FileVisitResult postVisitDirectory(Path dir, IOException e)
-                        throws IOException
-                    {
-                        if (e == null) {
-                            Files.delete(dir);
-                            return FileVisitResult.CONTINUE;
-                        } else {
-                            // directory iteration failed
-                            throw e;
-                        }
-                    }
-                });
-            </code>
+Files.walkFileTree(start, new SimpleFileVisitor&lt;Path&gt;() {
+    @Override
+    public FileVisitResult visitFile(Path file, BasicFileAttributes attrs)
+        throws IOException
+    {
+        Files.delete(file);
+        return FileVisitResult.CONTINUE;
+    }
+    @Override
+    public FileVisitResult postVisitDirectory(Path dir, IOException e)
+        throws IOException
+    {
+        if (e == null) {
+            Files.delete(dir);
+            return FileVisitResult.CONTINUE;
+        } else {
+            // directory iteration failed
+            throw e;
+        }
+    }
+});</code>
       <para>Furthermore, suppose we want to copy a file tree to a target location.
             In that case, symbolic links should be followed and the target directory
             should be created before the entries in the directory are copied.</para>
       <code lang="text/java">final Path source = ...
-                final Path target = ...
-            
-                Files.walkFileTree(source, EnumSet.of(FileVisitOption.FOLLOW_LINKS), Integer.MAX_VALUE,
-                    new SimpleFileVisitor&lt;Path&gt;() {
-                        &#64;Override
-                        public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs)
-                            throws IOException
-                        {
-                            Path targetdir = target.resolve(source.relativize(dir));
-                            try {
-                                Files.copy(dir, targetdir);
-                            } catch (FileAlreadyExistsException e) {
-                                 if (!Files.isDirectory(targetdir))
-                                     throw e;
-                            }
-                            return CONTINUE;
-                        }
-                        &#64;Override
-                        public FileVisitResult visitFile(Path file, BasicFileAttributes attrs)
-                            throws IOException
-                        {
-                            Files.copy(file, target.resolve(source.relativize(file)));
-                            return CONTINUE;
-                        }
-                    });
-            </code>
+final Path target = ...
+
+Files.walkFileTree(source, EnumSet.of(FileVisitOption.FOLLOW_LINKS), Integer.MAX_VALUE,
+    new SimpleFileVisitor&lt;Path&gt;() {
+        @Override
+        public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs)
+            throws IOException
+        {
+            Path targetdir = target.resolve(source.relativize(dir));
+            try {
+                Files.copy(dir, targetdir);
+            } catch (FileAlreadyExistsException e) {
+                 if (!Files.isDirectory(targetdir))
+                     throw e;
+            }
+            return CONTINUE;
+        }
+        @Override
+        public FileVisitResult visitFile(Path file, BasicFileAttributes attrs)
+            throws IOException
+        {
+            Files.copy(file, target.resolve(source.relativize(file)));
+            return CONTINUE;
+        }
+    });</code>
       <para>Added in 1.7.</para>
       <para>
         <format type="text/html">
@@ -147,8 +145,8 @@
         <remarks>
           <para>Invoked for a directory after entries in the directory, and all of their
             descendants, have been visited. This method is also invoked when iteration
-            of the directory completes prematurely (by a <c>#visitFile visitFile</c>
-            method returning <c>FileVisitResult#SKIP_SIBLINGS SKIP_SIBLINGS</c>,
+            of the directory completes prematurely (by a <see cref="M:Java.Nio.FileNio.IFileVisitor.VisitFile(Java.Lang.Object,Java.Nio.FileNio.Attributes.IBasicFileAttributes)" />
+            method returning <see cref="P:Java.Nio.FileNio.FileVisitResult.SkipSiblings" />,
             or an I/O error when iterating over the directory).</para>
           <para>
             <format type="text/html">
@@ -161,6 +159,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="PreVisitDirectory">
@@ -197,8 +196,8 @@
         <returns>the visit result</returns>
         <remarks>
           <para>Invoked for a directory before entries in the directory are visited.</para>
-          <para>If this method returns <c>FileVisitResult#CONTINUE CONTINUE</c>,
-            then entries in the directory are visited. If this method returns <c>FileVisitResult#SKIP_SUBTREE SKIP_SUBTREE</c> or <c>FileVisitResult#SKIP_SIBLINGS SKIP_SIBLINGS</c> then entries in the
+          <para>If this method returns <see cref="P:Java.Nio.FileNio.FileVisitResult.Continue" />,
+            then entries in the directory are visited. If this method returns <see cref="P:Java.Nio.FileNio.FileVisitResult.SkipSubtree" /> or <see cref="P:Java.Nio.FileNio.FileVisitResult.SkipSiblings" /> then entries in the
             directory (and any descendants) will not be visited.</para>
           <para>
             <format type="text/html">
@@ -211,6 +210,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="VisitFile">
@@ -258,6 +258,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="VisitFileFailed">
@@ -307,6 +308,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
       </Docs>
     </Member>
   </Members>

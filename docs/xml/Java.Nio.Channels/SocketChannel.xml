@@ -65,16 +65,16 @@
             pre-existing socket. A newly-created socket channel is open but not yet
             connected.  An attempt to invoke an I/O operation upon an unconnected
             channel will cause a <c>NotYetConnectedException</c> to be thrown.  A
-            socket channel can be connected by invoking its <c>#connect connect</c>
+            socket channel can be connected by invoking its <see cref="M:Java.Nio.Channels.SocketChannel.Connect(Java.Net.SocketAddress)" />
             method; once connected, a socket channel remains connected until it is
             closed.  Whether or not a socket channel is connected may be determined by
-            invoking its <c>#isConnected isConnected</c> method.</para>
+            invoking its <see cref="P:Java.Nio.Channels.SocketChannel.IsConnected" /> method.</para>
       <para>Socket channels support <i>non-blocking connection:</i>&#160;A socket
             channel may be created and the process of establishing the link to the
-            remote socket may be initiated via the <c>#connect connect</c> method for
-            later completion by the <c>#finishConnect finishConnect</c> method.
+            remote socket may be initiated via the <see cref="M:Java.Nio.Channels.SocketChannel.Connect(Java.Net.SocketAddress)" /> method for
+            later completion by the <see cref="M:Java.Nio.Channels.SocketChannel.FinishConnect" /> method.
             Whether or not a connection operation is in progress may be determined by
-            invoking the <c>#isConnectionPending isConnectionPending</c> method.</para>
+            invoking the <see cref="P:Java.Nio.Channels.SocketChannel.IsConnectionPending" /> method.</para>
       <para>Socket channels support <i>asynchronous shutdown,</i> which is similar
             to the asynchronous close operation specified in the <c>Channel</c> class.
             If the input side of a socket is shut down by one thread while another
@@ -83,8 +83,7 @@
             will return <c>-1</c>.  If the output side of a socket is shut down by one
             thread while another thread is blocked in a write operation on the socket's
             channel, then the blocked thread will receive an <c>AsynchronousCloseException</c>.</para>
-      <para>Socket options are configured using the <c>#setOption(SocketOption,Object)
-            setOption</c> method. Socket channels support the following options:
+      <para>Socket options are configured using the <see cref="M:Java.Nio.Channels.SocketChannel.SetOption(Java.Net.ISocketOption,Java.Lang.Object)" /> method. Socket channels support the following options:
             &lt;blockquote&gt;
             &lt;table class="striped"&gt;
             &lt;caption style="display:none"&gt;Socket options&lt;/caption&gt;
@@ -96,28 +95,28 @@
             &lt;/thead&gt;
             &lt;tbody&gt;
               &lt;tr&gt;
-                &lt;th scope="row"&gt; <c>java.net.StandardSocketOptions#SO_SNDBUF SO_SNDBUF</c>&lt;/th&gt;
+                &lt;th scope="row"&gt; <see cref="P:Java.Net.StandardSocketOptions.SoSndbuf" />&lt;/th&gt;
                 &lt;td&gt; The size of the socket send buffer &lt;/td&gt;
               &lt;/tr&gt;
               &lt;tr&gt;
-                &lt;th scope="row"&gt; <c>java.net.StandardSocketOptions#SO_RCVBUF SO_RCVBUF</c>&lt;/th&gt;
+                &lt;th scope="row"&gt; <see cref="P:Java.Net.StandardSocketOptions.SoRcvbuf" />&lt;/th&gt;
                 &lt;td&gt; The size of the socket receive buffer &lt;/td&gt;
               &lt;/tr&gt;
               &lt;tr&gt;
-                &lt;th scope="row"&gt; <c>java.net.StandardSocketOptions#SO_KEEPALIVE SO_KEEPALIVE</c>&lt;/th&gt;
+                &lt;th scope="row"&gt; <see cref="P:Java.Net.StandardSocketOptions.SoKeepalive" />&lt;/th&gt;
                 &lt;td&gt; Keep connection alive &lt;/td&gt;
               &lt;/tr&gt;
               &lt;tr&gt;
-                &lt;th scope="row"&gt; <c>java.net.StandardSocketOptions#SO_REUSEADDR SO_REUSEADDR</c>&lt;/th&gt;
+                &lt;th scope="row"&gt; <see cref="P:Java.Net.StandardSocketOptions.SoReuseaddr" />&lt;/th&gt;
                 &lt;td&gt; Re-use address &lt;/td&gt;
               &lt;/tr&gt;
               &lt;tr&gt;
-                &lt;th scope="row"&gt; <c>java.net.StandardSocketOptions#SO_LINGER SO_LINGER</c>&lt;/th&gt;
+                &lt;th scope="row"&gt; <see cref="P:Java.Net.StandardSocketOptions.SoLinger" />&lt;/th&gt;
                 &lt;td&gt; Linger on close if data is present (when configured in blocking mode
                      only) &lt;/td&gt;
               &lt;/tr&gt;
               &lt;tr&gt;
-                &lt;th scope="row"&gt; <c>java.net.StandardSocketOptions#TCP_NODELAY TCP_NODELAY</c>&lt;/th&gt;
+                &lt;th scope="row"&gt; <see cref="P:Java.Net.StandardSocketOptions.TcpNodelay" />&lt;/th&gt;
                 &lt;td&gt; Disable the Nagle algorithm &lt;/td&gt;
               &lt;/tr&gt;
             &lt;/tbody&gt;
@@ -126,7 +125,7 @@
             Additional (implementation specific) options may also be supported.</para>
       <para>Socket channels are safe for use by multiple concurrent threads.  They
             support concurrent reading and writing, though at most one thread may be
-            reading and at most one thread may be writing at any given time.  The <c>#connect connect</c> and <c>#finishConnect finishConnect</c> methods are
+            reading and at most one thread may be writing at any given time.  The <see cref="M:Java.Nio.Channels.SocketChannel.Connect(Java.Net.SocketAddress)" /> and <see cref="M:Java.Nio.Channels.SocketChannel.FinishConnect" /> methods are
             mutually synchronized against each other, and an attempt to initiate a read
             or write operation while an invocation of one of these methods is in
             progress will block until that invocation is complete.</para>
@@ -236,6 +235,12 @@
         <summary>Binds the channel's socket to a local address.</summary>
         <returns>This channel</returns>
         <remarks>
+          <para>Binds the channel's socket to a local address.</para>
+          <para>This method is used to establish an association between the socket and
+            a local address. Once an association is established then the socket remains
+            bound until the channel is closed. If the <c>local</c> parameter has the
+            value <c>null</c> then the socket will be bound to an address that is
+            assigned automatically.</para>
           <para>Added in 1.7.</para>
           <para>
             <format type="text/html">
@@ -250,11 +255,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Nio.Channels.ConnectionPendingException">If a non-blocking connect operation is already in progress on this channel</exception>
-        <exception cref="T:Java.Nio.Channels.AlreadyBoundException">If the socket is already bound.</exception>
-        <exception cref="T:Java.Nio.Channels.UnsupportedAddressTypeException">If the type of the given address is not supported.</exception>
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If the channel is closed.</exception>
-        <exception cref="T:Java.IO.IOException">If some other I/O error occurs.</exception>
-        <exception cref="T:Java.Lang.SecurityException">If a security manager has been installed and its checkListen method denies the operation</exception>
+        <exception cref="T:Java.Nio.Channels.AlreadyBoundException">If the socket is already bound</exception>
+        <exception cref="T:Java.Nio.Channels.UnsupportedAddressTypeException">If the type of the given address is not supported</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If the channel is closed</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager has been installed and its
+                <see cref="M:Java.Lang.SecurityManager.CheckListen(System.Int32)" /> method denies
+                the operation</exception>
       </Docs>
     </Member>
     <Member MemberName="Connect">
@@ -293,12 +300,12 @@
             is established immediately, as can happen with a local connection, then
             this method returns <c>true</c>.  Otherwise this method returns
             <c>false</c> and the connection operation must later be completed by
-            invoking the <c>#finishConnect finishConnect</c> method.</para>
+            invoking the <see cref="M:Java.Nio.Channels.SocketChannel.FinishConnect" /> method.</para>
           <para>If this channel is in blocking mode then an invocation of this
             method will block until the connection is established or an I/O error
             occurs.</para>
-          <para>This method performs exactly the same security checks as the <c>java.net.Socket</c> class.  That is, if a security manager has been
-            installed then this method verifies that its <c>java.lang.SecurityManager#checkConnect checkConnect</c> method permits
+          <para>This method performs exactly the same security checks as the <see cref="T:Java.Net.Socket" /> class.  That is, if a security manager has been
+            installed then this method verifies that its <c>checkConnect</c> method permits
             connecting to the address and port number of the given remote endpoint.</para>
           <para>This method may be invoked at any time.  If a read or write
             operation upon this channel is invoked while an invocation of this
@@ -318,19 +325,21 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Nio.Channels.AlreadyConnectedException">if the channel is already connected.</exception>
-        <exception cref="T:Java.Nio.Channels.ConnectionPendingException">a non-blocking connecting operation is already executing on
-             this channel.</exception>
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">if this channel is closed.</exception>
-        <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">if this channel is closed by another thread while this method
-             is executing.</exception>
-        <exception cref="T:Java.Nio.Channels.ClosedByInterruptException">if another thread interrupts the calling thread while this
-             operation is in progress. The calling thread will have the
-             interrupt state set and this channel will be closed.</exception>
-        <exception cref="T:Java.Nio.Channels.UnresolvedAddressException">if the address is not resolved.</exception>
-        <exception cref="T:Java.Nio.Channels.UnsupportedAddressTypeException">if the address type is not supported.</exception>
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs.
-</exception>
+        <exception cref="T:Java.Nio.Channels.AlreadyConnectedException">If this channel is already connected</exception>
+        <exception cref="T:Java.Nio.Channels.ConnectionPendingException">If a non-blocking connection operation is already in progress
+                on this channel</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">If another thread closes this channel
+                while the connect operation is in progress</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedByInterruptException">If another thread interrupts the current thread
+                while the connect operation is in progress, thereby
+                closing the channel and setting the current thread's
+                interrupt status</exception>
+        <exception cref="T:Java.Nio.Channels.UnresolvedAddressException">If the given remote address is not fully resolved</exception>
+        <exception cref="T:Java.Nio.Channels.UnsupportedAddressTypeException">If the type of the given remote address is not supported</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager has been installed
+                and it does not permit access to the given remote endpoint</exception>
       </Docs>
     </Member>
     <Member MemberName="ConnectAsync">
@@ -399,12 +408,11 @@
         <remarks>
           <para>Finishes the process of connecting a socket channel.</para>
           <para>A non-blocking connection operation is initiated by placing a socket
-            channel in non-blocking mode and then invoking its <c>#connect
-            connect</c> method.  Once the connection is established, or the attempt has
+            channel in non-blocking mode and then invoking its <see cref="M:Java.Nio.Channels.SocketChannel.Connect(Java.Net.SocketAddress)" /> method.  Once the connection is established, or the attempt has
             failed, the socket channel will become connectable and this method may
             be invoked to complete the connection sequence.  If the connection
             operation failed then invoking this method will cause an appropriate
-            <c>java.io.IOException</c> to be thrown.</para>
+            <see cref="T:Java.IO.IOException" /> to be thrown.</para>
           <para>If this channel is already connected then this method will not block
             and will immediately return <c>true</c>.  If this channel is in
             non-blocking mode then this method will return <c>false</c> if the
@@ -430,16 +438,16 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Nio.Channels.NoConnectionPendingException">if the channel is not connected and the connection process
-             has not been initiated.</exception>
-        <exception cref="T:Java.Nio.Channels.ClosedChannelException">if this channel is closed.</exception>
-        <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">if this channel is closed by another thread while this method
-             is executing.</exception>
-        <exception cref="T:Java.Nio.Channels.ClosedByInterruptException">if another thread interrupts the calling thread while this
-             operation is in progress. The calling thread has the
-             interrupt state set, and this channel is closed.</exception>
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs.
-</exception>
+        <exception cref="T:Java.Nio.Channels.NoConnectionPendingException">If this channel is not connected and a connection operation
+                has not been initiated</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">If another thread closes this channel
+                while the connect operation is in progress</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedByInterruptException">If another thread interrupts the current thread
+                while the connect operation is in progress, thereby
+                closing the channel and setting the current thread's
+                interrupt status</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="FinishConnectAsync">
@@ -656,8 +664,7 @@
         <returns>A new socket channel</returns>
         <remarks>
           <para>Opens a socket channel.</para>
-          <para>The new channel is created by invoking the <c>java.nio.channels.spi.SelectorProvider#openSocketChannel
-            openSocketChannel</c> method of the system-wide default <c>java.nio.channels.spi.SelectorProvider</c> object.</para>
+          <para>The new channel is created by invoking the <see cref="M:Java.Nio.Channels.Spi.SelectorProvider.OpenSocketChannel" /> method of the system-wide default <see cref="T:Java.Nio.Channels.Spi.SelectorProvider" /> object.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/SocketChannel#open()" title="Reference documentation">Java documentation for <code>java.nio.channels.SocketChannel.open()</code>.</a>
@@ -670,8 +677,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs.
-</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Open">
@@ -703,7 +709,7 @@
         <remarks>
           <para>Opens a socket channel and connects it to a remote address.</para>
           <para>This convenience method works as if by invoking the <see cref="M:Java.Nio.Channels.SocketChannel.Open" />
-            method, invoking the <c>#connect(SocketAddress) connect</c> method upon
+            method, invoking the <see cref="M:Java.Nio.Channels.SocketChannel.Connect(Java.Net.SocketAddress)" /> method upon
             the resulting socket channel, passing it <c>remote</c>, and then
             returning that channel.</para>
           <para>
@@ -718,15 +724,17 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">if this channel is closed by another thread while this method
-             is executing.</exception>
-        <exception cref="T:Java.Nio.Channels.ClosedByInterruptException">if another thread interrupts the calling thread while this
-             operation is executing. The calling thread will have the
-             interrupt state set and the channel will be closed.</exception>
-        <exception cref="T:Java.Nio.Channels.UnresolvedAddressException">if the address is not resolved.</exception>
-        <exception cref="T:Java.Nio.Channels.UnsupportedAddressTypeException">if the address type is not supported.</exception>
-        <exception cref="T:Java.IO.IOException">if an I/O error occurs.
-</exception>
+        <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">If another thread closes this channel
+                while the connect operation is in progress</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedByInterruptException">If another thread interrupts the current thread
+                while the connect operation is in progress, thereby
+                closing the channel and setting the current thread's
+                interrupt status</exception>
+        <exception cref="T:Java.Nio.Channels.UnresolvedAddressException">If the given remote address is not fully resolved</exception>
+        <exception cref="T:Java.Nio.Channels.UnsupportedAddressTypeException">If the type of the given remote address is not supported</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">If a security manager has been installed
+                and it does not permit access to the given remote endpoint</exception>
       </Docs>
     </Member>
     <Member MemberName="Read">
@@ -756,9 +764,34 @@
       </Parameters>
       <Docs>
         <param name="dst">The buffer into which bytes are to be transferred</param>
-        <summary>Reads bytes from this socket channel into the given buffer.</summary>
+        <summary>Reads a sequence of bytes from this channel into the given buffer.</summary>
         <returns>The number of bytes read, possibly zero, or -1 if the channel has reached end-of-stream</returns>
         <remarks>
+          <para>Reads a sequence of bytes from this channel into the given buffer.</para>
+          <para>An attempt is made to read up to <i>r</i> bytes from the channel,
+            where <i>r</i> is the number of bytes remaining in the buffer, that is,
+            <c>dst.remaining()</c>, at the moment this method is invoked.</para>
+          <para>Suppose that a byte sequence of length <i>n</i> is read, where
+            <c>0</c> <c>&lt;=</c> <i>n</i> <c>&lt;=</c> <i>r</i>.
+            This byte sequence will be transferred into the buffer so that the first
+            byte in the sequence is at index <i>p</i> and the last byte is at index
+            <i>p</i> <c>+</c> <i>n</i> <c>-</c> <c>1</c>,
+            where <i>p</i> is the buffer's position at the moment this method is
+            invoked.  Upon return the buffer's position will be equal to
+            <i>p</i> <c>+</c> <i>n</i>; its limit will not have changed.</para>
+          <para>A read operation might not fill the buffer, and in fact it might not
+            read any bytes at all.  Whether or not it does so depends upon the
+            nature and state of the channel.  A socket channel in non-blocking mode,
+            for example, cannot read any more bytes than are immediately available
+            from the socket's input buffer; similarly, a file channel cannot read
+            any more bytes than remain in the file.  It is guaranteed, however, that
+            if a channel is in blocking mode and there is at least one byte
+            remaining in the buffer then this method will block until at least one
+            byte is read.</para>
+          <para>This method may be invoked at any time.  If another thread has
+            already initiated a read operation upon this channel, however, then an
+            invocation of this method will block until the first operation is
+            complete.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/SocketChannel#read(java.nio.ByteBuffer)" title="Reference documentation">Java documentation for <code>java.nio.channels.SocketChannel.read(java.nio.ByteBuffer)</code>.</a>
@@ -773,7 +806,7 @@
         </remarks>
         <since version="Added in API level 1" />
         <exception cref="T:Java.Nio.Channels.AsynchronousCloseException">if another thread closes the channel during the read.</exception>
-        <exception cref="T:Java.Nio.Channels.NotYetConnectedException">if this channel is not yet connected.</exception>
+        <exception cref="T:Java.Nio.Channels.NotYetConnectedException">If this channel is not yet connected</exception>
         <exception cref="T:Java.Nio.Channels.ClosedByInterruptException">if another thread interrupts the calling thread while this
              operation is in progress. The interrupt state of the calling
              thread is set and the channel is closed.</exception>
@@ -816,10 +849,13 @@
       </Parameters>
       <Docs>
         <param name="dsts">The buffers into which bytes are to be transferred</param>
-        <summary>Reads bytes from this socket channel and stores them in the specified
- array of buffers.</summary>
+        <summary>Reads a sequence of bytes from this channel into the given buffers.</summary>
         <returns>The number of bytes read, possibly zero, or -1 if the channel has reached end-of-stream</returns>
         <remarks>
+          <para>Reads a sequence of bytes from this channel into the given buffers.</para>
+          <para>An invocation of this method of the form <c>c.read(dsts)</c>
+            behaves in exactly the same manner as the invocation</para>
+          <code lang="text/java">c.read(dsts, 0, dsts.length);</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/SocketChannel#read(java.nio.ByteBuffer[])" title="Reference documentation">Java documentation for <code>java.nio.channels.SocketChannel.read(java.nio.ByteBuffer[])</code>.</a>
@@ -840,8 +876,7 @@
              thread is set and the channel is closed.</exception>
         <exception cref="T:Java.Nio.Channels.ClosedChannelException">if this channel is closed.</exception>
         <exception cref="T:Java.IO.IOException">if another I/O error occurs.</exception>
-        <exception cref="T:Java.Nio.Channels.NotYetConnectedException">if this channel is not yet connected.
-</exception>
+        <exception cref="T:Java.Nio.Channels.NotYetConnectedException">If this channel is not yet connected</exception>
       </Docs>
     </Member>
     <Member MemberName="Read">
@@ -880,11 +915,39 @@
       </Parameters>
       <Docs>
         <param name="dsts">The buffers into which bytes are to be transferred</param>
-        <param name="offset">the index of the first buffer to store bytes in.</param>
-        <param name="length">the maximum number of buffers to store bytes in.</param>
-        <summary>Reads bytes from this socket channel into a subset of the given buffers.</summary>
+        <param name="offset">The offset within the buffer array of the first buffer into
+                which bytes are to be transferred; must be non-negative and no
+                larger than <c>dsts.length</c></param>
+        <param name="length">The maximum number of buffers to be accessed; must be
+                non-negative and no larger than
+                <c>dsts.length</c> - <c>offset</c></param>
+        <summary>Reads a sequence of bytes from this channel into a subsequence of the
+            given buffers.</summary>
         <returns>The number of bytes read, possibly zero, or -1 if the channel has reached end-of-stream</returns>
         <remarks>
+          <para>Reads a sequence of bytes from this channel into a subsequence of the
+            given buffers.</para>
+          <para>An invocation of this method attempts to read up to <i>r</i> bytes
+            from this channel, where <i>r</i> is the total number of bytes remaining
+            the specified subsequence of the given buffer array, that is,</para>
+          <code lang="text/java">dsts[offset].remaining()
+    + dsts[offset+1].remaining()
+    + ... + dsts[offset+length-1].remaining()</code>
+          <para>at the moment that this method is invoked.</para>
+          <para>Suppose that a byte sequence of length <i>n</i> is read, where
+            <c>0</c> <c>&lt;=</c> <i>n</i> <c>&lt;=</c> <i>r</i>.
+            Up to the first <c>dsts[offset].remaining()</c> bytes of this sequence
+            are transferred into buffer <c>dsts[offset]</c>, up to the next
+            <c>dsts[offset+1].remaining()</c> bytes are transferred into buffer
+            <c>dsts[offset+1]</c>, and so forth, until the entire byte sequence
+            is transferred into the given buffers.  As many bytes as possible are
+            transferred into each buffer, hence the final position of each updated
+            buffer, except the last updated buffer, is guaranteed to be equal to
+            that buffer's limit.</para>
+          <para>This method may be invoked at any time.  If another thread has
+            already initiated a read operation upon this channel, however, then an
+            invocation of this method will block until the first operation is
+            complete.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/SocketChannel#read(java.nio.ByteBuffer[],%20int,%20int)" title="Reference documentation">Java documentation for <code>java.nio.channels.SocketChannel.read(java.nio.ByteBuffer[], int, int)</code>.</a>
@@ -906,7 +969,7 @@
         <exception cref="T:Java.Nio.Channels.ClosedChannelException">if this channel is closed.</exception>
         <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>offset </c> or <c>length </c>, or if <c>offset + length</c> is greater than the size of <c>targets</c>.</exception>
         <exception cref="T:Java.IO.IOException">if another I/O error occurs.</exception>
-        <exception cref="T:Java.Nio.Channels.NotYetConnectedException">if this channel is not yet connected.</exception>
+        <exception cref="T:Java.Nio.Channels.NotYetConnectedException">If this channel is not yet connected</exception>
         <altmember cref="M:Java.Nio.Channels.IScatteringByteChannel.Read(Java.Nio.ByteBuffer[],System.Int32,System.Int32)" />
       </Docs>
     </Member>
@@ -996,6 +1059,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">If the socket option is not supported by this channel</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the value is not a valid value for this socket option</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="ShutdownInput">
@@ -1042,6 +1109,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.Channels.NotYetConnectedException">If this channel is not yet connected</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="ShutdownOutput">
@@ -1074,7 +1144,7 @@
         <remarks>
           <para>Shutdown the connection for writing without closing the channel.</para>
           <para>Once shutdown for writing then further attempts to write to the
-            channel will throw <c>ClosedChannelException</c>. If the output side of
+            channel will throw <see cref="T:Java.Nio.Channels.ClosedChannelException" />. If the output side of
             the connection is already shutdown then invoking this method has no
             effect.</para>
           <para>Added in 1.7.</para>
@@ -1089,6 +1159,9 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.Channels.NotYetConnectedException">If this channel is not yet connected</exception>
+        <exception cref="T:Java.Nio.Channels.ClosedChannelException">If this channel is closed</exception>
+        <exception cref="T:Java.IO.IOException">If some other I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Socket">
@@ -1117,7 +1190,7 @@
         <remarks>
           <para>Retrieves a socket associated with this channel.</para>
           <para>The returned object will not declare any public methods that are not
-            declared in the <c>java.net.Socket</c> class.</para>
+            declared in the <see cref="T:Java.Net.Socket" /> class.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/SocketChannel#socket()" title="Reference documentation">Java documentation for <code>java.nio.channels.SocketChannel.socket()</code>.</a>
@@ -1277,9 +1350,30 @@
       </Parameters>
       <Docs>
         <param name="src">The buffer from which bytes are to be retrieved</param>
-        <summary>Writes bytes from the given byte buffer to this socket channel.</summary>
+        <summary>Writes a sequence of bytes to this channel from the given buffer.</summary>
         <returns>The number of bytes written, possibly zero</returns>
         <remarks>
+          <para>Writes a sequence of bytes to this channel from the given buffer.</para>
+          <para>An attempt is made to write up to <i>r</i> bytes to the channel,
+            where <i>r</i> is the number of bytes remaining in the buffer, that is,
+            <c>src.remaining()</c>, at the moment this method is invoked.</para>
+          <para>Suppose that a byte sequence of length <i>n</i> is written, where
+            <c>0</c> <c>&lt;=</c> <i>n</i> <c>&lt;=</c> <i>r</i>.
+            This byte sequence will be transferred from the buffer starting at index
+            <i>p</i>, where <i>p</i> is the buffer's position at the moment this
+            method is invoked; the index of the last byte written will be
+            <i>p</i> <c>+</c> <i>n</i> <c>-</c> <c>1</c>.
+            Upon return the buffer's position will be equal to
+            <i>p</i> <c>+</c> <i>n</i>; its limit will not have changed.</para>
+          <para>Unless otherwise specified, a write operation will return only after
+            writing all of the <i>r</i> requested bytes.  Some types of channels,
+            depending upon their state, may write only some of the bytes or possibly
+            none at all.  A socket channel in non-blocking mode, for example, cannot
+            write any more bytes than are free in the socket's output buffer.</para>
+          <para>This method may be invoked at any time.  If another thread has
+            already initiated a write operation upon this channel, however, then an
+            invocation of this method will block until the first operation is
+            complete.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/SocketChannel#write(java.nio.ByteBuffer)" title="Reference documentation">Java documentation for <code>java.nio.channels.SocketChannel.write(java.nio.ByteBuffer)</code>.</a>
@@ -1299,7 +1393,7 @@
              thread is set and the channel is closed.</exception>
         <exception cref="T:Java.Nio.Channels.ClosedChannelException">if the channel was already closed.</exception>
         <exception cref="T:Java.IO.IOException">if another I/O error occurs.</exception>
-        <exception cref="T:Java.Nio.Channels.NotYetConnectedException">if this channel is not connected yet.</exception>
+        <exception cref="T:Java.Nio.Channels.NotYetConnectedException">If this channel is not yet connected</exception>
         <altmember cref="M:Java.Nio.Channels.IWritableByteChannel.Write(Java.Nio.ByteBuffer)" />
       </Docs>
     </Member>
@@ -1337,9 +1431,13 @@
       </Parameters>
       <Docs>
         <param name="srcs">The buffers from which bytes are to be retrieved</param>
-        <summary>Writes bytes from all the given byte buffers to this socket channel.</summary>
+        <summary>Writes a sequence of bytes to this channel from the given buffers.</summary>
         <returns>The number of bytes written, possibly zero</returns>
         <remarks>
+          <para>Writes a sequence of bytes to this channel from the given buffers.</para>
+          <para>An invocation of this method of the form <c>c.write(srcs)</c>
+            behaves in exactly the same manner as the invocation</para>
+          <code lang="text/java">c.write(srcs, 0, srcs.length);</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/SocketChannel#write(java.nio.ByteBuffer[])" title="Reference documentation">Java documentation for <code>java.nio.channels.SocketChannel.write(java.nio.ByteBuffer[])</code>.</a>
@@ -1360,7 +1458,7 @@
              thread is set and the channel is closed.</exception>
         <exception cref="T:Java.Nio.Channels.ClosedChannelException">if this channel is closed.</exception>
         <exception cref="T:Java.IO.IOException">if another I/O error occurs.</exception>
-        <exception cref="T:Java.Nio.Channels.NotYetConnectedException">if this channel is not yet connected.</exception>
+        <exception cref="T:Java.Nio.Channels.NotYetConnectedException">If this channel is not yet connected</exception>
         <altmember cref="M:Java.Nio.Channels.IGatheringByteChannel.Write(Java.Nio.ByteBuffer[])" />
       </Docs>
     </Member>
@@ -1400,13 +1498,43 @@
       </Parameters>
       <Docs>
         <param name="srcs">The buffers from which bytes are to be retrieved</param>
-        <param name="offset">the index of the first buffer in <c>buffers </c>to get bytes
-            from.</param>
-        <param name="length">the number of buffers to get bytes from.</param>
-        <summary>Attempts to write a subset of the given bytes from the buffers to this
- socket channel.</summary>
+        <param name="offset">The offset within the buffer array of the first buffer from
+                which bytes are to be retrieved; must be non-negative and no
+                larger than <c>srcs.length</c></param>
+        <param name="length">The maximum number of buffers to be accessed; must be
+                non-negative and no larger than
+                <c>srcs.length</c> - <c>offset</c></param>
+        <summary>Writes a sequence of bytes to this channel from a subsequence of the
+            given buffers.</summary>
         <returns>The number of bytes written, possibly zero</returns>
         <remarks>
+          <para>Writes a sequence of bytes to this channel from a subsequence of the
+            given buffers.</para>
+          <para>An attempt is made to write up to <i>r</i> bytes to this channel,
+            where <i>r</i> is the total number of bytes remaining in the specified
+            subsequence of the given buffer array, that is,</para>
+          <code lang="text/java">srcs[offset].remaining()
+    + srcs[offset+1].remaining()
+    + ... + srcs[offset+length-1].remaining()</code>
+          <para>at the moment that this method is invoked.</para>
+          <para>Suppose that a byte sequence of length <i>n</i> is written, where
+            <c>0</c> <c>&lt;=</c> <i>n</i> <c>&lt;=</c> <i>r</i>.
+            Up to the first <c>srcs[offset].remaining()</c> bytes of this sequence
+            are written from buffer <c>srcs[offset]</c>, up to the next
+            <c>srcs[offset+1].remaining()</c> bytes are written from buffer
+            <c>srcs[offset+1]</c>, and so forth, until the entire byte sequence is
+            written.  As many bytes as possible are written from each buffer, hence
+            the final position of each updated buffer, except the last updated
+            buffer, is guaranteed to be equal to that buffer's limit.</para>
+          <para>Unless otherwise specified, a write operation will return only after
+            writing all of the <i>r</i> requested bytes.  Some types of channels,
+            depending upon their state, may write only some of the bytes or possibly
+            none at all.  A socket channel in non-blocking mode, for example, cannot
+            write any more bytes than are free in the socket's output buffer.</para>
+          <para>This method may be invoked at any time.  If another thread has
+            already initiated a write operation upon this channel, however, then an
+            invocation of this method will block until the first operation is
+            complete.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/SocketChannel#write(java.nio.ByteBuffer[],%20int,%20int)" title="Reference documentation">Java documentation for <code>java.nio.channels.SocketChannel.write(java.nio.ByteBuffer[], int, int)</code>.</a>
@@ -1428,7 +1556,7 @@
         <exception cref="T:Java.Nio.Channels.ClosedChannelException">if this channel is closed.</exception>
         <exception cref="T:Java.Lang.IndexOutOfBoundsException">if <c>offset </c> or <c>length </c>, or if <c>offset + length</c> is greater than the size of <c>sources</c>.</exception>
         <exception cref="T:Java.IO.IOException">if another I/O error occurs.</exception>
-        <exception cref="T:Java.Nio.Channels.NotYetConnectedException">if this channel is not yet connected.</exception>
+        <exception cref="T:Java.Nio.Channels.NotYetConnectedException">If this channel is not yet connected</exception>
         <altmember cref="M:Java.Nio.Channels.IGatheringByteChannel.Write(Java.Nio.ByteBuffer[],System.Int32,System.Int32)" />
       </Docs>
     </Member>
