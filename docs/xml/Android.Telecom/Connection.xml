@@ -4509,61 +4509,46 @@
             showing a <c>Notification</c> with a full-screen <c>Intent</c> specified.
 
             In your application code, you should create a <c>android.app.NotificationChannel</c> for
-            incoming call notifications from your app:</para>
-          <code lang="text/java">&lt;code&gt;
-            NotificationChannel channel = new NotificationChannel(YOUR_CHANNEL_ID, "Incoming Calls",
-                     NotificationManager.IMPORTANCE_MAX);
-            // other channel setup stuff goes here.
-
-            // We'll use the default system ringtone for our incoming call notification channel.  You can
-            // use your own audio resource here.
-            Uri ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-            channel.setSound(ringtoneUri, new AudioAttributes.Builder()
-                     // Setting the AudioAttributes is important as it identifies the purpose of your
-                     // notification sound.
-                     .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
-                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                 .build());
-
-            NotificationManager mgr = getSystemService(NotificationManager.class);
-            mgr.createNotificationChannel(channel);
-            &lt;/code&gt;</code>
+            incoming call notifications from your app.</para>
           <para>When it comes time to post a notification for your incoming call, ensure it uses your
             incoming call <c>android.app.NotificationChannel</c>.</para>
-          <code lang="text/java">&lt;code&gt;
-                // Create an intent which triggers your fullscreen incoming call user interface.
-                Intent intent = new Intent(Intent.ACTION_MAIN, null);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION | Intent.FLAG_ACTIVITY_NEW_TASK);
-                intent.setClass(context, YourIncomingCallActivity.class);
-                PendingIntent pendingIntent = PendingIntent.getActivity(context, 1, intent, PendingIntent.FLAG_MUTABLE_UNAUDITED);
+          <code lang="csharp"><![CDATA[
+using Android.App;
+using Android.Content;
+using Android.Media;
 
-                // Build the notification as an ongoing high priority item; this ensures it will show as
-                // a heads up notification which slides down over top of the current content.
-                final Notification.Builder builder = new Notification.Builder(context);
-                builder.setOngoing(true);
-                builder.setPriority(Notification.PRIORITY_HIGH);
+[System.Runtime.Versioning.SupportedOSPlatform("android26.0")]
+public static class SelfManagedIncomingCallNotifications
+{
+    public static void Show(Context context, NotificationManager manager,
+        System.Type incomingCallActivity, int notificationId, int icon)
+    {
+        const string ChannelId = "incoming-calls";
+        var channel = new NotificationChannel(ChannelId, "Incoming Calls", NotificationImportance.Max);
+        var ringtone = RingtoneManager.GetDefaultUri(RingtoneType.Ringtone);
+        var attributes = new AudioAttributes.Builder();
+        attributes.SetUsage(AudioUsageKind.NotificationRingtone);
+        attributes.SetContentType(AudioContentType.Sonification);
+        channel.SetSound(ringtone, attributes.Build());
+        manager.CreateNotificationChannel(channel);
 
-                // Set notification content intent to take user to fullscreen UI if user taps on the
-                // notification body.
-                builder.setContentIntent(pendingIntent);
-                // Set full screen intent to trigger display of the fullscreen UI when the notification
-                // manager deems it appropriate.
-                builder.setFullScreenIntent(pendingIntent, true);
-
-                // Setup notification content.
-                builder.setSmallIcon( yourIconResourceId );
-                builder.setContentTitle("Your notification title");
-                builder.setContentText("Your notification content.");
-
-                // Set notification as insistent to cause your ringtone to loop.
-                Notification notification = builder.build();
-                notification.flags |= Notification.FLAG_INSISTENT;
-
-                // Use builder.addAction(..) to add buttons to answer or reject the call.
-                NotificationManager notificationManager = mContext.getSystemService(
-                    NotificationManager.class);
-                notificationManager.notify(YOUR_CHANNEL_ID, YOUR_TAG, YOUR_ID, notification);
-            &lt;/code&gt;</code>
+        var intent = new Intent(context, incomingCallActivity);
+        intent.SetFlags(ActivityFlags.NoUserAction | ActivityFlags.NewTask);
+        var pendingIntent = PendingIntent.GetActivity(context, notificationId, intent, PendingIntentFlags.Immutable);
+        var builder = new Notification.Builder(context, ChannelId);
+        builder.SetOngoing(true);
+        builder.SetContentIntent(pendingIntent);
+        builder.SetFullScreenIntent(pendingIntent, true);
+        builder.SetSmallIcon(icon);
+        builder.SetContentTitle("Incoming call");
+        builder.SetContentText("Tap to open the call");
+        // Add actions for answering or rejecting the call before building the notification.
+        var notification = builder.Build();
+        notification.Flags |= NotificationFlags.Insistent;
+        manager.Notify(notificationId, notification);
+    }
+}
+]]></code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/Connection#onShowIncomingCallUi()" title="Reference documentation">Java documentation for <code>android.telecom.Connection.onShowIncomingCallUi()</code>.</a>
