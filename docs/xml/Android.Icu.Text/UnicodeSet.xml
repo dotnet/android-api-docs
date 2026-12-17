@@ -175,115 +175,106 @@
             last character before the closing ']', then it is taken as a
             literal.  Thus "[a\\-b]", "[-ab]", and "[ab-]" all indicate the same
             set of three characters, 'a', 'b', and '-'.</para>
-      <para>Sets may be intersected using the '&amp;amp;' operator or the asymmetric
+      <para>Sets may be intersected using the '&amp;' operator or the asymmetric
             set difference may be taken using the '-' operator, for example,
-            "[[:L:]&amp;amp;[\\u0000-\\u0FFF]]" indicates the set of all Unicode letters
-            with values less than 4096.  Operators ('&amp;amp;' and '|') have equal
+            "[[:L:]&amp;[\\u0000-\\u0FFF]]" indicates the set of all Unicode letters
+            with values less than 4096.  Operators ('&amp;' and '|') have equal
             precedence and bind left-to-right.  Thus
             "[[:L:]-[a-z]-[\\u0100-\\u01FF]]" is equivalent to
             "[[[:L:]-[a-z]]-[\\u0100-\\u01FF]]".  This only really matters for
-            difference; intersection is commutative.
-            
-            &lt;table&gt;
-            &lt;tr style="vertical-align: top;"&gt;&lt;td style="white-space: nowrap;"&gt;<c>[a]</c>&lt;td&gt;The set containing 'a'
-            &lt;tr style="vertical-align: top;"&gt;&lt;td style="white-space: nowrap;"&gt;<c>[a-z]</c>&lt;td&gt;The set containing 'a'
-            through 'z' and all letters in between, in Unicode order
-            &lt;tr style="vertical-align: top;"&gt;&lt;td style="white-space: nowrap;"&gt;<c>[^a-z]</c>&lt;td&gt;The set containing
-            all characters but 'a' through 'z',
-            that is, U+0000 through 'a'-1 and 'z'+1 through U+10FFFF
-            &lt;tr style="vertical-align: top;"&gt;&lt;td style="white-space: nowrap;"&gt;<c>[[&lt;em&gt;pat1&lt;/em&gt;][&lt;em&gt;pat2&lt;/em&gt;]]</c>&lt;td&gt;The union of sets specified by &lt;em&gt;pat1&lt;/em&gt; and &lt;em&gt;pat2&lt;/em&gt;
-            &lt;tr style="vertical-align: top;"&gt;&lt;td style="white-space: nowrap;"&gt;<c>[[&lt;em&gt;pat1&lt;/em&gt;]&amp;amp;[&lt;em&gt;pat2&lt;/em&gt;]]</c>&lt;td&gt;The intersection of sets specified by &lt;em&gt;pat1&lt;/em&gt; and &lt;em&gt;pat2&lt;/em&gt;
-            &lt;tr style="vertical-align: top;"&gt;&lt;td style="white-space: nowrap;"&gt;<c>[[&lt;em&gt;pat1&lt;/em&gt;]-[&lt;em&gt;pat2&lt;/em&gt;]]</c>&lt;td&gt;The asymmetric difference of sets specified by &lt;em&gt;pat1&lt;/em&gt; and
-            &lt;em&gt;pat2&lt;/em&gt;
-            &lt;tr style="vertical-align: top;"&gt;&lt;td style="white-space: nowrap;"&gt;<c>[:Lu:] or \p{Lu}</c>&lt;td&gt;The set of characters having the specified
-            Unicode property; in
-            this case, Unicode uppercase letters
-            &lt;tr style="vertical-align: top;"&gt;&lt;td style="white-space: nowrap;"&gt;<c>[:^Lu:] or \P{Lu}</c>&lt;td&gt;The set of characters &lt;em&gt;not&lt;/em&gt; having the given
-            Unicode property
-            &lt;/table&gt;</para>
-      <para>&lt;b&gt;Formal syntax&lt;/b&gt;</para>
-      <para>&lt;blockquote&gt;
-              &lt;table&gt;
-                &lt;tr style="vertical-align: top"&gt;
-                  &lt;td style="white-space: nowrap; vertical-align: top;" align="right"&gt;<c>pattern :=&amp;nbsp; </c>&lt;/td&gt;
-                  &lt;td style="vertical-align: top;"&gt;<c>('[' '^'? item* ']') |
-                  property</c>&lt;/td&gt;
-                &lt;/tr&gt;
-                &lt;tr style="vertical-align: top"&gt;
-                  &lt;td style="white-space: nowrap; vertical-align: top;" align="right"&gt;<c>item :=&amp;nbsp; </c>&lt;/td&gt;
-                  &lt;td style="vertical-align: top;"&gt;<c>char | (char '-' char) | pattern-expr&lt;br&gt;
-                  </c>&lt;/td&gt;
-                &lt;/tr&gt;
-                &lt;tr style="vertical-align: top"&gt;
-                  &lt;td style="white-space: nowrap; vertical-align: top;" align="right"&gt;<c>pattern-expr :=&amp;nbsp; </c>&lt;/td&gt;
-                  &lt;td style="vertical-align: top;"&gt;<c>pattern | pattern-expr pattern |
-                  pattern-expr op pattern&lt;br&gt;
-                  </c>&lt;/td&gt;
-                &lt;/tr&gt;
-                &lt;tr style="vertical-align: top"&gt;
-                  &lt;td style="white-space: nowrap; vertical-align: top;" align="right"&gt;<c>op :=&amp;nbsp; </c>&lt;/td&gt;
-                  &lt;td style="vertical-align: top;"&gt;<c>'&amp;amp;' | '-'&lt;br&gt;
-                  </c>&lt;/td&gt;
-                &lt;/tr&gt;
-                &lt;tr style="vertical-align: top"&gt;
-                  &lt;td style="white-space: nowrap; vertical-align: top;" align="right"&gt;<c>special :=&amp;nbsp; </c>&lt;/td&gt;
-                  &lt;td style="vertical-align: top;"&gt;<c>'[' | ']' | '-'&lt;br&gt;
-                  </c>&lt;/td&gt;
-                &lt;/tr&gt;
-                &lt;tr style="vertical-align: top"&gt;
-                  &lt;td style="white-space: nowrap; vertical-align: top;" align="right"&gt;<c>char :=&amp;nbsp; </c>&lt;/td&gt;
-                  &lt;td style="vertical-align: top;"&gt;&lt;em&gt;any character that is not&lt;/em&gt;<c> special&lt;br&gt;
-                  | ('\\' </c>&lt;em&gt;any character&lt;/em&gt;<c>)&lt;br&gt;
-                  | ('&amp;#92;u' hex hex hex hex)&lt;br&gt;
-                  </c>&lt;/td&gt;
-                &lt;/tr&gt;
-                &lt;tr style="vertical-align: top"&gt;
-                  &lt;td style="white-space: nowrap; vertical-align: top;" align="right"&gt;<c>hex :=&amp;nbsp; </c>&lt;/td&gt;
-                  &lt;td style="vertical-align: top;"&gt;<c>'0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' |&lt;br&gt;
-                  &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'a' | 'b' | 'c' | 'd' | 'e' | 'f'</c>&lt;/td&gt;
-                &lt;/tr&gt;
-                &lt;tr&gt;
-                  &lt;td style="white-space: nowrap; vertical-align: top;" align="right"&gt;<c>property :=&amp;nbsp; </c>&lt;/td&gt;
-                  &lt;td style="vertical-align: top;"&gt;&lt;em&gt;a Unicode property set pattern&lt;/em&gt;&lt;/td&gt;
-                &lt;/tr&gt;
-              &lt;/table&gt;
-              &lt;br&gt;
-              &lt;table border="1"&gt;
-                &lt;tr&gt;
-                  &lt;td&gt;Legend: &lt;table&gt;
-                    &lt;tr&gt;
-                      &lt;td style="white-space: nowrap; vertical-align: top;"&gt;<c>a := b</c>&lt;/td&gt;
-                      &lt;td style="width: 20; vertical-align: top;"&gt;&amp;nbsp; &lt;/td&gt;
-                      &lt;td style="vertical-align: top;"&gt;<c>a</c> may be replaced by <c>b</c>&lt;/td&gt;
-                    &lt;/tr&gt;
-                    &lt;tr&gt;
-                      &lt;td style="white-space: nowrap; vertical-align: top;"&gt;<c>a?</c>&lt;/td&gt;
-                      &lt;td style="vertical-align: top;"&gt;&lt;/td&gt;
-                      &lt;td style="vertical-align: top;"&gt;zero or one instance of <c>a</c>&lt;br&gt;
-                      &lt;/td&gt;
-                    &lt;/tr&gt;
-                    &lt;tr&gt;
-                      &lt;td style="white-space: nowrap; vertical-align: top;"&gt;<c>a*</c>&lt;/td&gt;
-                      &lt;td style="vertical-align: top;"&gt;&lt;/td&gt;
-                      &lt;td style="vertical-align: top;"&gt;one or more instances of <c>a</c>&lt;br&gt;
-                      &lt;/td&gt;
-                    &lt;/tr&gt;
-                    &lt;tr&gt;
-                      &lt;td style="white-space: nowrap; vertical-align: top;"&gt;<c>a | b</c>&lt;/td&gt;
-                      &lt;td style="vertical-align: top;"&gt;&lt;/td&gt;
-                      &lt;td style="vertical-align: top;"&gt;either <c>a</c> or <c>b</c>&lt;br&gt;
-                      &lt;/td&gt;
-                    &lt;/tr&gt;
-                    &lt;tr&gt;
-                      &lt;td style="white-space: nowrap; vertical-align: top;"&gt;<c>'a'</c>&lt;/td&gt;
-                      &lt;td style="vertical-align: top;"&gt;&lt;/td&gt;
-                      &lt;td style="vertical-align: top;"&gt;the literal string between the quotes &lt;/td&gt;
-                    &lt;/tr&gt;
-                  &lt;/table&gt;
-                  &lt;/td&gt;
-                &lt;/tr&gt;
-              &lt;/table&gt;
-            &lt;/blockquote&gt;</para>
+            difference; intersection is commutative.</para>
+      <list type="table">
+        <item>
+          <term><c>[a]</c></term>
+          <description>The set containing 'a'</description>
+        </item>
+        <item>
+          <term><c>[a-z]</c></term>
+          <description>The set containing 'a' through 'z' and all letters in between, in Unicode order</description>
+        </item>
+        <item>
+          <term><c>[^a-z]</c></term>
+          <description>The set containing all characters but 'a' through 'z', that is, U+0000 through 'a'-1 and 'z'+1 through U+10FFFF</description>
+        </item>
+        <item>
+          <term><c>[[</c><i>pat1</i><c>][</c><i>pat2</i><c>]]</c></term>
+          <description>The union of sets specified by <i>pat1</i> and <i>pat2</i></description>
+        </item>
+        <item>
+          <term><c>[[</c><i>pat1</i><c>]&amp;[</c><i>pat2</i><c>]]</c></term>
+          <description>The intersection of sets specified by <i>pat1</i> and <i>pat2</i></description>
+        </item>
+        <item>
+          <term><c>[[</c><i>pat1</i><c>]-[</c><i>pat2</i><c>]]</c></term>
+          <description>The asymmetric difference of sets specified by <i>pat1</i> and <i>pat2</i></description>
+        </item>
+        <item>
+          <term><c>[:Lu:] or \p{Lu}</c></term>
+          <description>The set of characters having the specified Unicode property; in this case, Unicode uppercase letters</description>
+        </item>
+        <item>
+          <term><c>[:^Lu:] or \P{Lu}</c></term>
+          <description>The set of characters <i>not</i> having the given Unicode property</description>
+        </item>
+      </list>
+      <para><b>Formal syntax</b></para>
+      <list type="table">
+        <item>
+          <term><c>pattern :=</c></term>
+          <description><c>('[' '^'? item* ']') | property</c></description>
+        </item>
+        <item>
+          <term><c>item :=</c></term>
+          <description><c>char | (char '-' char) | pattern-expr</c></description>
+        </item>
+        <item>
+          <term><c>pattern-expr :=</c></term>
+          <description><c>pattern | pattern-expr pattern | pattern-expr op pattern</c></description>
+        </item>
+        <item>
+          <term><c>op :=</c></term>
+          <description><c>'&amp;' | '-'</c></description>
+        </item>
+        <item>
+          <term><c>special :=</c></term>
+          <description><c>'[' | ']' | '-'</c></description>
+        </item>
+        <item>
+          <term><c>char :=</c></term>
+          <description><i>any character that is not</i><c> special | ('\\' </c><i>any character</i><c>) | ('\u' hex hex hex hex)</c></description>
+        </item>
+        <item>
+          <term><c>hex :=</c></term>
+          <description><c>'0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'a' | 'b' | 'c' | 'd' | 'e' | 'f'</c></description>
+        </item>
+        <item>
+          <term><c>property :=</c></term>
+          <description><i>a Unicode property set pattern</i></description>
+        </item>
+      </list>
+      <para>Legend:</para>
+      <list type="table">
+        <item>
+          <term><c>a := b</c></term>
+          <description><c>a</c> may be replaced by <c>b</c></description>
+        </item>
+        <item>
+          <term><c>a?</c></term>
+          <description>zero or one instance of <c>a</c></description>
+        </item>
+        <item>
+          <term><c>a*</c></term>
+          <description>one or more instances of <c>a</c></description>
+        </item>
+        <item>
+          <term><c>a | b</c></term>
+          <description>either <c>a</c> or <c>b</c></description>
+        </item>
+        <item>
+          <term><c>'a'</c></term>
+          <description>the literal string between the quotes</description>
+        </item>
+      </list>
       <para>Use <see cref="M:Android.Icu.Text.UnicodeSet.Ranges" /> for code point ranges,
             <see cref="M:Android.Icu.Text.UnicodeSet.Strings" /> for multicharacter strings, or
             <see cref="M:Android.Icu.Text.UnicodeSet.CodePoints" /> for individual code points on Android API level 37 and later.
