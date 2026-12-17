@@ -176,18 +176,15 @@ AD 12345  12345  45  12345  12345  12345</code>
       <code lang="text">Format Pattern                         Result
 --------------                         -------
 "yyyy.MM.dd G 'at' HH:mm:ss vvvv" -&gt;&gt;  1996.07.10 AD at 15:08:56 Pacific Time
-"EEE, MMM d, ''yy"                -&gt;&gt;  Wed, July 10, '96
+"EEE, MMM d, ''yy"                -&gt;&gt;  Wed, Jul 10, '96
 "h:mm a"                          -&gt;&gt;  12:08 PM
 "hh 'o''clock' a, zzzz"           -&gt;&gt;  12 o'clock PM, Pacific Daylight Time
 "K:mm a, vvv"                     -&gt;&gt;  0:00 PM, PT
-"yyyyy.MMMMM.dd GGG hh:mm aaa"    -&gt;&gt;  01996.July.10 AD 12:08 PM</code>
+"yyyyy.MMMMM.dd GGG hh:mm aaa"    -&gt;&gt;  01996.J.10 AD 12:08 PM</code>
       <para><b>Code Sample:</b></para>
-      <code lang="csharp">var pdt = new Java.Util.SimpleTimeZone(-8 * 60 * 60 * 1000, "PST");
-pdt.SetStartRule(Java.Util.Calendar.April, 1, Java.Util.Calendar.Sunday, 2 * 60 * 60 * 1000);
-pdt.SetEndRule(Java.Util.Calendar.October, -1, Java.Util.Calendar.Sunday, 2 * 60 * 60 * 1000);
-
-// Format the current time.
+      <code lang="csharp">// Format the current time with the U.S. Pacific time zone rules.
 var formatter = new SimpleDateFormat("yyyy.MM.dd G 'at' hh:mm:ss a zzz");
+formatter.TimeZone = Android.Icu.Util.TimeZone.GetTimeZone("America/Los_Angeles")!;
 var currentTime_1 = new Java.Util.Date();
 string dateString = formatter.Format(currentTime_1)!;
 
@@ -195,7 +192,8 @@ string dateString = formatter.Format(currentTime_1)!;
 var pos = new Java.Text.ParsePosition(0);
 Java.Util.Date? currentTime_2 = formatter.Parse(dateString, pos);</code>
       <para>In the example, the time value <c>currentTime_2</c> obtained from
-            parsing will be equal to <c>currentTime_1</c>. However, they may not be
+            parsing will be equal to <c>currentTime_1</c> to the second, because the pattern has no
+            milliseconds field. However, they may not be
             equal if the am/pm marker 'a' is left out from the format pattern while
             the "hour in am/pm" pattern symbol is used. This information loss can
             happen when formatting the time in PM.</para>
