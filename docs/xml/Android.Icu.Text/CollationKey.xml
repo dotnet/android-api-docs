@@ -84,27 +84,20 @@
       <para>The following example shows how <c>CollationKey</c>s can be used
             to sort a list of <c>String</c>s.</para>
       <para>&lt;blockquote&gt;</para>
-      <code lang="text/java">// Create an array of CollationKeys for the Strings to be sorted.
-            Collator myCollator = Collator.getInstance();
-            CollationKey[] keys = new CollationKey[3];
-            keys[0] = myCollator.getCollationKey("Tom");
-            keys[1] = myCollator.getCollationKey("Dick");
-            keys[2] = myCollator.getCollationKey("Harry");
-            sort( keys );
-            &lt;br&gt;
-            //...
-            &lt;br&gt;
-            // Inside body of sort routine, compare keys this way
-            if( keys[i].compareTo( keys[j] ) &gt; 0 )
-               // swap keys[i] and keys[j]
-            &lt;br&gt;
-            //...
-            &lt;br&gt;
-            // Finally, when we've returned from sort.
-            System.out.println( keys[0].getSourceString() );
-            System.out.println( keys[1].getSourceString() );
-            System.out.println( keys[2].getSourceString() );
-            </code>
+      <code lang="csharp">// Create an array of CollationKeys for the Strings to be sorted.
+Collator myCollator = Collator.Instance!;
+CollationKey[] keys = new CollationKey[3];
+keys[0] = myCollator.GetCollationKey("Tom")!;
+keys[1] = myCollator.GetCollationKey("Dick")!;
+keys[2] = myCollator.GetCollationKey("Harry")!;
+// Inside the sort, compare keys this way:
+// keys[i].CompareTo(keys[j]) &gt; 0 means keys[i] sorts after keys[j]
+Array.Sort(keys, (a, b) =&gt; a.CompareTo(b));
+
+// Finally, when we've returned from sort.
+Console.WriteLine(keys[0].SourceString);
+Console.WriteLine(keys[1].SourceString);
+Console.WriteLine(keys[2].SourceString);</code>
       <para>&lt;/blockquote&gt;</para>
       <para>This class is not subclassable</para>
       <para>
@@ -659,25 +652,24 @@
             of big-endian bytes terminated by a null.</para>
           <para>If two CollationKeys can be legitimately compared, then one can
             compare the byte arrays of each to obtain the same result, e.g.</para>
-          <code lang="text/java">byte key1[] = collationkey1.toByteArray();
-            byte key2[] = collationkey2.toByteArray();
-            int key, targetkey;
-            int i = 0;
-            do {
-                  key = key1[i] &amp; 0xFF;
-                targetkey = key2[i] &amp; 0xFF;
-                if (key &lt; targetkey) {
-                    System.out.println("String 1 is less than string 2");
-                    return;
-                }
-                if (targetkey &lt; key) {
-                    System.out.println("String 1 is more than string 2");
-                }
-                i ++;
-            } while (key != 0 &amp;&amp; targetKey != 0);
-            
-            System.out.println("Strings are equal.");
-            </code>
+          <code lang="csharp">byte[] key1 = collationkey1.ToByteArray()!;
+byte[] key2 = collationkey2.ToByteArray()!;
+int key, targetkey;
+int i = 0;
+do {
+    key = key1[i] &amp; 0xFF;
+    targetkey = key2[i] &amp; 0xFF;
+    if (key &lt; targetkey) {
+        Console.WriteLine("String 1 is less than string 2");
+        return;
+    }
+    if (targetkey &lt; key) {
+        Console.WriteLine("String 1 is more than string 2");
+    }
+    i++;
+} while (key != 0 &amp;&amp; targetkey != 0);
+
+Console.WriteLine("Strings are equal.");</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/text/CollationKey#toByteArray()" title="Reference documentation">Java documentation for <code>android.icu.text.CollationKey.toByteArray()</code>.</a>
