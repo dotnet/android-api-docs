@@ -35,7 +35,7 @@
             algorithm name of the <c>CertPathBuilder</c> desired and optionally
             the name of the provider desired.</para>
       <para>Once a <c>CertPathBuilder</c> object has been created, certification
-            paths can be constructed by calling the <c>#build build</c> method and
+            paths can be constructed by calling the <see cref="M:Java.Security.Cert.CertPathBuilder.Build(Java.Security.Cert.ICertPathParameters)" /> method and
             passing it an algorithm-specific set of parameters. If successful, the
             result (including the <c>CertPath</c> that was built) is returned
             in an object that implements the <c>CertPathBuilderResult</c>
@@ -45,11 +45,10 @@
             <c>CertPathBuilder</c> when checking the revocation status of certificates.
             Here is an example demonstrating how it is used with the PKIX algorithm:</para>
       <code lang="text/java">CertPathBuilder cpb = CertPathBuilder.getInstance("PKIX");
-            PKIXRevocationChecker rc = (PKIXRevocationChecker)cpb.getRevocationChecker();
-            rc.setOptions(EnumSet.of(Option.PREFER_CRLS));
-            params.addCertPathChecker(rc);
-            CertPathBuilderResult cpbr = cpb.build(params);
-            </code>
+PKIXRevocationChecker rc = (PKIXRevocationChecker)cpb.getRevocationChecker();
+rc.setOptions(EnumSet.of(Option.PREFER_CRLS));
+params.addCertPathChecker(rc);
+CertPathBuilderResult cpbr = cpb.build(params);</code>
       <para>Every implementation of the Java platform is required to support the
             following standard <c>CertPathBuilder</c> algorithm:</para>
       <list type="bullet">
@@ -57,7 +56,7 @@
           <description><c>PKIX</c></description>
         </item>
       </list>
-      <para>This algorithm is described in the <see href="https://developer.android.com//../specs/security/standard-names.html#certpathbuilder-algorithms">
+      <para>This algorithm is described in the <see href="https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html#certpathbuilder-algorithms">
             CertPathBuilder section</see> of the
             Java Security Standard Algorithm Names Specification.
             Consult the release documentation for your implementation to see if any
@@ -233,9 +232,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Security.Cert.CertPathBuilderException">if the build fails.</exception>
-        <exception cref="T:Java.Security.InvalidAlgorithmParameterException">if the specified parameters cannot be used to build with this
-             builder.</exception>
+        <exception cref="T:Java.Security.Cert.CertPathBuilderException">if the builder is unable to construct
+                a certification path that satisfies the specified parameters</exception>
+        <exception cref="T:Java.Security.InvalidAlgorithmParameterException">if the specified parameters
+                are inappropriate for this <c>CertPathBuilder</c></exception>
         <altmember cref="T:Java.Security.Cert.ICertPathBuilderResult" />
       </Docs>
     </Member>
@@ -314,9 +314,9 @@
       </Parameters>
       <Docs>
         <param name="algorithm">the name of the requested <c>CertPathBuilder</c>
-             algorithm.  See the CertPathBuilder section in the 
-            Java Security Standard Algorithm Names Specification
-            for information about standard algorithm names.</param>
+                algorithm.  See the CertPathBuilder section in the <see href="https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html#certpathbuilder-algorithms">
+                Java Security Standard Algorithm Names Specification</see>
+                for information about standard algorithm names.</param>
         <summary>Returns a <c>CertPathBuilder</c> object that implements the
             specified algorithm.</summary>
         <returns>a <c>CertPathBuilder</c> object that implements the
@@ -330,7 +330,7 @@
             CertPathBuilderSpi implementation from the first
             Provider that supports the specified algorithm is returned.</para>
           <para>Note that the list of registered providers may be retrieved via
-            the <c>Security#getProviders() Security.getProviders()</c> method.</para>
+            the <see cref="M:Java.Security.Security.GetProviders" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/security/cert/CertPathBuilder#getInstance(java.lang.String)" title="Reference documentation">Java documentation for <code>java.security.cert.CertPathBuilder.getInstance(java.lang.String)</code>.</a>
@@ -343,9 +343,10 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NullPointerException">if the algorithm is <c>null</c>.</exception>
-        <exception cref="T:Java.Security.NoSuchAlgorithmException">if no installed provider can provide the algorithm.
-</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>algorithm</c> is <c>null</c></exception>
+        <exception cref="T:Java.Security.NoSuchAlgorithmException">if no <c>Provider</c> supports a
+                <c>CertPathBuilderSpi</c> implementation for the
+                specified algorithm</exception>
       </Docs>
     </Member>
     <Member MemberName="GetInstance">
@@ -373,9 +374,9 @@
       </Parameters>
       <Docs>
         <param name="algorithm">the name of the requested <c>CertPathBuilder</c>
-             algorithm.  See the CertPathBuilder section in the 
-            Java Security Standard Algorithm Names Specification
-            for information about standard algorithm names.</param>
+                algorithm.  See the CertPathBuilder section in the <see href="https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html#certpathbuilder-algorithms">
+                Java Security Standard Algorithm Names Specification</see>
+                for information about standard algorithm names.</param>
         <param name="provider">the provider.</param>
         <summary>Returns a <c>CertPathBuilder</c> object that implements the
             specified algorithm.</summary>
@@ -400,10 +401,12 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Security.NoSuchAlgorithmException">if the specified provider cannot provide the algorithm.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>provider == null</c></exception>
-        <exception cref="T:Java.Lang.NullPointerException">if algorithm is <c>null</c>.
-</exception>
+        <exception cref="T:Java.Security.NoSuchAlgorithmException">if a <c>CertPathBuilderSpi</c>
+                implementation for the specified algorithm is not available
+                from the specified <c>Provider</c> object</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the <c>provider</c> is
+                <c>null</c></exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>algorithm</c> is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="GetInstance">
@@ -431,9 +434,9 @@
       </Parameters>
       <Docs>
         <param name="algorithm">the name of the requested <c>CertPathBuilder</c>
-             algorithm.  See the CertPathBuilder section in the 
-            Java Security Standard Algorithm Names Specification
-            for information about standard algorithm names.</param>
+                algorithm.  See the CertPathBuilder section in the <see href="https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html#certpathbuilder-algorithms">
+                Java Security Standard Algorithm Names Specification</see>
+                for information about standard algorithm names.</param>
         <param name="provider">the name of the provider.</param>
         <summary>Returns a <c>CertPathBuilder</c> object that implements the
             specified algorithm.</summary>
@@ -447,7 +450,7 @@
             is returned.  The specified provider must be registered
             in the security provider list.</para>
           <para>Note that the list of registered providers may be retrieved via
-            the <c>Security#getProviders() Security.getProviders()</c> method.</para>
+            the <see cref="M:Java.Security.Security.GetProviders" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/security/cert/CertPathBuilder#getInstance(java.lang.String,%20java.lang.String)" title="Reference documentation">Java documentation for <code>java.security.cert.CertPathBuilder.getInstance(java.lang.String, java.lang.String)</code>.</a>
@@ -460,10 +463,14 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Security.NoSuchAlgorithmException">if the specified provider cannot provide the algorithm.</exception>
-        <exception cref="T:Java.Security.NoSuchProviderException">if no provider with the specified name can be found.</exception>
-        <exception cref="T:Java.Lang.NullPointerException">if algorithm is <c>null</c>.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>provider == null || provider.isEmpty()</c></exception>
+        <exception cref="T:Java.Security.NoSuchAlgorithmException">if a <c>CertPathBuilderSpi</c>
+                implementation for the specified algorithm is not
+                available from the specified provider</exception>
+        <exception cref="T:Java.Security.NoSuchProviderException">if the specified provider is not
+                registered in the security provider list</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>algorithm</c> is <c>null</c></exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the <c>provider</c> is
+                <c>null</c> or empty</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">
