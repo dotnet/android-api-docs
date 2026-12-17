@@ -30,49 +30,46 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>Implementations of <c>Collector</c> that implement various useful reduction
+    <summary>Implementations of <see cref="T:Java.Util.Streams.ICollector" /> that implement various useful reduction
             operations, such as accumulating elements into collections, summarizing
             elements according to various criteria, etc.</summary>
     <remarks>
-      <para>Implementations of <c>Collector</c> that implement various useful reduction
+      <para>Implementations of <see cref="T:Java.Util.Streams.ICollector" /> that implement various useful reduction
             operations, such as accumulating elements into collections, summarizing
             elements according to various criteria, etc.</para>
       <para>The following are examples of using the predefined collectors to perform
             common mutable reduction tasks:</para>
-      <code lang="text/java">{@code
-            // Accumulate names into a List
-            List&lt;String&gt; list = people.stream()
-              .map(Person::getName)
-              .collect(Collectors.toList());
-            
-            // Accumulate names into a TreeSet
-            Set&lt;String&gt; set = people.stream()
-              .map(Person::getName)
-              .collect(Collectors.toCollection(TreeSet::new));
-            
-            // Convert elements to strings and concatenate them, separated by commas
-            String joined = things.stream()
-              .map(Object::toString)
-              .collect(Collectors.joining(", "));
-            
-            // Compute sum of salaries of employee
-            int total = employees.stream()
-              .collect(Collectors.summingInt(Employee::getSalary));
-            
-            // Group employees by department
-            Map&lt;Department, List&lt;Employee&gt;&gt; byDept = employees.stream()
-              .collect(Collectors.groupingBy(Employee::getDepartment));
-            
-            // Compute sum of salaries by department
-            Map&lt;Department, Integer&gt; totalByDept = employees.stream()
-              .collect(Collectors.groupingBy(Employee::getDepartment,
-                                             Collectors.summingInt(Employee::getSalary)));
-            
-            // Partition students into passing and failing
-            Map&lt;Boolean, List&lt;Student&gt;&gt; passingFailing = students.stream()
-              .collect(Collectors.partitioningBy(s -&gt; s.getGrade() &gt;= PASS_THRESHOLD));
-            
-            }</code>
+      <code lang="text/java">// Accumulate names into a List
+List&lt;String&gt; list = people.stream()
+  .map(Person::getName)
+  .collect(Collectors.toList());
+
+// Accumulate names into a TreeSet
+Set&lt;String&gt; set = people.stream()
+  .map(Person::getName)
+  .collect(Collectors.toCollection(TreeSet::new));
+
+// Convert elements to strings and concatenate them, separated by commas
+String joined = things.stream()
+  .map(Object::toString)
+  .collect(Collectors.joining(", "));
+
+// Compute sum of salaries of employee
+int total = employees.stream()
+  .collect(Collectors.summingInt(Employee::getSalary));
+
+// Group employees by department
+Map&lt;Department, List&lt;Employee&gt;&gt; byDept = employees.stream()
+  .collect(Collectors.groupingBy(Employee::getDepartment));
+
+// Compute sum of salaries by department
+Map&lt;Department, Integer&gt; totalByDept = employees.stream()
+  .collect(Collectors.groupingBy(Employee::getDepartment,
+                                 Collectors.summingInt(Employee::getSalary)));
+
+// Partition students into passing and failing
+Map&lt;Boolean, List&lt;Student&gt;&gt; passingFailing = students.stream()
+  .collect(Collectors.partitioningBy(s -&gt; s.getGrade() &gt;= PASS_THRESHOLD));</code>
       <para>Added in 1.8.</para>
       <para>
         <format type="text/html">
@@ -294,11 +291,9 @@
           <para>Adapts a <c>Collector</c> to perform an additional finishing
             transformation.  For example, one could adapt the <see cref="M:Java.Util.Streams.Collectors.ToList" />
             collector to always produce an immutable list with:</para>
-          <code lang="text/java">{@code
-            List&lt;String&gt; list = people.stream().collect(
-              collectingAndThen(toList(),
-                                Collections::unmodifiableList));
-            }</code>
+          <code lang="text/java">List&lt;String&gt; list = people.stream().collect(
+  collectingAndThen(toList(),
+                    Collections::unmodifiableList));</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/stream/Collectors#collectingAndThen(java.util.stream.Collector%3CT,%20A,%20R%3E,%20java.util.function.Function%3CR,%20RR%3E)" title="Reference documentation">Java documentation for <code>java.util.stream.Collectors.collectingAndThen(java.util.stream.Collector&lt;T, A, R&gt;, java.util.function.Function&lt;R, RR&gt;)</code>.</a>
@@ -533,13 +528,11 @@
           <para>There are no guarantees on the type, mutability,
             serializability, or thread-safety of the <c>Map</c> returned.</para>
           <para>For example, to compute the set of last names of people in each city:</para>
-          <code lang="text/java">{@code
-            Map&lt;City, Set&lt;String&gt;&gt; namesByCity
-              = people.stream().collect(
-                groupingBy(Person::getCity,
-                           mapping(Person::getLastName,
-                                   toSet())));
-            }</code>
+          <code lang="text/java">Map&lt;City, Set&lt;String&gt;&gt; namesByCity
+  = people.stream().collect(
+    groupingBy(Person::getCity,
+               mapping(Person::getLastName,
+                       toSet())));</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/stream/Collectors#groupingBy(java.util.function.Function%3C?%20super%20T,%20?%20extends%20K%3E,%20java.util.stream.Collector%3C?%20super%20T,%20A,%20D%3E)" title="Reference documentation">Java documentation for <code>java.util.stream.Collectors.groupingBy(java.util.function.Function&lt;? super T, ? extends K&gt;, java.util.stream.Collector&lt;? super T, A, D&gt;)</code>.</a>
@@ -609,14 +602,12 @@
             <c>Map&lt;K, D&gt;</c>.</para>
           <para>For example, to compute the set of last names of people in each city,
             where the city names are sorted:</para>
-          <code lang="text/java">{@code
-            Map&lt;City, Set&lt;String&gt;&gt; namesByCity
-              = people.stream().collect(
-                groupingBy(Person::getCity,
-                           TreeMap::new,
-                           mapping(Person::getLastName,
-                                   toSet())));
-            }</code>
+          <code lang="text/java">Map&lt;City, Set&lt;String&gt;&gt; namesByCity
+  = people.stream().collect(
+    groupingBy(Person::getCity,
+               TreeMap::new,
+               mapping(Person::getLastName,
+                       toSet())));</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/stream/Collectors#groupingBy(java.util.function.Function%3C?%20super%20T,%20?%20extends%20K%3E,%20java.util.function.Supplier%3CM%3E,%20java.util.stream.Collector%3C?%20super%20T,%20A,%20D%3E)" title="Reference documentation">Java documentation for <code>java.util.stream.Collectors.groupingBy(java.util.function.Function&lt;? super T, ? extends K&gt;, java.util.function.Supplier&lt;M&gt;, java.util.stream.Collector&lt;? super T, A, D&gt;)</code>.</a>
@@ -670,8 +661,8 @@
           <para>Returns a concurrent <c>Collector</c> implementing a "group by"
             operation on input elements of type <c>T</c>, grouping elements
             according to a classification function.</para>
-          <para>This is a <c>Collector.Characteristics#CONCURRENT concurrent</c> and
-            <c>Collector.Characteristics#UNORDERED unordered</c> Collector.</para>
+          <para>This is a <see cref="P:Java.Util.Streams.CollectorCharacteristics.Concurrent" /> and
+            <see cref="P:Java.Util.Streams.CollectorCharacteristics.Unordered" /> Collector.</para>
           <para>The classification function maps elements to some key type <c>K</c>.
             The collector produces a <c>ConcurrentMap&lt;K, List&lt;T&gt;&gt;</c> whose keys are the
             values resulting from applying the classification function to the input
@@ -740,8 +731,8 @@
             according to a classification function, and then performing a reduction
             operation on the values associated with a given key using the specified
             downstream <c>Collector</c>.</para>
-          <para>This is a <c>Collector.Characteristics#CONCURRENT concurrent</c> and
-            <c>Collector.Characteristics#UNORDERED unordered</c> Collector.</para>
+          <para>This is a <see cref="P:Java.Util.Streams.CollectorCharacteristics.Concurrent" /> and
+            <see cref="P:Java.Util.Streams.CollectorCharacteristics.Unordered" /> Collector.</para>
           <para>The classification function maps elements to some key type <c>K</c>.
             The downstream collector operates on elements of type <c>T</c> and
             produces a result of type <c>D</c>. The resulting collector produces a
@@ -750,13 +741,11 @@
             of the <c>ConcurrentMap</c> returned.</para>
           <para>For example, to compute the set of last names of people in each city,
             where the city names are sorted:</para>
-          <code lang="text/java">{@code
-            ConcurrentMap&lt;City, Set&lt;String&gt;&gt; namesByCity
-              = people.stream().collect(
-                groupingByConcurrent(Person::getCity,
-                                     mapping(Person::getLastName,
-                                             toSet())));
-            }</code>
+          <code lang="text/java">ConcurrentMap&lt;City, Set&lt;String&gt;&gt; namesByCity
+  = people.stream().collect(
+    groupingByConcurrent(Person::getCity,
+                         mapping(Person::getLastName,
+                                 toSet())));</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/stream/Collectors#groupingByConcurrent(java.util.function.Function%3C?%20super%20T,%20?%20extends%20K%3E,%20java.util.stream.Collector%3C?%20super%20T,%20A,%20D%3E)" title="Reference documentation">Java documentation for <code>java.util.stream.Collectors.groupingByConcurrent(java.util.function.Function&lt;? super T, ? extends K&gt;, java.util.stream.Collector&lt;? super T, A, D&gt;)</code>.</a>
@@ -820,22 +809,20 @@
             operation on the values associated with a given key using the specified
             downstream <c>Collector</c>.  The <c>ConcurrentMap</c> produced by the
             Collector is created with the supplied factory function.</para>
-          <para>This is a <c>Collector.Characteristics#CONCURRENT concurrent</c> and
-            <c>Collector.Characteristics#UNORDERED unordered</c> Collector.</para>
+          <para>This is a <see cref="P:Java.Util.Streams.CollectorCharacteristics.Concurrent" /> and
+            <see cref="P:Java.Util.Streams.CollectorCharacteristics.Unordered" /> Collector.</para>
           <para>The classification function maps elements to some key type <c>K</c>.
             The downstream collector operates on elements of type <c>T</c> and
             produces a result of type <c>D</c>. The resulting collector produces a
             <c>ConcurrentMap&lt;K, D&gt;</c>.</para>
           <para>For example, to compute the set of last names of people in each city,
             where the city names are sorted:</para>
-          <code lang="text/java">{@code
-            ConcurrentMap&lt;City, Set&lt;String&gt;&gt; namesByCity
-              = people.stream().collect(
-                groupingByConcurrent(Person::getCity,
-                                     ConcurrentSkipListMap::new,
-                                     mapping(Person::getLastName,
-                                             toSet())));
-            }</code>
+          <code lang="text/java">ConcurrentMap&lt;City, Set&lt;String&gt;&gt; namesByCity
+  = people.stream().collect(
+    groupingByConcurrent(Person::getCity,
+                         ConcurrentSkipListMap::new,
+                         mapping(Person::getLastName,
+                                 toSet())));</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/stream/Collectors#groupingByConcurrent(java.util.function.Function%3C?%20super%20T,%20?%20extends%20K%3E,%20java.util.function.Supplier%3CM%3E,%20java.util.stream.Collector%3C?%20super%20T,%20A,%20D%3E)" title="Reference documentation">Java documentation for <code>java.util.stream.Collectors.groupingByConcurrent(java.util.function.Function&lt;? super T, ? extends K&gt;, java.util.function.Supplier&lt;M&gt;, java.util.stream.Collector&lt;? super T, A, D&gt;)</code>.</a>
@@ -1831,11 +1818,11 @@
       </Parameters>
       <Docs>
         <param name="mapper">a function extracting the property to be summed</param>
-        <summary>Returns a <c>Collector</c> that produces the sum of a integer-valued
+        <summary>Returns a <c>Collector</c> that produces the sum of an integer-valued
             function applied to the input elements.</summary>
         <returns>a <c>Collector</c> that produces the sum of a derived property</returns>
         <remarks>
-          <para>Returns a <c>Collector</c> that produces the sum of a integer-valued
+          <para>Returns a <c>Collector</c> that produces the sum of an integer-valued
             function applied to the input elements.  If no elements are present,
             the result is 0.</para>
           <para>
@@ -2293,8 +2280,8 @@
             the value mapping function is applied to each equal element, and the
             results are merged using the provided merging function.  The
             <c>ConcurrentMap</c> is created by a provided supplier function.</para>
-          <para>This is a <c>Collector.Characteristics#CONCURRENT concurrent</c> and
-            <c>Collector.Characteristics#UNORDERED unordered</c> Collector.</para>
+          <para>This is a <see cref="P:Java.Util.Streams.CollectorCharacteristics.Concurrent" /> and
+            <see cref="P:Java.Util.Streams.CollectorCharacteristics.Unordered" /> Collector.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/util/stream/Collectors#toConcurrentMap(java.util.function.Function%3C?%20super%20T,%20?%20extends%20K%3E,%20java.util.function.Function%3C?%20super%20T,%20?%20extends%20U%3E,%20java.util.function.BinaryOperator%3CU%3E,%20java.util.function.Supplier%3CM%3E)" title="Reference documentation">Java documentation for <code>java.util.stream.Collectors.toConcurrentMap(java.util.function.Function&lt;? super T, ? extends K&gt;, java.util.function.Function&lt;? super T, ? extends U&gt;, java.util.function.BinaryOperator&lt;U&gt;, java.util.function.Supplier&lt;M&gt;)</code>.</a>
@@ -2602,7 +2589,7 @@
             serializability, or thread-safety of the <c>Set</c> returned; if more
             control over the returned <c>Set</c> is required, use
             <see cref="M:Java.Util.Streams.Collectors.ToCollection(Java.Util.Functions.ISupplier)" />.</para>
-          <para>This is an <c>Collector.Characteristics#UNORDERED unordered</c>
+          <para>This is an <see cref="P:Java.Util.Streams.CollectorCharacteristics.Unordered" />
             Collector.</para>
           <para>
             <format type="text/html">
@@ -2735,6 +2722,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if either keyMapper or valueMapper is null</exception>
       </Docs>
     </Member>
     <Member MemberName="ToUnmodifiableMap">
@@ -2806,6 +2794,7 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.NullPointerException">if the keyMapper, valueMapper, or mergeFunction is null</exception>
       </Docs>
     </Member>
     <Member MemberName="ToUnmodifiableSet">
@@ -2847,7 +2836,7 @@
             Collector disallows null values and will throw <c>NullPointerException</c>
             if it is presented with a null value. If the input contains duplicate elements,
             an arbitrary element of the duplicates is preserved.</para>
-          <para>This is an <c>Collector.Characteristics#UNORDERED unordered</c>
+          <para>This is an <see cref="P:Java.Util.Streams.CollectorCharacteristics.Unordered" />
             Collector.</para>
           <para>Added in 10.</para>
           <para>
