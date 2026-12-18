@@ -42,8 +42,8 @@ $splitTag = '</?(?:para|summary|remarks|returns|value|example|list|item|term|des
 # Start a new sentence before these tags. Keep them, because they identify the parameter or the exception type.
 $keepTag = '<(?:param|typeparam|exception)\b[^>]*>'
 # A cut also removes the white space around it, so a sentence does not start or end with white space.
-# A period after an abbreviation such as "e.g." does not end a sentence.
-$boundary = [regex]::new("\s*(?:(?:$splitTag)\s*)+|\s*(?=$keepTag)|(?<=[.!?])(?<!\b(?:e\.g|i\.e|etc|vs)\.)\s+(?=[A-Z<])|\z")
+# A period after "e.g." or "i.e." does not end a sentence.
+$boundary = [regex]::new("\s*(?:(?:$splitTag)\s*)+|\s*(?=$keepTag)|(?<=[.!?])(?<!\b(?i:e\.g|i\.e)\.)\s+(?=[A-Z<])|\z")
 $docsBlock = [regex]::new('(?s)<Docs\b[^>]*>(.*?)</Docs>')
 $docIdMark = 'Language="DocId" Value="'
 
@@ -68,10 +68,12 @@ function Get-ChangedSentences([string] $text, [string] $mark) {
         if ($k -lt 0) { $k = -bnot $k }
         if ($k -ge $ends.Count -or $starts[$k] -ge $body.Index + $body.Length) { continue }
 
-        # The DocId of the type or the member that owns this <Docs> element.
-        $member = ''
+        # The DocId of the type or the member that owns this <Docs> element. If the owner
+        # has no DocId, use the position, so that a moved sentence does not hide a removal.
+        $member = "#$($docs.Index)"
+        $owner = [Math]::Max($clean.LastIndexOf('<Member ', $docs.Index, [StringComparison]::Ordinal), $clean.LastIndexOf('<Type ', $docs.Index, [StringComparison]::Ordinal))
         $at = $clean.LastIndexOf($docIdMark, $docs.Index, [StringComparison]::Ordinal)
-        if ($at -ge 0) {
+        if ($at -ge 0 -and $at -gt $owner) {
             $at += $docIdMark.Length
             $member = $clean.Substring($at, $clean.IndexOf('"', $at) - $at)
         }
@@ -114,6 +116,7 @@ try {
 }
 
 $hunkHeader = [regex]::new('(?m)^@@ -(\d+)(?:,\d+)? \+(\d+).*\n')
+$skipped = 0
 $results = [ordered]@{}
 foreach ($chunk in $diff -split '(?m)^diff --git ') {
     $hunks = $hunkHeader.Matches($chunk)
@@ -121,29 +124,19 @@ foreach ($chunk in $diff -split '(?m)^diff --git ') {
     $file = [regex]::Match($chunk, '(?m)^\+\+\+ (?:b/)?(.*)').Groups[1].Value
     if ($file -eq '/dev/null') { $file = [regex]::Match($chunk, '(?m)^--- (?:a/)?(.*)').Groups[1].Value }
 
-    # Remove the added lines to get the old file. Remove the removed lines to get the new file.
-    # The context is very large, so a file usually has one hunk that starts at line 1. For a
-    # larger file, add empty lines before each hunk to keep the line numbers correct.
-    $old = [Text.StringBuilder]::new()
-    $new = [Text.StringBuilder]::new()
-    $oldCount = 0
-    $newCount = 0
-    for ($h = 0; $h -lt $hunks.Count; $h++) {
-        $at = $hunks[$h].Index + $hunks[$h].Length
-        $to = if ($h + 1 -lt $hunks.Count) { $hunks[$h + 1].Index } else { $chunk.Length }
-        $part = $chunk.Substring($at, $to - $at)
-        for (; $oldCount -lt [int] $hunks[$h].Groups[1].Value - 1; $oldCount++) { [void] $old.Append(" `n") }
-        for (; $newCount -lt [int] $hunks[$h].Groups[2].Value - 1; $newCount++) { [void] $new.Append(" `n") }
-        $oldPart = $part -replace '(?m)^[+\\].*\n?', ''
-        $newPart = $part -replace '(?m)^[-\\].*\n?', ''
-        [void] $old.Append($oldPart)
-        [void] $new.Append($newPart)
-        $oldCount += $oldPart.Length - $oldPart.Replace("`n", '').Length
-        $newCount += $newPart.Length - $newPart.Replace("`n", '').Length
+    # The context is very large, so the diff of a file is one hunk that starts at line 1.
+    # A file with more than 1,000,000 lines does not agree with this. Examine it manually.
+    if ($hunks.Count -gt 1 -or [int] $hunks[0].Groups[1].Value -gt 1) {
+        Write-Warning "$file is too large for this script. Examine its removed lines manually."
+        $skipped++
+        continue
     }
-    $old = $old.ToString()
-    $new = $new.ToString()
+
+    # Remove the added lines to get the old file. Remove the removed lines to get the new file.
+    $body = $chunk.Substring($hunks[0].Index + $hunks[0].Length)
+    $old = $body -replace '(?m)^[+\\].*\n?', ''
     if ($old -notmatch '(?m)^-') { continue }
+    $new = $body -replace '(?m)^[-\\].*\n?', ''
 
     # A sentence is kept when a changed part of the same member in the new file contains it
     # without change. Count the copies, so that each kept copy matches one removed copy.
@@ -172,3 +165,4 @@ foreach ($result in $results.Values) {
 }
 
 Write-Host "$($results.Count) removed or changed sentences need a source-backed reason (merge base $($mergeBase.Substring(0, 12)))."
+if ($skipped) { Write-Warning "$skipped files were not examined. See the warnings above." }

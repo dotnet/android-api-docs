@@ -61,7 +61,9 @@ Examples:
   versions. Android 11 uses `BLUETOOTH_ADMIN`. Android 12 and later use
   `BLUETOOTH_SCAN`, but the Android 12 split-permission rules keep the old
   grants for apps that target an older SDK. The location rule depends on the
-  target SDK and on `neverForLocation`.
+  target SDK. On Android 12 and later, an app that declares
+  `neverForLocation` does not need the location permission, but the system
+  can filter some scan results for that app.
 - [#2153][r2153b]: A new example for `FileSystems.NewFileSystem` called
   `Map.of`. `Map.of` needs API 30, but the method exists from API 26.
 - [#2156][r2156c]: The `Instant.Until` text gave a zero result without a
@@ -115,8 +117,9 @@ Examples:
 - [#2157][r2157a]: The deprecated `WriteCharacteristic` and `WriteDescriptor`
   overloads got an `IllegalArgumentException` from Javadoc. On API 33 and
   later, the Android code catches the failure and returns `false`. On API 32
-  and earlier, a null value returns `false`, and a null characteristic or
-  descriptor throws `NullPointerException`. No Android version gives the
+  and earlier, a null value returns `false`. A null characteristic or
+  descriptor throws `NullPointerException`, unless an earlier check of the
+  service or the client returns `false` first. No Android version gives the
   caller an `IllegalArgumentException`.
 
 ## Rule 3: Keep correct caveats from the current text
