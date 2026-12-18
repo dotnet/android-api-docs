@@ -68,13 +68,15 @@ function Get-DocsBlocks([string] $text, [string] $mark) {
     }
     foreach ($docs in $docsBlock.Matches($clean)) {
         # The DocId of the type or the member that owns this <Docs> element. If the owner
-        # has no DocId, use the position, so that a moved sentence does not hide a removal.
-        $member = "#$($docs.Index)"
+        # has no DocId, use the owner's text before <Docs>, which does not depend on its position.
         $owner = $clean.LastIndexOf('<Member ', $docs.Index, [StringComparison]::Ordinal)
         $at = $clean.LastIndexOf($docIdMark, $docs.Index, [StringComparison]::Ordinal)
         if ($at -ge 0 -and $at -gt $owner) {
             $at += $docIdMark.Length
             $member = $clean.Substring($at, $clean.IndexOf('"', $at) - $at)
+        } else {
+            if ($owner -lt 0) { $owner = [Math]::Max(0, $clean.LastIndexOf('<Type ', $docs.Index, [StringComparison]::Ordinal)) }
+            $member = '#' + ($clean.Substring($owner, $docs.Index - $owner) -replace '\s+', ' ')
         }
         $k = $ends.BinarySearch($docs.Index)
         if ($k -lt 0) { $k = -bnot $k }
