@@ -172,25 +172,27 @@ The script compares the working tree with the merge base of `origin/main`.
 Use `-Base` for a different base. Use `-Head` to examine a commit. Use
 `-Path` to limit the files.
 
-The script examines the text in `<Docs>` elements. It writes each complete
-sentence that has a removed or changed line and that mentions one of these
-items:
+The script examines the text in `<Docs>` elements. For each type or member
+whose `<Docs>` element changes, it compares all the old sentences with the new
+sentences of the same field, for example the same `<param>`. It writes each old
+sentence that the new field does not contain without change, and that mentions
+one of these items:
 
 - An API: a `<see>`, `<c>` or `<paramref>` element, a call such as `Foo()`,
   or a constant such as `BLUETOOTH_SCAN`
-- An Android version, an API level or a target SDK
+- An Android version, an API level, a release name or a target SDK
 - "only" or "may"
 - A permission, or the word "requires"
 - An exception
-- A qualifier such as "unless", "at least", "null" or "not"
+- A qualifier such as "unless", "at least", "null", "not" or "complete"
 
 The script does not examine added sentences. Use Rules 1 and 2 for added text.
+Text in XML comments does not count, because readers do not see it.
 
 Each line of output starts with `file:line`. The line is the line where the
 sentence starts in the merge-base version of the file. Use
-`git show <merge base>:<file>` to see it. The script does not write a sentence
-that the new text of the same member contains without change, for example a
-sentence that only has new line breaks.
+`git show <merge base>:<file>` to see it. A sentence that only has new line
+breaks is not written.
 
 For each line of output, do one of these steps:
 

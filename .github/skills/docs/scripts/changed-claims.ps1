@@ -5,14 +5,14 @@ Lists removed or changed documentation sentences that need a source-backed reaso
 .DESCRIPTION
 Compares the merge base of -Base and HEAD with the working tree. If you give -Head,
 compares the merge base of -Base and -Head with -Head. Examines the text in <Docs>
-elements. Writes each complete sentence that has a removed or changed line and that
-mentions an API, an Android version, "only", "may", a permission, an exception or a
-qualifier such as "unless", "at least", "null" or "not". The line number is the line
-where the sentence starts in the merge-base file. The script does not write a sentence
-that the changed lines of the same member in the new file contain without change, for
-example a sentence that only has new line breaks. A sentence that repeats in one file
-shows one time, with a count such as (x3). Read ../references/claim-review.md before
-you use the output.
+elements. For each type or member whose <Docs> element changes, compares all of its old
+sentences with its new sentences, field by field (for example, one <param>). Writes each
+old sentence that the same field of the new text does not contain without change, and
+that mentions an API, an Android version, "only", "may", a permission, an exception or a
+qualifier such as "unless", "at least", "null" or "not". Text in XML comments does not
+count. The line number is the line where the sentence starts in the merge-base file.
+A sentence that repeats in one file shows one time, with a count such as (x3). Read
+../references/claim-review.md before you use the output.
 
 .EXAMPLE
 pwsh .github/skills/docs/scripts/changed-claims.ps1
@@ -30,12 +30,12 @@ $ErrorActionPreference = 'Stop'
 
 $rules = [ordered]@{
     api        = '<see\s|<seealso\s|<c>|<paramref\s|<typeparamref\s|langword=|\b\w+\([^()]*\)|(?-i)\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b'
-    version    = '\bAndroid\s+\d|\bAPI\s*(level\s*)?\d|\bAPI\s+levels?\b|\btarget(s|ing|ed)?\s+(SDK|API)|\btargetSdk|\bminSdk|BuildVersionCodes|VERSION_CODES|\b(?:Cupcake|Donut|Eclair|Froyo|Gingerbread|Honeycomb|Ice Cream Sandwich|Jelly Bean|KitKat|Lollipop|Marshmallow|Nougat|Oreo|Pie)\b|(?-i)\bAndroid [A-Z]\b|\b[A-Z]\+(?!\w)'
+    version    = '\bAndroid\s+(?:(?:versions?|releases?)\s+)?\d|\bAPI\s*(level\s*)?\d|\bAPI\s+levels?\b|\btarget(s|ing|ed)?\s+(SDK|API)|\btargetSdk|\bminSdk|BuildVersionCodes|VERSION_CODES|\b(?:Cupcake|Donut|Eclair|Froyo|Gingerbread|Honeycomb|Ice Cream Sandwich|Jelly Bean|KitKat|Lollipop|Marshmallow|Nougat|Oreo|Pie|Quince Tart|Red Velvet Cake|Snow Cone|Tiramisu|Upside Down Cake|Vanilla Ice Cream|Baklava)\b|(?-i)\bAndroid [A-Z]\b|\b[A-Z]\+(?!\w)|(?-i)\b(?:[Ss]tarting|[Bb]eginning|[Ss]ince|[Bb]efore|[Aa]fter|[Ff]rom|[Ii]n|[Oo]n)\s+(?:(?:in|with)\s+)?[K-Z]\b(?![.\w])'
     only       = '\bonly\b'
     may        = '\bmay\b'
     permission = '\bpermissions?\b|Manifest\.Permission|\brequires?\b'
     exception  = 'Exceptions?\b|\bthrows?\b|\bthrown\b|<exception\s'
-    qualifier  = '\b(?:unless|except|at least|at most|never|always|zero|negative|positive|non-?negative|null|must|cannot|not|complete|empty|including|without)\b'
+    qualifier  = "\b(?:unless|except|at least|at most|never|always|zero|negative|positive|non-?negative|null|must|cannot|not|complete|empty|including|without)\b|n(?:'|’|&apos;)t\b"
 }
 
 $splitTag = '</?(?:para|summary|remarks|returns|value|example|list|item|term|description|listheader|code)\b[^>]*>|</(?:param|typeparam|exception)>'
@@ -50,18 +50,16 @@ $docIdMark = 'Language="DocId" Value="'
 $fieldTag = [regex]::new('<(?:summary|remarks|returns|value|param|typeparam|exception)\b[^>]*>')
 $comment = [regex]::new('(?s)<!\[CDATA\[.*?\]\]>|<!--.*?-->')
 
-# $text is one side of the diff. Each line starts with a diff mark: ' ', '-', '+' or '~'.
-# '~' is an unchanged line next to added lines. Returns each complete sentence in a <Docs>
-# element that includes a line with a mark in $marks. Index is the position of the sentence in $text.
-function Get-ChangedSentences([string] $text, [string] $marks) {
+# $text is one side of the diff. Each line starts with a diff mark: ' ', '-' or '+'.
+# Returns each <Docs> element in $text, with its owner and whether a line with $mark changes it.
+function Get-DocsBlocks([string] $text, [string] $mark) {
     # The character ranges of the changed lines, in order.
     $starts = [Collections.Generic.List[int]]::new()
     $ends = [Collections.Generic.List[int]]::new()
-    foreach ($line in [regex]::Matches($text, "(?m)^[$marks].*")) {
+    foreach ($line in [regex]::Matches($text, "(?m)^\$mark.*")) {
         $starts.Add($line.Index)
         $ends.Add($line.Index + $line.Length)
     }
-    if ($starts.Count -eq 0) { return }
 
     # Replace each diff mark with a space, and each XML comment with spaces. This keeps the positions.
     $clean = $text -replace '(?m)^.', ' '
@@ -69,11 +67,6 @@ function Get-ChangedSentences([string] $text, [string] $marks) {
         $clean = $comment.Replace($clean, { param($m) if ($m.Value.StartsWith('<!--')) { $m.Value -replace '[^\n]', ' ' } else { $m.Value } })
     }
     foreach ($docs in $docsBlock.Matches($clean)) {
-        $body = $docs.Groups[1]
-        $k = $ends.BinarySearch($body.Index)
-        if ($k -lt 0) { $k = -bnot $k }
-        if ($k -ge $ends.Count -or $starts[$k] -ge $body.Index + $body.Length) { continue }
-
         # The DocId of the type or the member that owns this <Docs> element. If the owner
         # has no DocId, use the position, so that a moved sentence does not hide a removal.
         $member = "#$($docs.Index)"
@@ -83,26 +76,31 @@ function Get-ChangedSentences([string] $text, [string] $marks) {
             $at += $docIdMark.Length
             $member = $clean.Substring($at, $clean.IndexOf('"', $at) - $at)
         }
-        $value = $body.Value
-        $fields = $fieldTag.Matches($value)
-        $f = -1
-        $from = 0
-        # The last cut (\z) ends the last sentence.
-        foreach ($cut in $boundary.Matches($value)) {
-            $to = $cut.Index
-            if ($to -gt $from) {
-                while ($f + 1 -lt $fields.Count -and $fields[$f + 1].Index -le $from) { $f++ }
-                # Find the first changed line that does not end before the sentence.
-                $start = $body.Index + $from
-                $k = $ends.BinarySearch($start)
-                if ($k -lt 0) { $k = -bnot $k }
-                if ($k -lt $ends.Count -and $starts[$k] -lt $body.Index + $to) {
-                    $field = if ($f -ge 0) { $fields[$f].Value } else { '' }
-                    [pscustomobject]@{ Index = $start; Member = "$member`n$field"; Sentence = $value.Substring($from, $to - $from) -replace '\s+', ' ' }
-                }
-            }
-            $from = $to + $cut.Length
+        $k = $ends.BinarySearch($docs.Index)
+        if ($k -lt 0) { $k = -bnot $k }
+        $changed = $k -lt $ends.Count -and $starts[$k] -lt $docs.Index + $docs.Length
+        [pscustomobject]@{ Member = $member; Body = $docs.Groups[1]; Changed = $changed }
+    }
+}
+
+# Returns each complete sentence in a <Docs> element, with its field: the last <summary>,
+# <remarks>, <returns>, <value>, <param>, <typeparam> or <exception> tag before it.
+# Index is the position of the sentence in the side of the diff.
+function Get-Sentences($block) {
+    $body = $block.Body
+    $value = $body.Value
+    $fields = $fieldTag.Matches($value)
+    $f = -1
+    $from = 0
+    # The last cut (\z) ends the last sentence.
+    foreach ($cut in $boundary.Matches($value)) {
+        $to = $cut.Index
+        if ($to -gt $from) {
+            while ($f + 1 -lt $fields.Count -and $fields[$f + 1].Index -le $from) { $f++ }
+            $field = if ($f -ge 0) { $fields[$f].Value } else { '' }
+            [pscustomobject]@{ Index = $body.Index + $from; Key = "$($block.Member)`n$field"; Field = $field; Sentence = $value.Substring($from, $to - $from) -replace '\s+', ' ' }
         }
+        $from = $to + $cut.Length
     }
 }
 
@@ -143,33 +141,47 @@ foreach ($chunk in $diff -split '(?m)^diff --git ') {
     }
 
     # Remove the added lines to get the old file. Remove the removed lines to get the new file.
-    # Mark the unchanged lines before and after added lines with '~' on both sides. Then text
-    # that is added inside an old sentence also makes the old sentence a changed sentence.
     $body = $chunk.Substring($hunks[0].Index + $hunks[0].Length)
-    $body = [regex]::Replace($body, '(?m)^ (?=.*\n\+)', '~')
-    $body = [regex]::Replace($body, '(?m)^(\+.*\n) ', '$1~')
     $old = $body -replace '(?m)^[+\\].*\n?', ''
-    if ($old -notmatch '(?m)^[-~]') { continue }
+    if ($old -notmatch '<Docs\b') { continue }
     $new = $body -replace '(?m)^[-\\].*\n?', ''
+    $oldBlocks = @(Get-DocsBlocks $old '-')
+    $newBlocks = @(Get-DocsBlocks $new '+')
 
-    # A sentence is kept when a changed part of the same member field in the new file contains
-    # it without change. Count the copies, so that each kept copy matches one removed copy.
+    # Compare all the sentences of each member that has a change on one side of the diff.
+    $members = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($block in $oldBlocks + $newBlocks) { if ($block.Changed) { [void] $members.Add($block.Member) } }
+    # A member that has a <Docs> element on one side only also changes, for example when a comment hides it.
+    $oldMembers = [Collections.Generic.HashSet[string]]::new([string[]] @($oldBlocks.Member), [StringComparer]::Ordinal)
+    $newMembers = [Collections.Generic.HashSet[string]]::new([string[]] @($newBlocks.Member), [StringComparer]::Ordinal)
+    foreach ($member in $oldMembers) { if (-not $newMembers.Contains($member)) { [void] $members.Add($member) } }
+    if ($members.Count -eq 0) { continue }
+
+    # A sentence is kept when the same field of the same member in the new file contains it
+    # without change. Count the copies, so that each kept copy matches one removed copy.
     $kept = [Collections.Generic.Dictionary[string, int]]::new([StringComparer]::Ordinal)
-    foreach ($sentence in Get-ChangedSentences $new '+~') {
-        $key = "$($sentence.Member)`n$($sentence.Sentence)"
-        $kept[$key] = 1 + $(if ($kept.ContainsKey($key)) { $kept[$key] } else { 0 })
+    foreach ($block in $newBlocks) {
+        if (-not $members.Contains($block.Member)) { continue }
+        foreach ($sentence in Get-Sentences $block) {
+            $key = "$($sentence.Key)`n$($sentence.Sentence)"
+            $kept[$key] = 1 + $(if ($kept.ContainsKey($key)) { $kept[$key] } else { 0 })
+        }
     }
-    foreach ($sentence in Get-ChangedSentences $old '\-~') {
-        $key = "$($sentence.Member)`n$($sentence.Sentence)"
-        if ($kept.ContainsKey($key) -and $kept[$key] -gt 0) { $kept[$key]--; continue }
-        $hits = @(foreach ($rule in $rules.Keys) { if ($sentence.Sentence -match $rules[$rule]) { $rule } })
-        if ($hits.Count -eq 0) { continue }
-        # Overloads often repeat a sentence. Write it one time for each file.
-        $key = "$file`n$($sentence.Sentence)"
-        if ($results.Contains($key)) { $results[$key].Count++; continue }
-        # The line number is 1 more than the number of line breaks before the sentence.
-        $line = 1 + $sentence.Index - $old.Substring(0, $sentence.Index).Replace("`n", '').Length
-        $results[$key] = [pscustomobject]@{ File = $file; Line = $line; Count = 1; Hits = $hits -join ','; Sentence = $sentence.Sentence }
+    foreach ($block in $oldBlocks) {
+        if (-not $members.Contains($block.Member)) { continue }
+        foreach ($sentence in Get-Sentences $block) {
+            $key = "$($sentence.Key)`n$($sentence.Sentence)"
+            if ($kept.ContainsKey($key) -and $kept[$key] -gt 0) { $kept[$key]--; continue }
+            # The field tag also counts, so that a removed <exception> condition is written.
+            $hits = @(foreach ($rule in $rules.Keys) { if ("$($sentence.Field) $($sentence.Sentence)" -match $rules[$rule]) { $rule } })
+            if ($hits.Count -eq 0) { continue }
+            # Overloads often repeat a sentence. Write it one time for each file.
+            $key = "$file`n$($sentence.Sentence)"
+            if ($results.Contains($key)) { $results[$key].Count++; continue }
+            # The line number is 1 more than the number of line breaks before the sentence.
+            $line = 1 + $sentence.Index - $old.Substring(0, $sentence.Index).Replace("`n", '').Length
+            $results[$key] = [pscustomobject]@{ File = $file; Line = $line; Count = 1; Hits = $hits -join ','; Sentence = $sentence.Sentence }
+        }
     }
 }
 
