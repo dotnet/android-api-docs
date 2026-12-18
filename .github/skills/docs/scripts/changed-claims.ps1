@@ -71,7 +71,7 @@ function Get-ChangedSentences([string] $text, [string] $mark) {
         # The DocId of the type or the member that owns this <Docs> element. If the owner
         # has no DocId, use the position, so that a moved sentence does not hide a removal.
         $member = "#$($docs.Index)"
-        $owner = [Math]::Max($clean.LastIndexOf('<Member ', $docs.Index, [StringComparison]::Ordinal), $clean.LastIndexOf('<Type ', $docs.Index, [StringComparison]::Ordinal))
+        $owner = $clean.LastIndexOf('<Member ', $docs.Index, [StringComparison]::Ordinal)
         $at = $clean.LastIndexOf($docIdMark, $docs.Index, [StringComparison]::Ordinal)
         if ($at -ge 0 -and $at -gt $owner) {
             $at += $docIdMark.Length
