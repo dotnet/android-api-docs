@@ -57,11 +57,9 @@
             may also be used as a virtual <i>working directory</i>.</para>
       <para>A <c>SecureDirectoryStream</c> requires corresponding support from the
             underlying operating system. Where an implementation supports this features
-            then the <c>DirectoryStream</c> returned by the <c>Files#newDirectoryStream
-            newDirectoryStream</c> method will be a <c>SecureDirectoryStream</c> and must
+            then the <c>DirectoryStream</c> returned by the <c>newDirectoryStream</c> method will be a <c>SecureDirectoryStream</c> and must
             be cast to that type in order to invoke the methods defined by this interface.</para>
-      <para>In the case of the default <c>java.nio.file.spi.FileSystemProvider
-            provider</c>, and a security manager is set, then the permission checks are
+      <para>In the case of the default <see cref="T:Java.Nio.FileNio.Spi.FileSystemProvider">provider</see>, and a security manager is set, then the permission checks are
             performed using the path obtained by resolving the given relative path
             against the <i>original path</i> of the directory (irrespective of if the
             directory is moved since it was opened).</para>
@@ -110,7 +108,7 @@
         <summary>Deletes a directory.</summary>
         <remarks>
           <para>Deletes a directory.</para>
-          <para>Unlike the <c>Files#delete delete()</c> method, this method
+          <para>Unlike the <see cref="M:Java.Nio.FileNio.Files.Delete(Java.Nio.FileNio.IPath)" /> method, this method
             does not first examine the file to determine if the file is a directory.
             Whether non-directories are deleted by this method is system dependent and
             therefore not specified. When the parameter is a relative path then the
@@ -126,6 +124,14 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.FileNio.ClosedDirectoryStreamException">if the directory stream is closed</exception>
+        <exception cref="T:Java.Nio.FileNio.NoSuchFileException">if the directory does not exist <i>(optional specific exception)</i></exception>
+        <exception cref="T:Java.Nio.FileNio.DirectoryNotEmptyException">if the directory could not otherwise be deleted because it is
+                not empty <i>(optional specific exception)</i></exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckDelete(System.String)" />
+                method is invoked to check delete access to the directory</exception>
       </Docs>
     </Member>
     <Member MemberName="DeleteFile">
@@ -159,7 +165,7 @@
         <summary>Deletes a file.</summary>
         <remarks>
           <para>Deletes a file.</para>
-          <para>Unlike the <c>Files#delete delete()</c> method, this method does
+          <para>Unlike the <see cref="M:Java.Nio.FileNio.Files.Delete(Java.Nio.FileNio.IPath)" /> method, this method does
             not first examine the file to determine if the file is a directory.
             Whether a directory is deleted by this method is system dependent and
             therefore not specified. If the file is a symbolic link, then the link
@@ -177,6 +183,12 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.FileNio.ClosedDirectoryStreamException">if the directory stream is closed</exception>
+        <exception cref="T:Java.Nio.FileNio.NoSuchFileException">if the file does not exist <i>(optional specific exception)</i></exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckDelete(System.String)" />
+                method is invoked to check delete access to the file</exception>
       </Docs>
     </Member>
     <Member MemberName="GetFileAttributeView">
@@ -222,11 +234,11 @@
           <para>The resulting file attribute view can be used to read or update the
             attributes of this (open) directory. The <c>type</c> parameter specifies
             the type of the attribute view and the method returns an instance of that
-            type if supported. Invoking this method to obtain a <c>BasicFileAttributeView</c> always returns an instance of that class that is
+            type if supported. Invoking this method to obtain a <see cref="T:Java.Nio.FileNio.Attributes.IBasicFileAttributeView" /> always returns an instance of that class that is
             bound to this open directory.</para>
           <para>The state of resulting file attribute view is intimately connected
-            to this directory stream. Once the directory stream is <c>#close closed</c>,
-            then all methods to read or update attributes will throw <c>ClosedDirectoryStreamException ClosedDirectoryStreamException</c>.</para>
+            to this directory stream. Once the directory stream is <see cref="M:Java.IO.ICloseable.Close">closed</see>,
+            then all methods to read or update attributes will throw <see cref="T:Java.Nio.FileNio.ClosedDirectoryStreamException" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/SecureDirectoryStream#getFileAttributeView(java.lang.Class%3CV%3E)" title="Reference documentation">Java documentation for <code>java.nio.file.SecureDirectoryStream.getFileAttributeView(java.lang.Class&lt;V&gt;)</code>.</a>
@@ -288,10 +300,23 @@
         <param name="type">the <c>Class</c> object corresponding to the file attribute view</param>
         <param name="options">options indicating how symbolic links are handled</param>
         <summary>Returns a new file attribute view to access the file attributes of a file in this directory.</summary>
-        <returns>a new file attribute view of the specified type bound to
-                     this directory stream, or <c>null</c> if the attribute view
-                     type is not available</returns>
+        <returns>a new file attribute view of the specified type bound to a
+                this directory stream, or <c>null</c> if the attribute view
+                type is not available</returns>
         <remarks>
+          <para>Returns a new file attribute view to access the file attributes of a file
+            in this directory.</para>
+          <para>The resulting file attribute view can be used to read or update the
+            attributes of file in this directory. The <c>type</c> parameter specifies
+            the type of the attribute view and the method returns an instance of that
+            type if supported. Invoking this method to obtain a <see cref="T:Java.Nio.FileNio.Attributes.IBasicFileAttributeView" /> always returns an instance of that class that is
+            bound to the file in the directory.</para>
+          <para>The state of resulting file attribute view is intimately connected
+            to this directory stream. Once the directory stream <see cref="M:Java.IO.ICloseable.Close">closed</see>,
+            then all methods to read or update attributes will throw <see cref="T:Java.Nio.FileNio.ClosedDirectoryStreamException" />. The
+            file is not required to exist at the time that the file attribute view
+            is created but methods to read or update attributes of the file will
+            fail when invoked and the file does not exist.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/SecureDirectoryStream#getFileAttributeView(T,%20java.lang.Class%3CV%3E,%20java.nio.file.LinkOption...)" title="Reference documentation">Java documentation for <code>java.nio.file.SecureDirectoryStream.getFileAttributeView(T, java.lang.Class&lt;V&gt;, java.nio.file.LinkOption...)</code>.</a>
@@ -341,11 +366,10 @@
         <summary>Move a file from this directory to another directory.</summary>
         <remarks>
           <para>Move a file from this directory to another directory.</para>
-          <para>This method works in a similar manner to <c>Files#move move</c>
-            method when the <c>StandardCopyOption#ATOMIC_MOVE ATOMIC_MOVE</c> option
+          <para>This method works in a similar manner to <see cref="M:Java.Nio.FileNio.Files.Move(Java.Nio.FileNio.IPath,Java.Nio.FileNio.IPath,Java.Nio.FileNio.ICopyOption[])" />
+            method when the <see cref="P:Java.Nio.FileNio.StandardCopyOption.AtomicMove" /> option
             is specified. That is, this method moves a file as an atomic file system
-            operation. If the <c>srcpath</c> parameter is an <c>Path#isAbsolute
-            absolute</c> path then it locates the source file. If the parameter is a
+            operation. If the <c>srcpath</c> parameter is an <see cref="P:Java.Nio.FileNio.IPath.IsAbsolute">absolute</see> path then it locates the source file. If the parameter is a
             relative path then it is located relative to this open directory. If
             the <c>targetpath</c> parameter is absolute then it locates the target
             file (the <c>targetdir</c> parameter is ignored). If the parameter is
@@ -364,6 +388,15 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.FileNio.ClosedDirectoryStreamException">if this or the target directory stream is closed</exception>
+        <exception cref="T:Java.Nio.FileNio.FileAlreadyExistsException">if the file already exists in the target directory and cannot
+                be replaced <i>(optional specific exception)</i></exception>
+        <exception cref="T:Java.Nio.FileNio.AtomicMoveNotSupportedException">if the file cannot be moved as an atomic file system operation</exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" />
+                method is invoked to check write access to both the source and
+                target file.</exception>
       </Docs>
     </Member>
     <Member MemberName="NewByteChannel">
@@ -413,7 +446,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="path">the path of the file to open open or create</param>
+        <param name="path">the path of the file to open or create</param>
         <param name="options">options specifying how the file is opened</param>
         <param name="attrs">an optional list of attributes to set atomically when creating
                      the file</param>
@@ -421,6 +454,17 @@
             channel to access the file.</summary>
         <returns>the seekable byte channel</returns>
         <remarks>
+          <para>Opens or creates a file in this directory, returning a seekable byte
+            channel to access the file.</para>
+          <para>This method works in exactly the manner specified by the <c>Files.newByteChannel</c> method for the
+            case that the <c>path</c> parameter is an <see cref="P:Java.Nio.FileNio.IPath.IsAbsolute">absolute</see>
+            path. When the parameter is a relative path then the file to open or
+            create is relative to this open directory. In addition to the options
+            defined by the <c>Files.newByteChannel</c> method, the <see cref="P:Java.Nio.FileNio.LinkOption.NofollowLinks" /> option may be used to
+            ensure that this method fails if the file is a symbolic link.</para>
+          <para>The channel, once created, is not dependent upon the directory stream
+            used to create it. Closing this directory stream has no effect upon the
+            channel.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/SecureDirectoryStream#newByteChannel(java.lang.Object,%20java.util.Set,%20java.nio.file.attribute.FileAttribute)" title="Reference documentation">Java documentation for <code>java.nio.file.SecureDirectoryStream.newByteChannel(java.lang.Object, java.util.Set, java.nio.file.attribute.FileAttribute)</code>.</a>
@@ -432,6 +476,18 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.FileNio.ClosedDirectoryStreamException">if the directory stream is closed</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the set contains an invalid combination of options</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if an unsupported open option is specified or the array contains
+                attributes that cannot be set atomically when creating the file</exception>
+        <exception cref="T:Java.Nio.FileNio.FileAlreadyExistsException">if a file of that name already exists and the <see cref="P:Java.Nio.FileNio.StandardOpenOption.CreateNew" /> option is specified
+                <i>(optional specific exception)</i></exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the path if the file
+                is opened for reading. The <see cref="M:Java.Lang.SecurityManager.CheckWrite(System.String)" /> method is invoked to check write access to the path
+                if the file is opened for writing.</exception>
       </Docs>
     </Member>
     <Member MemberName="NewDirectoryStream">
@@ -478,6 +534,15 @@
         <summary>Opens the directory identified by the given path, returning a <c>SecureDirectoryStream</c> to iterate over the entries in the directory.</summary>
         <returns>a new and open <c>SecureDirectoryStream</c> object</returns>
         <remarks>
+          <para>Opens the directory identified by the given path, returning a <c>SecureDirectoryStream</c> to iterate over the entries in the directory.</para>
+          <para>This method works in exactly the manner specified by the <see cref="M:Java.Nio.FileNio.Files.NewDirectoryStream(Java.Nio.FileNio.IPath)" /> method for the case that
+            the <c>path</c> parameter is an <see cref="P:Java.Nio.FileNio.IPath.IsAbsolute">absolute</see> path.
+            When the parameter is a relative path then the directory to open is
+            relative to this open directory. The <see cref="P:Java.Nio.FileNio.LinkOption.NofollowLinks" /> option may be used to
+            ensure that this method fails if the file is a symbolic link.</para>
+          <para>The new directory stream, once created, is not dependent upon the
+            directory stream used to create it. Closing this directory stream has no
+            effect upon newly created directory stream.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/file/SecureDirectoryStream#newDirectoryStream(java.lang.Object,%20java.nio.file.LinkOption)" title="Reference documentation">Java documentation for <code>java.nio.file.SecureDirectoryStream.newDirectoryStream(java.lang.Object, java.nio.file.LinkOption)</code>.</a>
@@ -489,6 +554,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Nio.FileNio.ClosedDirectoryStreamException">if the directory stream is closed</exception>
+        <exception cref="T:Java.Nio.FileNio.NotDirectoryException">if the file could not otherwise be opened because it is not
+                a directory <i>(optional specific exception)</i></exception>
+        <exception cref="T:Java.IO.IOException">if an I/O error occurs</exception>
+        <exception cref="T:Java.Lang.SecurityException">In the case of the default provider, and a security manager is
+                installed, the <see cref="M:Java.Lang.SecurityManager.CheckRead(System.String)" />
+                method is invoked to check read access to the directory.</exception>
       </Docs>
     </Member>
   </Members>

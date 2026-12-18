@@ -56,32 +56,28 @@
             <c>setText</c>.</para>
       <para>You use the factory methods provided by this class to create
             instances of various types of break iterators. In particular,
-            use <c>getWordInstance</c>, <c>getLineInstance</c>,
+            use <see cref="P:Java.Text.BreakIterator.WordInstance" />, <c>getLineInstance</c>,
             <c>getSentenceInstance</c>, and <c>getCharacterInstance</c>
             to create <c>BreakIterator</c>s that perform
             word, line, sentence, and character boundary analysis respectively.
             A single <c>BreakIterator</c> can work only on one unit
             (word, line, sentence, and so on). You must use a different iterator
             for each unit boundary analysis you wish to perform.</para>
-      <para>"line"&gt;
-            Line boundary analysis determines where a text string can be
+      <para>Line boundary analysis determines where a text string can be
             broken when line-wrapping. The mechanism correctly handles
             punctuation and hyphenated words. Actual line breaking needs
             to also consider the available line width and is handled by
             higher-level software.</para>
-      <para>"sentence"&gt;
-            Sentence boundary analysis allows selection with correct interpretation
+      <para>Sentence boundary analysis allows selection with correct interpretation
             of periods within numbers and abbreviations, and trailing punctuation
             marks such as quotation marks and parentheses.</para>
-      <para>"word"&gt;
-            Word boundary analysis is used by search and replace functions, as
+      <para>Word boundary analysis is used by search and replace functions, as
             well as within text editing applications that allow the user to
             select words with a double click. Word selection provides correct
             interpretation of punctuation marks within and following
             words. Characters that are not part of a word, such as symbols
             or punctuation marks, have word-breaks on both sides.</para>
-      <para>"character"&gt;
-            Character boundary analysis allows users to interact with characters
+      <para>Character boundary analysis allows users to interact with characters
             as they expect to, for example, when moving the cursor through a text
             string. Character boundary analysis provides correct navigation
             through character strings, regardless of how the character is stored.
@@ -95,99 +91,74 @@
             programming language text. It is however possible to define subclasses
             that tokenize a programming language.</para>
       <para><b>Examples</b>:</para>
-      <para>Creating and using text boundaries:
-            &lt;blockquote&gt;</para>
+      <para>Creating and using text boundaries:</para>
       <code lang="text/java">public static void main(String args[]) {
-                 if (args.length == 1) {
-                     String stringToExamine = args[0];
-                     //print each word in order
-                     BreakIterator boundary = BreakIterator.getWordInstance();
-                     boundary.setText(stringToExamine);
-                     printEachForward(boundary, stringToExamine);
-                     //print each sentence in reverse order
-                     boundary = BreakIterator.getSentenceInstance(Locale.US);
-                     boundary.setText(stringToExamine);
-                     printEachBackward(boundary, stringToExamine);
-                     printFirst(boundary, stringToExamine);
-                     printLast(boundary, stringToExamine);
-                 }
-            }
-            </code>
-      <para>&lt;/blockquote&gt;
-            
-            Print each element in order:
-            &lt;blockquote&gt;</para>
+     if (args.length == 1) {
+         String stringToExamine = args[0];
+         //print each word in order
+         BreakIterator boundary = BreakIterator.getWordInstance();
+         boundary.setText(stringToExamine);
+         printEachForward(boundary, stringToExamine);
+         //print each sentence in reverse order
+         boundary = BreakIterator.getSentenceInstance(Locale.US);
+         boundary.setText(stringToExamine);
+         printEachBackward(boundary, stringToExamine);
+         printFirst(boundary, stringToExamine);
+         printLast(boundary, stringToExamine);
+     }
+}</code>
+      <para>Print each element in order:</para>
       <code lang="text/java">public static void printEachForward(BreakIterator boundary, String source) {
-                int start = boundary.first();
-                for (int end = boundary.next();
-                     end != BreakIterator.DONE;
-                     start = end, end = boundary.next()) {
-                     System.out.println(source.substring(start,end));
-                }
-            }
-            </code>
-      <para>&lt;/blockquote&gt;
-            
-            Print each element in reverse order:
-            &lt;blockquote&gt;</para>
+    int start = boundary.first();
+    for (int end = boundary.next();
+         end != BreakIterator.DONE;
+         start = end, end = boundary.next()) {
+         System.out.println(source.substring(start,end));
+    }
+}</code>
+      <para>Print each element in reverse order:</para>
       <code lang="text/java">public static void printEachBackward(BreakIterator boundary, String source) {
-                int end = boundary.last();
-                for (int start = boundary.previous();
-                     start != BreakIterator.DONE;
-                     end = start, start = boundary.previous()) {
-                    System.out.println(source.substring(start,end));
-                }
-            }
-            </code>
-      <para>&lt;/blockquote&gt;
-            
-            Print first element:
-            &lt;blockquote&gt;</para>
+    int end = boundary.last();
+    for (int start = boundary.previous();
+         start != BreakIterator.DONE;
+         end = start, start = boundary.previous()) {
+        System.out.println(source.substring(start,end));
+    }
+}</code>
+      <para>Print first element:</para>
       <code lang="text/java">public static void printFirst(BreakIterator boundary, String source) {
-                int start = boundary.first();
-                int end = boundary.next();
-                System.out.println(source.substring(start,end));
-            }
-            </code>
-      <para>&lt;/blockquote&gt;
-            
-            Print last element:
-            &lt;blockquote&gt;</para>
+    int start = boundary.first();
+    int end = boundary.next();
+    System.out.println(source.substring(start,end));
+}</code>
+      <para>Print last element:</para>
       <code lang="text/java">public static void printLast(BreakIterator boundary, String source) {
-                int end = boundary.last();
-                int start = boundary.previous();
-                System.out.println(source.substring(start,end));
-            }
-            </code>
-      <para>&lt;/blockquote&gt;
-            
-            Print the element at a specified position:
-            &lt;blockquote&gt;</para>
+    int end = boundary.last();
+    int start = boundary.previous();
+    System.out.println(source.substring(start,end));
+}</code>
+      <para>Print the element at a specified position:</para>
       <code lang="text/java">public static void printAt(BreakIterator boundary, int pos, String source) {
-                int end = boundary.following(pos);
-                int start = boundary.previous();
-                System.out.println(source.substring(start,end));
-            }
-            </code>
-      <para>&lt;/blockquote&gt;
-            
-            Find the next word:
-            &lt;blockquote&gt;</para>
-      <code lang="text/java">            public static int nextWordStartAfter(int pos, String text) {
-                BreakIterator wb = BreakIterator.getWordInstance();
-                wb.setText(text);
-                int last = wb.following(pos);
-                int current = wb.next();
-                while (current != BreakIterator.DONE) {
-                    for (int p = last; p &lt; current; p++) {
-                        if (Character.isLetter(text.codePointAt(p)))
-                            return last;
-                    }
-                    last = current;
-                    current = wb.next();
-                }
-                return BreakIterator.DONE;
-            }</code>
+    int end = boundary.following(pos);
+    int start = boundary.previous();
+    System.out.println(source.substring(start,end));
+}</code>
+      <para>Find the next word:</para>
+      <code lang="text/java">public static int nextWordStartAfter(int pos, String text) {
+    BreakIterator wb = BreakIterator.getWordInstance();
+    wb.setText(text);
+    int last = wb.following(pos);
+    int current = wb.next();
+    while (current != BreakIterator.DONE) {
+        for (int p = last; p &lt; current; p++) {
+            if (Character.isLetter(text.codePointAt(p)))
+                return last;
+        }
+        last = current;
+        current = wb.next();
+    }
+    return BreakIterator.DONE;
+}</code>
       <para>(The iterator returned by <see cref="P:Java.Text.BreakIterator.WordInstance" /> is unique in that
             the break positions it returns don't represent both the start and end of the
             thing being iterated over.  That is, a sentence-break iterator returns breaks
@@ -198,8 +169,7 @@
             of a word: If the characters between this boundary and the next boundary
             include at least one letter (this can be an alphabetical letter, a CJK ideograph,
             a Hangul syllable, a Kana character, etc.), then the text between this boundary
-            and the next is a word; otherwise, it's the material between words.)
-            &lt;/blockquote&gt;</para>
+            and the next is a word; otherwise, it's the material between words.)</para>
       <para>Added in 1.1.</para>
       <para>
         <format type="text/html">
@@ -374,15 +344,15 @@
       <Parameters />
       <Docs>
         <summary>Returns character index of the text boundary that was most
-            recently returned by <see cref="M:Java.Text.BreakIterator.Next" />, <see cref="M:Java.Text.BreakIterator.Next(System.Int32)" />, <see cref="M:Java.Text.BreakIterator.Previous" />, <see cref="M:Java.Text.BreakIterator.First" />, <see cref="M:Java.Text.BreakIterator.Last" />,
-            <see cref="M:Java.Text.BreakIterator.Following(System.Int32)" /> or <see cref="M:Java.Text.BreakIterator.Preceding(System.Int32)" />.</summary>
+            recently returned by <see cref="M:Java.Text.BreakIterator.Next" />, next(int), <see cref="M:Java.Text.BreakIterator.Previous" />, <see cref="M:Java.Text.BreakIterator.First" />, <see cref="M:Java.Text.BreakIterator.Last" />,
+            following(int) or preceding(int).</summary>
         <returns>The text boundary returned from the above methods, first or last
             text boundary.</returns>
         <remarks>
           <para>Returns character index of the text boundary that was most
-            recently returned by <see cref="M:Java.Text.BreakIterator.Next" />, <see cref="M:Java.Text.BreakIterator.Next(System.Int32)" />, <see cref="M:Java.Text.BreakIterator.Previous" />, <see cref="M:Java.Text.BreakIterator.First" />, <see cref="M:Java.Text.BreakIterator.Last" />,
-            <see cref="M:Java.Text.BreakIterator.Following(System.Int32)" /> or <see cref="M:Java.Text.BreakIterator.Preceding(System.Int32)" />. If any of these methods returns
-            <c>BreakIterator.DONE</c> because either first or last text boundary
+            recently returned by <see cref="M:Java.Text.BreakIterator.Next" />, next(int), <see cref="M:Java.Text.BreakIterator.Previous" />, <see cref="M:Java.Text.BreakIterator.First" />, <see cref="M:Java.Text.BreakIterator.Last" />,
+            following(int) or preceding(int). If any of these methods returns
+            <see cref="F:Java.Text.BreakIterator.Done" /> because either first or last text boundary
             has been reached, it returns the first or last text boundary depending on
             which one is reached.</para>
           <para>
@@ -507,15 +477,15 @@
         <param name="offset">the character offset to begin scanning.</param>
         <summary>Returns the first boundary following the specified character offset.</summary>
         <returns>The first boundary after the specified offset or
-            <c>BreakIterator.DONE</c> if the last text boundary is passed in
-            as the offset.</returns>
+                <see cref="F:Java.Text.BreakIterator.Done" /> if the last text boundary is passed in
+                as the offset.</returns>
         <remarks>
           <para>Returns the first boundary following the specified character offset. If the
             specified offset is equal to the last text boundary, it returns
-            <c>BreakIterator.DONE</c> and the iterator's current position is unchanged.
+            <see cref="F:Java.Text.BreakIterator.Done" /> and the iterator's current position is unchanged.
             Otherwise, the iterator's current position is set to the returned boundary.
             The value returned is always greater than the offset or the value
-            <c>BreakIterator.DONE</c>.</para>
+            <see cref="F:Java.Text.BreakIterator.Done" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/text/BreakIterator#following(int)" title="Reference documentation">Java documentation for <code>java.text.BreakIterator.following(int)</code>.</a>
@@ -528,8 +498,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the offset is invalid.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the specified offset is less than
+                the first text boundary or greater than the last text boundary.</exception>
       </Docs>
     </Member>
     <Member MemberName="GetAvailableLocales">
@@ -569,7 +539,7 @@
             <c>get*Instance</c> methods of this class can return
             localized instances.
             It must contain at least a <c>Locale</c>
-            instance equal to <c>java.util.Locale#US Locale.US</c>.</para>
+            instance equal to <see cref="P:Java.Util.Locale.Us" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/text/BreakIterator#getAvailableLocales()" title="Reference documentation">Java documentation for <code>java.text.BreakIterator.getAvailableLocales()</code>.</a>
@@ -628,6 +598,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.NullPointerException">if <c>locale</c> is null</exception>
       </Docs>
     </Member>
     <Member MemberName="GetLineInstance">
@@ -674,8 +645,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NullPointerException">if <c>where</c> is <c>null</c>.
-</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>locale</c> is null</exception>
       </Docs>
     </Member>
     <Member MemberName="GetSentenceInstance">
@@ -722,8 +692,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NullPointerException">if <c>where</c> is <c>null</c>.
-</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>locale</c> is null</exception>
       </Docs>
     </Member>
     <Member MemberName="GetWordInstance">
@@ -770,8 +739,7 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.NullPointerException">if <c>where</c> is <c>null</c>.
-</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if <c>locale</c> is null</exception>
       </Docs>
     </Member>
     <Member MemberName="IsBoundary">
@@ -817,6 +785,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the specified offset is less than
+                the first text boundary or greater than the last text boundary.</exception>
       </Docs>
     </Member>
     <Member MemberName="Java.Interop.IJavaPeerable.UnregisterFromRuntime">
@@ -989,12 +959,12 @@
       <Docs>
         <summary>Returns the boundary following the current boundary.</summary>
         <returns>The character index of the next text boundary or
-            <c>BreakIterator.DONE</c> if the current boundary is the last text
-            boundary.
-            Equivalent to next(1).</returns>
+                <see cref="F:Java.Text.BreakIterator.Done" /> if the current boundary is the last text
+                boundary.
+                Equivalent to next(1).</returns>
         <remarks>
           <para>Returns the boundary following the current boundary. If the current boundary
-            is the last text boundary, it returns <c>BreakIterator.DONE</c> and
+            is the last text boundary, it returns <see cref="F:Java.Text.BreakIterator.Done" /> and
             the iterator's current position is unchanged. Otherwise, the iterator's
             current position is set to the boundary following the current boundary.</para>
           <para>
@@ -1039,19 +1009,19 @@
             and positive values move to later boundaries.</param>
         <summary>Returns the nth boundary from the current boundary.</summary>
         <returns>The character index of the nth boundary from the current position
-            or <c>BreakIterator.DONE</c> if either first or last text boundary
-            has been reached.</returns>
+                or <see cref="F:Java.Text.BreakIterator.Done" /> if either first or last text boundary
+                has been reached.</returns>
         <remarks>
           <para>Returns the nth boundary from the current boundary. If either
             the first or last text boundary has been reached, it returns
-            <c>BreakIterator.DONE</c> and the current position is set to either
+            <see cref="F:Java.Text.BreakIterator.Done" /> and the current position is set to either
             the first or last text boundary depending on which one is reached. Otherwise,
             the iterator's current position is set to the new boundary.
             For example, if the iterator's current position is the mth text boundary
             and three more boundaries exist from the current boundary to the last text
             boundary, the next(2) call will return m + 2. The new text position is set
             to the (m + 2)th text boundary. A next(4) call would return
-            <c>BreakIterator.DONE</c> and the last text boundary would become the
+            <see cref="F:Java.Text.BreakIterator.Done" /> and the last text boundary would become the
             new text position.</para>
           <para>
             <format type="text/html">
@@ -1093,15 +1063,15 @@
         <param name="offset">the character offset to begin scanning.</param>
         <summary>Returns the last boundary preceding the specified character offset.</summary>
         <returns>The last boundary before the specified offset or
-            <c>BreakIterator.DONE</c> if the first text boundary is passed in
-            as the offset.</returns>
+                <see cref="F:Java.Text.BreakIterator.Done" /> if the first text boundary is passed in
+                as the offset.</returns>
         <remarks>
           <para>Returns the last boundary preceding the specified character offset. If the
             specified offset is equal to the first text boundary, it returns
-            <c>BreakIterator.DONE</c> and the iterator's current position is unchanged.
+            <see cref="F:Java.Text.BreakIterator.Done" /> and the iterator's current position is unchanged.
             Otherwise, the iterator's current position is set to the returned boundary.
             The value returned is always less than the offset or the value
-            <c>BreakIterator.DONE</c>.</para>
+            <see cref="F:Java.Text.BreakIterator.Done" />.</para>
           <para>Added in 1.2.</para>
           <para>
             <format type="text/html">
@@ -1115,8 +1085,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the offset is invalid.
-</exception>
+        <exception cref="T:Java.Lang.IllegalArgumentException">if the specified offset is less than
+                the first text boundary or greater than the last text boundary.</exception>
       </Docs>
     </Member>
     <Member MemberName="Previous">
@@ -1142,11 +1112,11 @@
       <Docs>
         <summary>Returns the boundary preceding the current boundary.</summary>
         <returns>The character index of the previous text boundary or
-            <c>BreakIterator.DONE</c> if the current boundary is the first text
-            boundary.</returns>
+                <see cref="F:Java.Text.BreakIterator.Done" /> if the current boundary is the first text
+                boundary.</returns>
         <remarks>
           <para>Returns the boundary preceding the current boundary. If the current boundary
-            is the first text boundary, it returns <c>BreakIterator.DONE</c> and
+            is the first text boundary, it returns <see cref="F:Java.Text.BreakIterator.Done" /> and
             the iterator's current position is unchanged. Otherwise, the iterator's
             current position is set to the boundary preceding the current boundary.</para>
           <para>

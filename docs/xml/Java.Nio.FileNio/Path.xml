@@ -78,21 +78,21 @@
         <returns>the resulting <c>Path</c></returns>
         <remarks>
           <para>Returns a <c>Path</c> by converting a URI.</para>
-          <para>This method iterates over the <c>FileSystemProvider#installedProviders()
-            installed</c> providers to locate the provider that is identified by the
-            URI <c>URI#getScheme scheme</c> of the given URI. URI schemes are
-            compared without regard to case. If the provider is found then its <c>FileSystemProvider#getPath getPath</c> method is invoked to convert the
+          <para>This method iterates over the <see cref="M:Java.Nio.FileNio.Spi.FileSystemProvider.InstalledProviders">installed</see> providers to locate the provider that is identified by the
+            URI <see cref="P:Java.Net.URI.Scheme">scheme</see> of the given URI. URI schemes are
+            compared without regard to case. If the provider is found then its <see cref="M:Java.Nio.FileNio.Spi.FileSystemProvider.GetPath(Java.Net.URI)" /> method is invoked to convert the
             URI.</para>
           <para>In the case of the default provider, identified by the URI scheme
             "file", the given URI has a non-empty path component, and undefined query
             and fragment components. Whether the authority component may be present
             is platform specific. The returned <c>Path</c> is associated with the
-            <c>FileSystems#getDefault default</c> file system.</para>
+            <see cref="P:Java.Nio.FileNio.FileSystems.Default">default</see> file system.</para>
           <para>The default provider provides a similar <i>round-trip</i> guarantee
-            to the <c>java.io.File</c> class. For a given <c>Path</c><i>p</i> it
-            is guaranteed that
-            &lt;blockquote&gt;<c>Path.of(</c><i>p</i><c>.</c><c>Path#toUri() toUri</c><c>()).equals(</c><i>p</i><c>.</c><c>Path#toAbsolutePath() toAbsolutePath</c><c>())</c>&lt;/blockquote&gt;
-            so long as the original <c>Path</c>, the <c>URI</c>, and the new <c>Path</c> are all created in (possibly different invocations of) the same
+            to the <see cref="T:Java.IO.File" /> class. For a given <c>Path</c> <i>p</i> it
+            is guaranteed that</para>
+          <para><c>Path.of(</c><i>p</i><c>.</c><see cref="M:Java.Nio.FileNio.IPath.ToUri" /><c>()).equals(</c>
+            <i>p</i><c>.</c><see cref="M:Java.Nio.FileNio.IPath.ToAbsolutePath" /><c>())</c></para>
+          <para>so long as the original <c>Path</c>, the <c>URI</c>, and the new <c>Path</c> are all created in (possibly different invocations of) the same
             Java virtual machine. Whether other providers make any guarantees is
             provider specific and therefore unspecified.</para>
           <para>Added in 11.</para>
@@ -155,16 +155,38 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="first">The path string, or the first part of the path when more parts are supplied.</param>
-        <param name="more">Additional path strings to join with <paramref name="first" />.</param>
-        <summary>Creates a path in the default file system from one or more strings.</summary>
-        <returns>A path that represents the combined path string.</returns>
+        <param name="first">the path string or initial part of the path string</param>
+        <param name="more">additional strings to be joined to form the path string</param>
+        <summary>Returns a <c>Path</c> by converting a path string, or a sequence of
+            strings that when joined form a path string.</summary>
+        <returns>the resulting <c>Path</c></returns>
         <remarks>
-          <para>With no additional strings, <paramref name="first" /> is the path string. Otherwise, the default file system provider joins the nonempty strings in <paramref name="first" /> and <paramref name="more" /> according to its path rules, usually with its name separator.</para>
-          <para>If all supplied strings are empty, the result is an empty path. Creating a path object does not create a file or directory.</para>
-          <para>This method uses the default file system. Code that must work with other file systems can instead resolve a path relative to an existing <see cref="T:Java.Nio.FileNio.IPath" />.</para>
+          <para>Returns a <see cref="T:Java.Nio.FileNio.IPath" /> by converting a path string, or a sequence of
+            strings that when joined form a path string. If <c>more</c> does not
+            specify any elements then the value of the <c>first</c> parameter is
+            the path string to convert. If <c>more</c> specifies one or more
+            elements then each non-empty string, including <c>first</c>, is
+            considered to be a sequence of name elements and is joined to form a
+            path string. The details as to how the Strings are joined is provider
+            specific but typically they will be joined using the
+            <see cref="P:Java.Nio.FileNio.FileSystem.Separator">name-separator</see> as the separator.
+            For example, if the name separator is "<c>/</c>" and
+            <c>getPath("/foo","bar","gus")</c> is invoked, then the path string
+            <c>"/foo/bar/gus"</c> is converted to a <see cref="T:Java.Nio.FileNio.IPath" />. A <see cref="T:Java.Nio.FileNio.IPath" />
+            representing an empty path is returned if <c>first</c> is the empty
+            string and <c>more</c> does not contain any non-empty strings.</para>
+          <para>The <see cref="T:Java.Nio.FileNio.IPath" /> is obtained by invoking the <see cref="M:Java.Nio.FileNio.FileSystem.GetPath(System.String,System.String[])" /> method of the <see cref="P:Java.Nio.FileNio.FileSystems.Default">default</see> <see cref="T:Java.Nio.FileNio.FileSystem" />.</para>
+          <para>Note that while this method is very convenient, using it will imply
+            an assumed reference to the default <c>FileSystem</c> and limit the
+            utility of the calling code. Hence it should not be used in library code
+            intended for flexible reuse. A more flexible alternative is to use an
+            existing <see cref="T:Java.Nio.FileNio.IPath" /> instance as an anchor, such as:</para>
+          <code lang="text/java">Path dir = ...
+Path path = dir.resolve("file");</code>
+          <para>Creating a path object does not create a file or directory.</para>
           <para>This class is obsolete. Use <see cref="M:Java.Nio.FileNio.IPath.Of(System.String,System.String[])" /> instead.</para>
           <para><format type="text/html"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html#of(java.lang.String,java.lang.String...)" title="Reference documentation">Java reference for <code>java.nio.file.Path.of</code>.</a></format></para>
+          <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <exception cref="T:Java.Nio.FileNio.InvalidPathException">if the path string cannot be converted to a Path</exception>
       </Docs>

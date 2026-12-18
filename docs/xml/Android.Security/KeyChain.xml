@@ -35,8 +35,7 @@
             these steps:</para>
       <list type="number">
         <item>
-          <description>Receive a callback from an <c>javax.net.ssl.X509KeyManager
-            X509KeyManager</c> that a private key is requested.</description>
+          <description>Receive a callback from an <see cref="T:Javax.Net.Ssl.IX509KeyManager" /> that a private key is requested.</description>
         </item>
         <item>
           <description>Call <c>#choosePrivateKeyAlias
@@ -48,7 +47,7 @@
         </item>
         <item>
           <description>Call <see cref="M:Android.Security.KeyChain.GetPrivateKey(Android.Content.Context,System.String)" /> and <see cref="M:Android.Security.KeyChain.GetCertificateChain(Android.Content.Context,System.String)" /> to
-            retrieve the credentials to return to the corresponding <c>javax.net.ssl.X509KeyManager</c> callbacks.</description>
+            retrieve the credentials to return to the corresponding <see cref="T:Javax.Net.Ssl.IX509KeyManager" /> callbacks.</description>
         </item>
       </list>
       <para>An application may remember the value of a selected alias to
@@ -369,8 +368,7 @@
           <para>A device policy controller (as a device or profile owner) can
             intercept the request before the activity is shown, to pick a
             specific private key alias by implementing
-            <c>android.app.admin.DeviceAdminReceiver#onChoosePrivateKeyAlias
-            onChoosePrivateKeyAlias</c>.</para>
+            <see cref="M:Android.App.Admin.DeviceAdminReceiver.OnChoosePrivateKeyAlias(Android.Content.Context,Android.Content.Intent,System.Int32,Android.Net.Uri,System.String)" />.</para>
           <para>
             <c>keyTypes</c> and <c>issuers</c> may be used to
             narrow down suggested choices to the user. If either <c>keyTypes</c>
@@ -473,8 +471,7 @@
           <para>A device policy controller (as a device or profile owner) can
             intercept the request before the activity is shown, to pick a
             specific private key alias by implementing
-            <c>android.app.admin.DeviceAdminReceiver#onChoosePrivateKeyAlias
-            onChoosePrivateKeyAlias</c>.</para>
+            <see cref="M:Android.App.Admin.DeviceAdminReceiver.OnChoosePrivateKeyAlias(Android.Content.Context,Android.Content.Intent,System.Int32,Android.Net.Uri,System.String)" />.</para>
           <para>
             <c>keyTypes</c> and <c>issuers</c> may be used to
             narrow down suggested choices to the user. If either <c>keyTypes</c>
@@ -1415,14 +1412,17 @@
         <remarks>
           <para>On Android 5.0 (API 21) through Android 11 (API 30), this method checks whether the algorithm is supported and hardware-backed.</para>
           <para>This member is deprecated. Whether the key is bound to the secure hardware is known only
-            once the key has been imported. To find out, use:
-            &lt;pre&gt;<c>PrivateKey key = ...; // private key from KeyChain
-            
-            KeyFactory keyFactory =
-                KeyFactory.getInstance(key.getAlgorithm(), "AndroidKeyStore");
-            KeyInfo keyInfo = keyFactory.getKeySpec(key, KeyInfo.class);
-            if (keyInfo.isInsideSecureHardware()) {
-                // The key is bound to the secure hardware of this Android</c>}&lt;/pre&gt;</para>
+            once the key has been imported. To find out, use:</para>
+          <code lang="csharp">// KeyInfo requires API level 23.
+static void CheckKey(IPrivateKey key) // private key from KeyChain
+{
+    KeyFactory keyFactory =
+        KeyFactory.GetInstance(key.Algorithm, "AndroidKeyStore");
+    KeyInfo keyInfo = keyFactory.GetKeySpec(key, Java.Lang.Class.FromType(typeof(KeyInfo))).JavaCast&lt;KeyInfo&gt;();
+    if (keyInfo.IsInsideSecureHardware) {
+        // The key is bound to the secure hardware of this Android
+    }
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/security/KeyChain#isBoundKeyAlgorithm(java.lang.String)" title="Reference documentation">Java documentation for <code>android.security.KeyChain.isBoundKeyAlgorithm(java.lang.String)</code>.</a>

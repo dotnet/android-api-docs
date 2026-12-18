@@ -29,17 +29,15 @@
     <summary>A direct byte buffer whose content is a memory-mapped region of a file.</summary>
     <remarks>
       <para>A direct byte buffer whose content is a memory-mapped region of a file.</para>
-      <para>Mapped byte buffers are created via the <c>java.nio.channels.FileChannel#map FileChannel.map</c> method.  This class
-            extends the <c>ByteBuffer</c> class with operations that are specific to
+      <para>Mapped byte buffers are created via the <see cref="M:Java.Nio.Channels.FileChannel.Map(Java.Nio.Channels.FileChannel.MapMode,System.Int64,System.Int64)" /> method.  This class
+            extends the <see cref="T:Java.Nio.ByteBuffer" /> class with operations that are specific to
             memory-mapped file regions.</para>
       <para>A mapped byte buffer and the file mapping that it represents remain
             valid until the buffer itself is garbage-collected.</para>
       <para>The content of a mapped byte buffer can change at any time, for example
             if the content of the corresponding region of the mapped file is changed by
             this program or another.  Whether or not such changes occur, and when they
-            occur, is operating-system dependent and therefore unspecified.
-            
-            "inaccess"&gt;</para>
+            occur, is operating-system dependent and therefore unspecified.</para>
       <para>All or part of a mapped byte buffer may become
             inaccessible at any time, for example if the mapped file is truncated.  An
             attempt to access an inaccessible region of a mapped byte buffer will not
@@ -157,7 +155,29 @@
         <summary>Compacts this buffer  <i>(optional operation)</i>.</summary>
         <returns>This buffer</returns>
         <remarks>
-          <para>Copies the elements between the current position and limit to the beginning of the buffer, sets the position to the number of copied elements, sets the limit to the capacity, and discards the mark.</para>
+          <para>Compacts this buffer  <i>(optional operation)</i>.</para>
+          <para>The bytes between the buffer's current position and its limit,
+            if any, are copied to the beginning of the buffer.  That is, the
+            byte at index <i>p</i> = <c>position()</c> is copied
+            to index zero, the byte at index <i>p</i> + 1 is copied
+            to index one, and so forth until the byte at index
+            <c>limit()</c> - 1 is copied to index
+            <i>n</i> = <c>limit()</c> - <c>1</c> - <i>p</i>.
+            The buffer's position is then set to <i>n+1</i> and its limit is set to
+            its capacity.  The mark, if defined, is discarded.</para>
+          <para>The buffer's position is set to the number of bytes copied,
+            rather than to zero, so that an invocation of this method can be
+            followed immediately by an invocation of another relative <i>put</i>
+            method.</para>
+          <para>Invoke this method after writing data from a buffer in case the
+            write was incomplete.  The following loop, for example, copies bytes
+            from one channel to another via the buffer <c>buf</c>:</para>
+          <code lang="text/java">buf.clear();          // Prepare buffer for use
+while (in.read(buf) &gt;= 0 || buf.position() != 0) {
+    buf.flip();
+    out.write(buf);
+    buf.compact();    // In case of partial write
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/MappedByteBuffer#compact()" title="Reference documentation">Java documentation for <code>java.nio.MappedByteBuffer.compact()</code>.</a>
@@ -198,9 +218,22 @@
       <Parameters />
       <Docs>
         <summary>Creates a new byte buffer that shares this buffer's content.</summary>
-        <returns>A new buffer that shares this buffer's content</returns>
+        <returns>The new byte buffer</returns>
         <remarks>
-          <para>Changes to either buffer's content are visible to the other buffer. Their position, limit, and mark values are independent.</para>
+          <para>Creates a new byte buffer that shares this buffer's content.</para>
+          <para>The content of the new buffer will be that of this buffer.  Changes
+            to this buffer's content will be visible in the new buffer, and vice
+            versa; the two buffers' position, limit, and mark values will be
+            independent.</para>
+          <para>The new buffer's capacity, limit, position,
+
+            and mark values will be identical to those of this buffer, and its byte
+            order will be <see cref="P:Java.Nio.ByteOrder.BigEndian" />.
+
+
+
+            The new buffer will be direct if, and only if, this buffer is direct, and
+            it will be read-only if, and only if, this buffer is read-only.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/MappedByteBuffer#duplicate()" title="Reference documentation">Java documentation for <code>java.nio.MappedByteBuffer.duplicate()</code>.</a>
@@ -307,6 +340,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
+        <exception cref="T:Java.IO.UncheckedIOException">If an I/O error occurs writing the buffer's content to the
+                storage device containing the mapped file</exception>
       </Docs>
     </Member>
     <Member MemberName="Force">
@@ -338,8 +373,8 @@
       </Parameters>
       <Docs>
         <param name="index">The index of the first byte in the buffer region that is
-                    to be written back to storage; must be non-negative
-                    and less than <see cref="M:Java.Nio.Buffer.Capacity" /></param>
+                to be written back to storage; must be non-negative
+                and less than <see cref="M:Java.Nio.Buffer.Capacity" /></param>
         <param name="length">The length of the region in bytes; must be non-negative
                     and no larger than <c>capacity() - index</c></param>
         <summary>Forces any changes made to a region of this buffer's content to
@@ -378,6 +413,10 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IndexOutOfBoundsException">if the preconditions on the index and length do not
+                hold.</exception>
+        <exception cref="T:Java.IO.UncheckedIOException">If an I/O error occurs writing the buffer's content to the
+                storage device containing the mapped file</exception>
       </Docs>
     </Member>
     <Member MemberName="ForceAsync">
@@ -862,7 +901,22 @@
         <summary>Creates a new byte buffer whose content is a shared subsequence of this buffer's content.</summary>
         <returns>The new byte buffer</returns>
         <remarks>
-                    <para>Creates a new byte buffer whose content is a shared subsequence of this buffer's content. The content of the new buffer will start at this buffer's current position. Changes to this buffer's content will be visible in the new buffer, and vice versa; the two buffers' position, limit, and mark values will be independent. The new buffer's position will be zero, its capacity and its limit will be the number of bytes remaining in this buffer, its mark will be undefined, and its byte order will be BIG_ENDIAN. The new buffer will be direct if, and only if, this buffer is direct, and it will be read-only if, and only if, this buffer is read-only.</para>
+          <para>Creates a new byte buffer whose content is a shared subsequence of
+            this buffer's content.</para>
+          <para>The content of the new buffer will start at this buffer's current
+            position.  Changes to this buffer's content will be visible in the new
+            buffer, and vice versa; the two buffers' position, limit, and mark
+            values will be independent.</para>
+          <para>The new buffer's position will be zero, its capacity and its limit
+            will be the number of bytes remaining in this buffer, its mark will be
+            undefined, and its byte order will be
+
+            <see cref="P:Java.Nio.ByteOrder.BigEndian" />.
+
+
+
+            The new buffer will be direct if, and only if, this buffer is direct, and
+            it will be read-only if, and only if, this buffer is read-only.</para>
           <para>Reading bytes into physical memory by invoking <see cref="M:Java.Nio.MappedByteBuffer.Load" /> on the
             returned buffer, or writing bytes to the storage device by invoking
             <see cref="M:Java.Nio.MappedByteBuffer.Force" /> on the returned buffer, will only act on the sub-range
@@ -914,12 +968,29 @@
         <Parameter Name="length" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="index">The position in this buffer at which the content of the new buffer will start; must be non-negative and no larger than limit()</param>
+        <param name="index">The position in this buffer at which the content of the new
+                buffer will start; must be non-negative and no larger than
+                <see cref="M:Java.Nio.Buffer.Limit" /></param>
         <param name="length">The number of elements the new buffer will contain; must be non-negative and no larger than limit() - index</param>
         <summary>Creates a new byte buffer whose content is a shared subsequence of this buffer's content.</summary>
         <returns>The new buffer</returns>
         <remarks>
-                    <para>Creates a new byte buffer whose content is a shared subsequence of this buffer's content. The content of the new buffer will start at position index in this buffer, and will contain length elements. Changes to this buffer's content will be visible in the new buffer, and vice versa; the two buffers' position, limit, and mark values will be independent. The new buffer's position will be zero, its capacity and its limit will be length, its mark will be undefined, and its byte order will be BIG_ENDIAN. The new buffer will be direct if, and only if, this buffer is direct, and it will be read-only if, and only if, this buffer is read-only.</para>
+          <para>Creates a new byte buffer whose content is a shared subsequence of
+            this buffer's content.</para>
+          <para>The content of the new buffer will start at position <c>index</c>
+            in this buffer, and will contain <c>length</c> elements. Changes to
+            this buffer's content will be visible in the new buffer, and vice versa;
+            the two buffers' position, limit, and mark values will be independent.</para>
+          <para>The new buffer's position will be zero, its capacity and its limit
+            will be <c>length</c>, its mark will be undefined, and its byte order
+            will be
+
+            <see cref="P:Java.Nio.ByteOrder.BigEndian" />.
+
+
+
+            The new buffer will be direct if, and only if, this buffer is direct,
+            and it will be read-only if, and only if, this buffer is read-only.</para>
           <para>Reading bytes into physical memory by invoking <see cref="M:Java.Nio.MappedByteBuffer.Load" /> on the
             returned buffer, or writing bytes to the storage device by invoking
             <see cref="M:Java.Nio.MappedByteBuffer.Force" /> on the returned buffer, will only act on the sub-range

@@ -1631,6 +1631,15 @@
             delivered to <see cref="M:Android.Nfc.CardEmulators.HostApduService.ProcessPollingFrames(System.Collections.Generic.IList{Android.Nfc.CardEmulators.PollingFrame})" />.  If auto-transact
             is set to true and this service is currently preferred or there are no other services
             registered for this filter then observe mode will also be disabled.</para>
+          <para>When auto-transact is set to true, if the filter matches the following requirements, it
+            will be considered to be included in the firmware filtering list (if the device supports
+            exit frames). Filters not matching these requirements will be handled via the NFC stack
+            software auto-transact functionality.</para>
+          <list type="bullet">
+            <item>
+              <description>The filter must not exceed 16 bytes (32 hexadecimal characters).</description>
+            </item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/nfc/cardemulation/CardEmulation#registerPollingLoopFilterForService(android.content.ComponentName,%20java.lang.String,%20boolean)" title="Reference documentation">Java documentation for <code>android.nfc.cardemulation.CardEmulation.registerPollingLoopFilterForService(android.content.ComponentName, java.lang.String, boolean)</code>.</a>
@@ -1685,11 +1694,32 @@
         <remarks>
           <para>Register a polling loop pattern filter (PLPF) for a HostApduService and indicate whether it
             should auto-transact or not. The pattern may include the characters 0-9 and A-F as well as
-            the regular expression operators `.`, `?` and `*`. When the beginning of anon-standard
+            the regular expression operators `.`, `?` and `*` after the first byte. When the beginning of
+            a non-standard
             polling loop frame matches this sequence exactly, it may be delivered to
             <see cref="M:Android.Nfc.CardEmulators.HostApduService.ProcessPollingFrames(System.Collections.Generic.IList{Android.Nfc.CardEmulators.PollingFrame})" />. If auto-transact is set to true and this
             service is currently preferred or there are no other services registered for this filter
             then observe mode will also be disabled.</para>
+          <para>When auto-transact is set to true, if the pattern matches the following requirements, it
+            will be considered to be included in the firmware filtering list (if the device supports
+            exit frames). Patterns not matching these requirements will be handled via the NFC stack
+            software auto-transact functionality.</para>
+          <list type="bullet">
+            <item>
+              <description>The pattern must not include the `?` operator.</description>
+            </item>
+            <item>
+              <description>The `*` operator is only supported if it is the only character or if it is preceded
+                by a `.` and is at the end of the pattern (e.g. `.*`).</description>
+            </item>
+            <item>
+              <description>The pattern must have an even number of characters unless it ends with the `.*`
+                suffix.</description>
+            </item>
+            <item>
+              <description>The pattern must not exceed 32 characters (excluding the `.*` suffix).</description>
+            </item>
+          </list>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/nfc/cardemulation/CardEmulation#registerPollingLoopPatternFilterForService(android.content.ComponentName,%20java.lang.String,%20boolean)" title="Reference documentation">Java documentation for <code>android.nfc.cardemulation.CardEmulation.registerPollingLoopPatternFilterForService(android.content.ComponentName, java.lang.String, boolean)</code>.</a>
@@ -2198,6 +2228,8 @@
             whether foreground apps can override the default payment service.</para>
           <para>Note that this preference is not persisted by the OS, and hence must be
             called every time the Activity is resumed.</para>
+          <para>Starting with <see cref="F:Android.OS.BuildVersionCodes.CinnamonBun" />, this
+            method will prefer all services matching the package name of the activity.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/nfc/cardemulation/CardEmulation#setPreferredService(android.app.Activity,%20android.content.ComponentName)" title="Reference documentation">Java documentation for <code>android.nfc.cardemulation.CardEmulation.setPreferredService(android.app.Activity, android.content.ComponentName)</code>.</a>

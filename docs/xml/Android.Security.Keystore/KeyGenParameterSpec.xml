@@ -111,177 +111,172 @@
       <para>A known bug in Android 6.0 (API Level 23) causes user authentication-related authorizations to be
             enforced even for public keys. To work around this issue extract the public key material to use
             outside of Android Keystore. For example:</para>
-      <code lang="text/java">{@code
-            PublicKey unrestrictedPublicKey =
-                    KeyFactory.getInstance(publicKey.getAlgorithm()).generatePublic(
-                            new X509EncodedKeySpec(publicKey.getEncoded()));
-            }</code>
+      <code lang="csharp">static IPublicKey GetUnrestrictedPublicKey(IPublicKey publicKey)
+{
+    IPublicKey unrestrictedPublicKey =
+            KeyFactory.GetInstance(publicKey.Algorithm).GeneratePublic(
+                    new X509EncodedKeySpec(publicKey.GetEncoded()));
+    return unrestrictedPublicKey;
+}</code>
       <para><b>Example: NIST P-256 EC key pair for signing/verification using ECDSA</b></para>
       <para>This example illustrates how to generate a NIST P-256 (aka secp256r1 aka prime256v1) EC key pair
             in the Android KeyStore system under alias <c>key1</c> where the private key is authorized to be
             used only for signing using SHA-256, SHA-384, or SHA-512 digest and only if the user has been
             authenticated within the last five minutes. The use of the public key is unrestricted (See Known
             Issues).</para>
-      <code lang="text/java">{@code
-            KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance(
-                    KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore");
-            keyPairGenerator.initialize(
-                    new KeyGenParameterSpec.Builder(
-                            "key1",
-                            KeyProperties.PURPOSE_SIGN)
-                            .setAlgorithmParameterSpec(new ECGenParameterSpec("secp256r1"))
-                            .setDigests(KeyProperties.DIGEST_SHA256,
-                                    KeyProperties.DIGEST_SHA384,
-                                    KeyProperties.DIGEST_SHA512)
-                            // Only permit the private key to be used if the user authenticated
-                            // within the last five minutes.
-                            .setUserAuthenticationRequired(true)
-                            .setUserAuthenticationValidityDurationSeconds(5 * 60)
-                            .build());
-            KeyPair keyPair = keyPairGenerator.generateKeyPair();
-            Signature signature = Signature.getInstance("SHA256withECDSA");
-            signature.initSign(keyPair.getPrivate());
-            ...
-            
-            // The key pair can also be obtained from the Android Keystore any time as follows:
-            KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
-            keyStore.load(null);
-            PrivateKey privateKey = (PrivateKey) keyStore.getKey("key1", null);
-            PublicKey publicKey = keyStore.getCertificate("key1").getPublicKey();
-            }</code>
+      <code lang="csharp">KeyPairGenerator keyPairGenerator = KeyPairGenerator.GetInstance(
+        KeyProperties.KeyAlgorithmEc, "AndroidKeyStore");
+keyPairGenerator.Initialize(
+        new KeyGenParameterSpec.Builder(
+                "key1",
+                KeyStorePurpose.Sign)
+                .SetAlgorithmParameterSpec(new ECGenParameterSpec("secp256r1"))
+                .SetDigests(KeyProperties.DigestSha256,
+                        KeyProperties.DigestSha384,
+                        KeyProperties.DigestSha512)
+                // Only permit the private key to be used if the user authenticated
+                // within the last five minutes.
+                .SetUserAuthenticationRequired(true)
+                .SetUserAuthenticationValidityDurationSeconds(5 * 60)
+                .Build());
+KeyPair keyPair = keyPairGenerator.GenerateKeyPair();
+Signature signature = Signature.GetInstance("SHA256withECDSA");
+signature.InitSign(keyPair.Private);
+// ...
+
+// The key pair can also be obtained from the Android Keystore any time as follows:
+KeyStore keyStore = KeyStore.GetInstance("AndroidKeyStore");
+keyStore.Load(null);
+IPrivateKey privateKey = keyStore.GetKey("key1", null).JavaCast&lt;IPrivateKey&gt;();
+IPublicKey publicKey = keyStore.GetCertificate("key1").PublicKey;</code>
       <para><b>Example: RSA key pair for signing/verification using RSA-PSS</b></para>
       <para>This example illustrates how to generate an RSA key pair in the Android KeyStore system under
             alias <c>key1</c> authorized to be used only for signing using the RSA-PSS signature padding
             scheme with SHA-256 or SHA-512 digests. The use of the public key is unrestricted.</para>
-      <code lang="text/java">{@code
-            KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance(
-                    KeyProperties.KEY_ALGORITHM_RSA, "AndroidKeyStore");
-            keyPairGenerator.initialize(
-                    new KeyGenParameterSpec.Builder(
-                            "key1",
-                            KeyProperties.PURPOSE_SIGN)
-                            .setDigests(KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_SHA512)
-                            .setSignaturePaddings(KeyProperties.SIGNATURE_PADDING_RSA_PSS)
-                            .build());
-            KeyPair keyPair = keyPairGenerator.generateKeyPair();
-            Signature signature = Signature.getInstance("SHA256withRSA/PSS");
-            signature.initSign(keyPair.getPrivate());
-            ...
-            
-            // The key pair can also be obtained from the Android Keystore any time as follows:
-            KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
-            keyStore.load(null);
-            PrivateKey privateKey = (PrivateKey) keyStore.getKey("key1", null);
-            PublicKey publicKey = keyStore.getCertificate("key1").getPublicKey();
-            }</code>
+      <code lang="csharp">KeyPairGenerator keyPairGenerator = KeyPairGenerator.GetInstance(
+        KeyProperties.KeyAlgorithmRsa, "AndroidKeyStore");
+keyPairGenerator.Initialize(
+        new KeyGenParameterSpec.Builder(
+                "key1",
+                KeyStorePurpose.Sign)
+                .SetDigests(KeyProperties.DigestSha256, KeyProperties.DigestSha512)
+                .SetSignaturePaddings(KeyProperties.SignaturePaddingRsaPss)
+                .Build());
+KeyPair keyPair = keyPairGenerator.GenerateKeyPair();
+Signature signature = Signature.GetInstance("SHA256withRSA/PSS");
+signature.InitSign(keyPair.Private);
+// ...
+
+// The key pair can also be obtained from the Android Keystore any time as follows:
+KeyStore keyStore = KeyStore.GetInstance("AndroidKeyStore");
+keyStore.Load(null);
+IPrivateKey privateKey = keyStore.GetKey("key1", null).JavaCast&lt;IPrivateKey&gt;();
+IPublicKey publicKey = keyStore.GetCertificate("key1").PublicKey;</code>
       <para><b>Example: RSA key pair for encryption/decryption using RSA OAEP</b></para>
       <para>This example illustrates how to generate an RSA key pair in the Android KeyStore system under
             alias <c>key1</c> where the private key is authorized to be used only for decryption using RSA
             OAEP encryption padding scheme with SHA-256 or SHA-512 digests. The use of the public key is
             unrestricted.</para>
-      <code lang="text/java">{@code
-            KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance(
-                    KeyProperties.KEY_ALGORITHM_RSA, "AndroidKeyStore");
-            keyPairGenerator.initialize(
-                    new KeyGenParameterSpec.Builder(
-                            "key1",
-                            KeyProperties.PURPOSE_DECRYPT)
-                            .setDigests(KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_SHA512)
-                            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_RSA_OAEP)
-                            .build());
-            KeyPair keyPair = keyPairGenerator.generateKeyPair();
-            Cipher cipher = Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding");
-            cipher.init(Cipher.DECRYPT_MODE, keyPair.getPrivate());
-            ...
-            
-            // The key pair can also be obtained from the Android Keystore any time as follows:
-            KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
-            keyStore.load(null);
-            PrivateKey privateKey = (PrivateKey) keyStore.getKey("key1", null);
-            PublicKey publicKey = keyStore.getCertificate("key1").getPublicKey();
-            }</code>
+      <code lang="csharp">KeyPairGenerator keyPairGenerator = KeyPairGenerator.GetInstance(
+        KeyProperties.KeyAlgorithmRsa, "AndroidKeyStore");
+keyPairGenerator.Initialize(
+        new KeyGenParameterSpec.Builder(
+                "key1",
+                KeyStorePurpose.Decrypt)
+                .SetDigests(KeyProperties.DigestSha256, KeyProperties.DigestSha512)
+                .SetEncryptionPaddings(KeyProperties.EncryptionPaddingRsaOaep)
+                .Build());
+KeyPair keyPair = keyPairGenerator.GenerateKeyPair();
+Cipher cipher = Cipher.GetInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding");
+cipher.Init(CipherMode.DecryptMode, keyPair.Private);
+// ...
+
+// The key pair can also be obtained from the Android Keystore any time as follows:
+KeyStore keyStore = KeyStore.GetInstance("AndroidKeyStore");
+keyStore.Load(null);
+IPrivateKey privateKey = keyStore.GetKey("key1", null).JavaCast&lt;IPrivateKey&gt;();
+IPublicKey publicKey = keyStore.GetCertificate("key1").PublicKey;</code>
       <para><b>Example: AES key for encryption/decryption in GCM mode</b></para>
       <para>The following example illustrates how to generate an AES key in the Android KeyStore system under
             alias <c>key2</c> authorized to be used only for encryption/decryption in GCM mode with no
             padding.</para>
-      <code lang="text/java">{@code
-            KeyGenerator keyGenerator = KeyGenerator.getInstance(
-                    KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
-            keyGenerator.init(
-                    new KeyGenParameterSpec.Builder("key2",
-                            KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
-                            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                            .build());
-            SecretKey key = keyGenerator.generateKey();
-            
-            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-            cipher.init(Cipher.ENCRYPT_MODE, key);
-            ...
-            
-            // The key can also be obtained from the Android Keystore any time as follows:
-            KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
-            keyStore.load(null);
-            key = (SecretKey) keyStore.getKey("key2", null);
-            }</code>
+      <code lang="csharp">KeyGenerator keyGenerator = KeyGenerator.GetInstance(
+        KeyProperties.KeyAlgorithmAes, "AndroidKeyStore");
+keyGenerator.Init(
+        new KeyGenParameterSpec.Builder("key2",
+                KeyStorePurpose.Encrypt | KeyStorePurpose.Decrypt)
+                .SetBlockModes(KeyProperties.BlockModeGcm)
+                .SetEncryptionPaddings(KeyProperties.EncryptionPaddingNone)
+                .Build());
+ISecretKey key = keyGenerator.GenerateKey();
+
+Cipher cipher = Cipher.GetInstance("AES/GCM/NoPadding");
+cipher.Init(CipherMode.EncryptMode, key);
+// ...
+
+// The key can also be obtained from the Android Keystore any time as follows:
+KeyStore keyStore = KeyStore.GetInstance("AndroidKeyStore");
+keyStore.Load(null);
+key = keyStore.GetKey("key2", null).JavaCast&lt;ISecretKey&gt;();</code>
       <para><b>Example: HMAC key for generating a MAC using SHA-256</b></para>
       <para>This example illustrates how to generate an HMAC key in the Android KeyStore system under alias
             <c>key2</c> authorized to be used only for generating an HMAC using SHA-256.</para>
-      <code lang="text/java">{@code
-            KeyGenerator keyGenerator = KeyGenerator.getInstance(
-                    KeyProperties.KEY_ALGORITHM_HMAC_SHA256, "AndroidKeyStore");
-            keyGenerator.init(
-                    new KeyGenParameterSpec.Builder("key2", KeyProperties.PURPOSE_SIGN).build());
-            SecretKey key = keyGenerator.generateKey();
-            Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(key);
-            ...
-            
-            // The key can also be obtained from the Android Keystore any time as follows:
-            KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
-            keyStore.load(null);
-            key = (SecretKey) keyStore.getKey("key2", null);
-            }</code>
-      <para>&lt;h3 id="example:ecdh"&gt;Example: EC key for ECDH key agreement&lt;/h3&gt;
-            This example illustrates how to generate an elliptic curve key pair, used to establish a shared
+      <code lang="csharp">KeyGenerator keyGenerator = KeyGenerator.GetInstance(
+        KeyProperties.KeyAlgorithmHmacSha256, "AndroidKeyStore");
+keyGenerator.Init(
+        new KeyGenParameterSpec.Builder("key2", KeyStorePurpose.Sign).Build());
+ISecretKey key = keyGenerator.GenerateKey();
+Mac mac = Mac.GetInstance("HmacSHA256");
+mac.Init(key);
+// ...
+
+// The key can also be obtained from the Android Keystore any time as follows:
+KeyStore keyStore = KeyStore.GetInstance("AndroidKeyStore");
+keyStore.Load(null);
+key = keyStore.GetKey("key2", null).JavaCast&lt;ISecretKey&gt;();</code>
+      <para><b>Example: EC key for ECDH key agreement</b></para>
+      <para>This example illustrates how to generate an elliptic curve key pair, used to establish a shared
             secret with another party using ECDH key agreement.</para>
-      <code lang="text/java">{@code
-            KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance(
-                    KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore");
-            keyPairGenerator.initialize(
-                    new KeyGenParameterSpec.Builder(
-                        "eckeypair",
-                        KeyProperties.PURPOSE_AGREE_KEY)
-                        .setAlgorithmParameterSpec(new ECGenParameterSpec("secp256r1"))
-                        .build());
-            KeyPair myKeyPair = keyPairGenerator.generateKeyPair();
-            
-            // Exchange public keys with server. A new ephemeral key MUST be used for every message.
-            PublicKey serverEphemeralPublicKey; // Ephemeral key received from server.
-            
-            // Create a shared secret based on our private key and the other party's public key.
-            KeyAgreement keyAgreement = KeyAgreement.getInstance("ECDH", "AndroidKeyStore");
-            keyAgreement.init(myKeyPair.getPrivate());
-            keyAgreement.doPhase(serverEphemeralPublicKey, true);
-            byte[] sharedSecret = keyAgreement.generateSecret();
-            
-            // sharedSecret cannot safely be used as a key yet. We must run it through a key derivation
-            // function with some other data: "salt" and "info". Salt is an optional random value,
-            // omitted in this example. It's good practice to include both public keys and any other
-            // key negotiation data in info. Here we use the public keys and a label that indicates
-            // messages encrypted with this key are coming from the server.
-            byte[] salt = {};
-            ByteArrayOutputStream info = new ByteArrayOutputStream();
-            info.write("ECDH secp256r1 AES-256-GCM-SIV\0".getBytes(StandardCharsets.UTF_8));
-            info.write(myKeyPair.getPublic().getEncoded());
-            info.write(serverEphemeralPublicKey.getEncoded());
-            
-            // This example uses the Tink library and the HKDF key derivation function.
-            AesGcmSiv key = new AesGcmSiv(Hkdf.computeHkdf(
-                    "HMACSHA256", sharedSecret, salt, info.toByteArray(), 32));
-            byte[] associatedData = {};
-            return key.decrypt(ciphertext, associatedData);
-            }</code>
+      <code lang="csharp">// KeyStorePurpose.AgreeKey and ECDH key agreement in Android Keystore require API level 31.
+static byte[] Decrypt(
+        IPublicKey serverEphemeralPublicKey, // Ephemeral key received from server.
+        byte[] ciphertext)
+{
+    KeyPairGenerator keyPairGenerator = KeyPairGenerator.GetInstance(
+            KeyProperties.KeyAlgorithmEc, "AndroidKeyStore");
+    keyPairGenerator.Initialize(
+            new KeyGenParameterSpec.Builder(
+                "eckeypair",
+                KeyStorePurpose.AgreeKey)
+                .SetAlgorithmParameterSpec(new ECGenParameterSpec("secp256r1"))
+                .Build());
+    KeyPair myKeyPair = keyPairGenerator.GenerateKeyPair();
+
+    // Exchange public keys with server. A new ephemeral key MUST be used for every message.
+
+    // Create a shared secret based on our private key and the other party's public key.
+    KeyAgreement keyAgreement = KeyAgreement.GetInstance("ECDH", "AndroidKeyStore");
+    keyAgreement.Init(myKeyPair.Private);
+    keyAgreement.DoPhase(serverEphemeralPublicKey, true);
+    byte[] sharedSecret = keyAgreement.GenerateSecret();
+
+    // sharedSecret cannot safely be used as a key yet. We must run it through a key derivation
+    // function with some other data: "salt" and "info". Salt is an optional random value,
+    // omitted in this example. It's good practice to include both public keys and any other
+    // key negotiation data in info. Here we use the public keys and a label that indicates
+    // messages encrypted with this key are coming from the server.
+    byte[] salt = { };
+    var info = new System.IO.MemoryStream();
+    info.Write(System.Text.Encoding.UTF8.GetBytes("ECDH secp256r1 AES-256-GCM-SIV\0"));
+    info.Write(myKeyPair.Public.GetEncoded());
+    info.Write(serverEphemeralPublicKey.GetEncoded());
+
+    // This example uses the Tink library and the HKDF key derivation function.
+    AesGcmSiv key = new AesGcmSiv(Hkdf.ComputeHkdf(
+            "HMACSHA256", sharedSecret, salt, info.ToArray(), 32));
+    byte[] associatedData = { };
+    return key.Decrypt(ciphertext, associatedData);
+}</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec" title="Reference documentation">Java documentation for <code>android.security.keystore.KeyGenParameterSpec</code>.</a>

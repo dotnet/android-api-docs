@@ -2013,7 +2013,7 @@
         <returns>A <c>Connection</c> which indicates failure.</returns>
         <remarks>
           <para>Return a <c>Connection</c> which represents a failed connection attempt. The returned
-            <c>Connection</c> will have a <c>android.telecom.DisconnectCause</c> and as specified,
+            <c>Connection</c> will have a <see cref="T:Android.Telecom.DisconnectCause" /> and as specified,
             and a <see cref="P:Android.Telecom.Connection.State" /> of <see cref="F:Android.Telecom.ConnectionState.Disconnected" />.</para>
           <para>The returned <c>Connection</c> can be assumed to <see cref="M:Android.Telecom.Connection.Destroy" /> itself when appropriate,
             so users of this method need not maintain a reference to its return value to destroy it.</para>
@@ -3355,6 +3355,10 @@
         <summary>Notifies this connection of a response to a previous remotely-initiated RTT upgrade
             request sent via <see cref="M:Android.Telecom.Connection.SendRemoteRttRequest" />.</summary>
         <remarks>
+          <para>Notifies this connection of a response to a previous remotely-initiated RTT upgrade
+            request sent via <see cref="M:Android.Telecom.Connection.SendRemoteRttRequest" />. Acceptance of the request is
+            indicated by the supplied <see cref="T:Android.Telecom.Connection.RttTextStream" /> being non-null, and rejection is
+            indicated by <c>rttTextStream</c> being <c>null</c></para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/Connection#handleRttUpgradeResponse(android.telecom.Connection.RttTextStream)" title="Reference documentation">Java documentation for <code>android.telecom.Connection.handleRttUpgradeResponse(android.telecom.Connection.RttTextStream)</code>.</a>
@@ -4026,8 +4030,7 @@
         <summary>Notifies this <c>Connection</c> that a handover has completed.</summary>
         <remarks>
           <para>Notifies this <c>Connection</c> that a handover has completed.</para>
-          <para>A handover is initiated with <c>android.telecom.Call#handoverTo(PhoneAccountHandle, int,
-            Bundle)</c> on the initiating side of the handover, and
+          <para>A handover is initiated with <see cref="M:Android.Telecom.Call.HandoverTo(Android.Telecom.PhoneAccountHandle,Android.Telecom.VideoProfileState,Android.OS.Bundle)" /> on the initiating side of the handover, and
             <see cref="M:Android.Telecom.TelecomManager.AcceptHandover(Android.Net.Uri,Android.Telecom.VideoProfileState,Android.Telecom.PhoneAccountHandle)" />.</para>
           <para>
             <format type="text/html">
@@ -4510,60 +4513,77 @@
 
             In your application code, you should create a <c>android.app.NotificationChannel</c> for
             incoming call notifications from your app:</para>
-          <code lang="text/java">&lt;code&gt;
-            NotificationChannel channel = new NotificationChannel(YOUR_CHANNEL_ID, "Incoming Calls",
-                     NotificationManager.IMPORTANCE_MAX);
-            // other channel setup stuff goes here.
+          <code lang="csharp">using Android.App;
+using Android.Content;
+using Android.Media;
 
-            // We'll use the default system ringtone for our incoming call notification channel.  You can
-            // use your own audio resource here.
-            Uri ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-            channel.setSound(ringtoneUri, new AudioAttributes.Builder()
-                     // Setting the AudioAttributes is important as it identifies the purpose of your
-                     // notification sound.
-                     .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
-                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                 .build());
+[System.Runtime.Versioning.SupportedOSPlatform("android26.0")]
+public static class SelfManagedIncomingCallChannel
+{
+    public static void Create(Context context, string yourChannelId)
+    {
+        var channel = new NotificationChannel(yourChannelId, "Incoming Calls",
+                NotificationImportance.Max);
+        // other channel setup stuff goes here.
 
-            NotificationManager mgr = getSystemService(NotificationManager.class);
-            mgr.createNotificationChannel(channel);
-            &lt;/code&gt;</code>
+        // We'll use the default system ringtone for our incoming call notification channel.  You can
+        // use your own audio resource here.
+        Android.Net.Uri? ringtoneUri = RingtoneManager.GetDefaultUri(RingtoneType.Ringtone);
+        channel.SetSound(ringtoneUri, new AudioAttributes.Builder()
+                // Setting the AudioAttributes is important as it identifies the purpose of your
+                // notification sound.
+                .SetUsage(AudioUsageKind.NotificationRingtone)!
+                .SetContentType(AudioContentType.Sonification)!
+            .Build());
+
+        var mgr = (NotificationManager?)context.GetSystemService(Context.NotificationService);
+        mgr?.CreateNotificationChannel(channel);
+    }
+}</code>
           <para>When it comes time to post a notification for your incoming call, ensure it uses your
             incoming call <c>android.app.NotificationChannel</c>.</para>
-          <code lang="text/java">&lt;code&gt;
-                // Create an intent which triggers your fullscreen incoming call user interface.
-                Intent intent = new Intent(Intent.ACTION_MAIN, null);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION | Intent.FLAG_ACTIVITY_NEW_TASK);
-                intent.setClass(context, YourIncomingCallActivity.class);
-                PendingIntent pendingIntent = PendingIntent.getActivity(context, 1, intent, PendingIntent.FLAG_MUTABLE_UNAUDITED);
+          <code lang="csharp">using Android.App;
+using Android.Content;
 
-                // Build the notification as an ongoing high priority item; this ensures it will show as
-                // a heads up notification which slides down over top of the current content.
-                final Notification.Builder builder = new Notification.Builder(context);
-                builder.setOngoing(true);
-                builder.setPriority(Notification.PRIORITY_HIGH);
+[System.Runtime.Versioning.SupportedOSPlatform("android26.0")]
+public static class SelfManagedIncomingCallNotification
+{
+    public static void Post(Context context, string yourChannelId, string yourTag, int yourId,
+        System.Type yourIncomingCallActivity, int yourIconResourceId)
+    {
+        // Create an intent which triggers your fullscreen incoming call user interface.
+        var intent = new Intent(Intent.ActionMain, null);
+        intent.SetFlags(ActivityFlags.NoUserAction | ActivityFlags.NewTask);
+        intent.SetClass(context, yourIncomingCallActivity);
+        PendingIntent? pendingIntent = PendingIntent.GetActivity(context, 1, intent, PendingIntentFlags.Immutable);
 
-                // Set notification content intent to take user to fullscreen UI if user taps on the
-                // notification body.
-                builder.setContentIntent(pendingIntent);
-                // Set full screen intent to trigger display of the fullscreen UI when the notification
-                // manager deems it appropriate.
-                builder.setFullScreenIntent(pendingIntent, true);
+        // Build the notification as an ongoing high priority item; this ensures it will show as
+        // a heads up notification which slides down over top of the current content.
+        var builder = new Notification.Builder(context, yourChannelId);
+        builder.SetOngoing(true);
+        builder.SetPriority((int)NotificationPriority.High);
 
-                // Setup notification content.
-                builder.setSmallIcon( yourIconResourceId );
-                builder.setContentTitle("Your notification title");
-                builder.setContentText("Your notification content.");
+        // Set notification content intent to take user to fullscreen UI if user taps on the
+        // notification body.
+        builder.SetContentIntent(pendingIntent);
+        // Set full screen intent to trigger display of the fullscreen UI when the notification
+        // manager deems it appropriate.
+        builder.SetFullScreenIntent(pendingIntent, true);
 
-                // Set notification as insistent to cause your ringtone to loop.
-                Notification notification = builder.build();
-                notification.flags |= Notification.FLAG_INSISTENT;
+        // Setup notification content.
+        builder.SetSmallIcon(yourIconResourceId);
+        builder.SetContentTitle("Your notification title");
+        builder.SetContentText("Your notification content.");
 
-                // Use builder.addAction(..) to add buttons to answer or reject the call.
-                NotificationManager notificationManager = mContext.getSystemService(
-                    NotificationManager.class);
-                notificationManager.notify(YOUR_CHANNEL_ID, YOUR_TAG, YOUR_ID, notification);
-            &lt;/code&gt;</code>
+        // Set notification as insistent to cause your ringtone to loop.
+        Notification notification = builder.Build();
+        notification.Flags |= NotificationFlags.Insistent;
+
+        // Use builder.AddAction(..) to add buttons to answer or reject the call.
+        var notificationManager = (NotificationManager?)context.GetSystemService(Context.NotificationService);
+        notificationManager?.Notify(yourTag, yourId, notification);
+    }
+}</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/Connection#onShowIncomingCallUi()" title="Reference documentation">Java documentation for <code>android.telecom.Connection.onShowIncomingCallUi()</code>.</a>
@@ -4665,6 +4685,10 @@
                                  the in-call app.</param>
         <summary>Notifies this <c>Connection</c> that the user has requested an RTT session.</summary>
         <remarks>
+          <para>Notifies this <c>Connection</c> that the user has requested an RTT session.
+            The connection service should call <see cref="M:Android.Telecom.Connection.SendRttInitiationSuccess" /> or
+            <see cref="M:Android.Telecom.Connection.SendRttInitiationFailure(Android.Telecom.RttSessionModifyResult)" /> to inform Telecom of the success or failure of the
+            request, respectively.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/telecom/Connection#onStartRtt(android.telecom.Connection.RttTextStream)" title="Reference documentation">Java documentation for <code>android.telecom.Connection.onStartRtt(android.telecom.Connection.RttTextStream)</code>.</a>
@@ -6136,7 +6160,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="reason">One of the reason codes defined in <c>RttModifyStatus</c>, with the
+        <param name="reason">One of the reason codes defined in <see cref="T:Android.Telecom.RttSessionModifyResult" />, with the
                           exception of <see cref="F:Android.Telecom.RttSessionModifyResult.Success" />.</param>
         <summary>Informs listeners that a previously requested RTT session via
             <see cref="P:Android.Telecom.ConnectionRequest.IsRequestingRtt" /> or <see cref="M:Android.Telecom.Connection.OnStartRtt(Android.Telecom.Connection.RttTextStream)" />
@@ -6329,7 +6353,7 @@
       <Docs>
         <param name="address">The new address.</param>
         <param name="presentation">The presentation requirements for the address.
-                   See <c>TelecomManager</c> for valid values.</param>
+                   See <see cref="T:Android.Telecom.Presentation" /> for valid values.</param>
         <summary>Sets the value of the <see cref="P:Android.Telecom.Connection.Address" /> property.</summary>
         <remarks>
           <para>Sets the value of the <see cref="P:Android.Telecom.Connection.Address" /> property.</para>
@@ -6383,8 +6407,9 @@
         <param name="useCase">An integer code defined by <see cref="T:Android.Telecom.AudioProcessingUseCase" /> for when the call is in state
                 <see cref="F:Android.Telecom.Connection.StateAudioProcessing" /></param>
         <summary>Sets this connection to the audio processing state and specifies the use case. In this state, the call is active, but an app on the local device intercepts its audio.</summary>
+        <exception cref="T:Java.Lang.IllegalStateException">if called on a non-external call.</exception>
         <remarks>
-          <para>This method applies only to connections with the <c>PROPERTY_IS_EXTERNAL_CALL</c> property.</para>
+          <para>This method applies only to connections with the <see cref="F:Android.Telecom.ConnectionProperties.IsExternalCall" /> property.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/telecom/Connection#setAudioProcessing(int)" title="Reference documentation">Android reference for <code>android.telecom.Connection.setAudioProcessing</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -6494,7 +6519,7 @@
       <Docs>
         <param name="callerDisplayName">The new display name.</param>
         <param name="presentation">The presentation requirements for the handle.
-                   See <c>TelecomManager</c> for valid values.</param>
+                   See <see cref="T:Android.Telecom.Presentation" /> for valid values.</param>
         <summary>Sets the caller display name (CNAP).</summary>
         <remarks>
           <para>Sets the caller display name (CNAP).</para>
@@ -6988,9 +7013,10 @@
       </ReturnValue>
       <Parameters />
       <Docs>
-        <summary>Sets the state to simulated ringing, which presents the connection to the user after it has been in the <c>STATE_AUDIO_PROCESSING</c> state.</summary>
+        <summary>Sets the state to simulated ringing, which presents the connection to the user after it has been in the <see cref="F:Android.Telecom.Connection.StateAudioProcessing" /> state.</summary>
+        <exception cref="T:Java.Lang.IllegalStateException">if the call is non-external.</exception>
         <remarks>
-          <para>This method applies only to connections with the <c>PROPERTY_IS_EXTERNAL_CALL</c> property.</para>
+          <para>This method applies only to connections with the <see cref="F:Android.Telecom.ConnectionProperties.IsExternalCall" /> property.</para>
           <para><format type="text/html"><a href="https://developer.android.com/reference/android/telecom/Connection#setSimulatedRinging()" title="Reference documentation">Android reference for <code>android.telecom.Connection.setSimulatedRinging</code>.</a></format></para>
           <para>Portions of this page are modifications based on work created and shared by the <format type="text/html"><a href="https://developers.google.com/terms/site-policies" title="Android Open Source Project">Android Open Source Project</a></format> and used according to terms described in the <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
@@ -7252,7 +7278,7 @@
         </Parameter>
       </Parameters>
       <Docs>
-        <param name="state">An integer value of a <c>STATE_*</c> constant.</param>
+        <param name="state">A <see cref="T:Android.Telecom.ConnectionState" /> value.</param>
         <summary>Converts a connection state code to its diagnostic text.</summary>
         <returns>A string representation of the value.</returns>
         <remarks>

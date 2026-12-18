@@ -39,13 +39,13 @@
             to the group, or it may be <i>source-specific</i>, meaning that it
             represents a membership that receives only datagrams from a specific source
             address. Whether or not a membership key is source-specific may be determined
-            by invoking its <c>#sourceAddress() sourceAddress</c> method.</para>
+            by invoking its <see cref="M:Java.Nio.Channels.MembershipKey.SourceAddress" /> method.</para>
       <para>A membership key is valid upon creation and remains valid until the
-            membership is dropped by invoking the <c>#drop() drop</c> method, or
+            membership is dropped by invoking the <see cref="M:Java.Nio.Channels.MembershipKey.Drop" /> method, or
             the channel is closed. The validity of the membership key may be tested
-            by invoking its <c>#isValid() isValid</c> method.</para>
+            by invoking its <see cref="P:Java.Nio.Channels.MembershipKey.IsValid" /> method.</para>
       <para>Where a membership key is not source-specific and the underlying operation
-            system supports source filtering, then the <c>#block block</c> and <c>#unblock unblock</c> methods can be used to block or unblock multicast datagrams
+            system supports source filtering, then the <see cref="M:Java.Nio.Channels.MembershipKey.Block(Java.Net.InetAddress)" /> and <see cref="M:Java.Nio.Channels.MembershipKey.Unblock(Java.Net.InetAddress)" /> methods can be used to block or unblock multicast datagrams
             from particular source addresses.</para>
       <para>Added in 1.7.</para>
       <para>
@@ -174,6 +174,12 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalArgumentException">If the <c>source</c> parameter is not a unicast address or
+                is not the same address type as the multicast group</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">If this membership key is source-specific or is no longer valid</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">If the underlying operating system does not support source
+                filtering</exception>
+        <exception cref="T:Java.IO.IOException">If an I/O error occurs</exception>
       </Docs>
     </Member>
     <Member MemberName="Drop">
@@ -212,9 +218,9 @@
           <para>After membership is dropped it may still be possible to receive
             datagrams sent to the group. This can arise when datagrams are waiting to
             be received in the socket's receive buffer. After membership is dropped
-            then the channel may <c>MulticastChannel#join join</c> the group again
+            then the channel may <c>join</c> the group again
             in which case a new membership key is returned.</para>
-          <para>Upon return, this membership object will be <c>#isValid() invalid</c>.
+          <para>Upon return, this membership object will be <see cref="P:Java.Nio.Channels.MembershipKey.IsValid">invalid</see>.
             If the multicast group membership is already invalid then invoking this
             method has no effect. Once a multicast group membership is invalid,
             it remains invalid forever.</para>
@@ -265,7 +271,7 @@
         <remarks>
           <para>Returns the multicast group for which this membership key was created.
             This method will continue to return the group even after the membership
-            becomes <c>#isValid invalid</c>.</para>
+            becomes <see cref="P:Java.Nio.Channels.MembershipKey.IsValid">invalid</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/MembershipKey#group()" title="Reference documentation">Java documentation for <code>java.nio.channels.MembershipKey.group()</code>.</a>
@@ -376,7 +382,7 @@
         <remarks>
           <para>Returns the network interface for which this membership key was created.
             This method will continue to return the network interface even after the
-            membership becomes <c>#isValid invalid</c>.</para>
+            membership becomes <see cref="P:Java.Nio.Channels.MembershipKey.IsValid">invalid</see>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/MembershipKey#networkInterface()" title="Reference documentation">Java documentation for <code>java.nio.channels.MembershipKey.networkInterface()</code>.</a>
@@ -532,11 +538,11 @@
       <Docs>
         <param name="source">The source address to unblock</param>
         <summary>Unblock multicast datagrams from the given source address that was
-            previously blocked using the <c>#block(InetAddress) block</c> method.</summary>
+            previously blocked using the <see cref="M:Java.Nio.Channels.MembershipKey.Block(Java.Net.InetAddress)" /> method.</summary>
         <returns>This membership key</returns>
         <remarks>
           <para>Unblock multicast datagrams from the given source address that was
-            previously blocked using the <c>#block(InetAddress) block</c> method.</para>
+            previously blocked using the <see cref="M:Java.Nio.Channels.MembershipKey.Block(Java.Net.InetAddress)" /> method.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/java/nio/channels/MembershipKey#unblock(java.net.InetAddress)" title="Reference documentation">Java documentation for <code>java.nio.channels.MembershipKey.unblock(java.net.InetAddress)</code>.</a>
@@ -548,6 +554,8 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">If the given source address is not currently blocked or the
+                membership key is no longer valid</exception>
       </Docs>
     </Member>
   </Members>

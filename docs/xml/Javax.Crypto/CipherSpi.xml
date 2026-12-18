@@ -37,7 +37,7 @@
       <para>In order to create an instance of <c>Cipher</c>, which
             encapsulates an instance of this <c>CipherSpi</c> class, an
             application calls one of the
-            <c>Cipher#getInstance(java.lang.String) getInstance</c>
+            <see cref="M:Javax.Crypto.Cipher.GetInstance(System.String)" />
             factory methods of the
             <c>Cipher Cipher</c> engine class and specifies the requested
             <i>transformation</i>.
@@ -59,9 +59,7 @@
       <para>(in the latter case,
             provider-specific default values for the mode and padding scheme are used).
             For example, the following is a valid transformation:</para>
-      <code lang="text/java">{@code
-                Cipher c = Cipher.getInstance("DES/CBC/PKCS5Padding");
-            }</code>
+      <code lang="text/java">                Cipher c = Cipher.getInstance("DES/CBC/PKCS5Padding");</code>
       <para>A provider may supply a separate class for each combination
             of <i>algorithm/mode/padding</i>, or may decide to provide more generic
             classes representing sub-transformations corresponding to
@@ -69,8 +67,8 @@
             (note the double slashes),
             in which case the requested mode and/or padding are set automatically by
             the <c>getInstance</c> methods of <c>Cipher</c>, which invoke
-            the <c>#engineSetMode(java.lang.String) engineSetMode</c> and
-            <c>#engineSetPadding(java.lang.String) engineSetPadding</c>
+            the <see cref="M:Javax.Crypto.CipherSpi.EngineSetMode(System.String)" /> and
+            <see cref="M:Javax.Crypto.CipherSpi.EngineSetPadding(System.String)" />
             methods of the provider's subclass of <c>CipherSpi</c>.</para>
       <para>A <c>Cipher</c> property in a provider master class may have one of
             the following formats:
@@ -311,15 +309,20 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Javax.Crypto.ShortBufferException">if the size of the <c>output</c> buffer is too small.</exception>
-        <exception cref="T:Javax.Crypto.IllegalBlockSizeException">if the size of the resulting bytes is not a multiple of the
-             cipher block size.</exception>
-        <exception cref="T:Javax.Crypto.BadPaddingException">if the padding of the data does not match the padding scheme.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the input buffer and the output buffer are the same
-             object.</exception>
-        <exception cref="T:Java.Lang.IllegalStateException">if this cipher instance is not initialized for encryption or
-             decryption.
-</exception>
+        <exception cref="T:Javax.Crypto.ShortBufferException">if there is insufficient space in the
+            output buffer</exception>
+        <exception cref="T:Javax.Crypto.IllegalBlockSizeException">if this cipher is a block cipher,
+            no padding has been requested, and the total
+            input length of the data processed by this cipher is not a multiple of
+            block size; or if this encryption algorithm is unable to
+            process the input data provided.</exception>
+        <exception cref="T:Javax.Crypto.BadPaddingException">if this cipher is in decryption mode,
+            and (un)padding has been requested, but the decrypted data is not
+            bounded by the appropriate padding bytes</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if either parameter is <c>null</c></exception>
+        <exception cref="T:Javax.Crypto.AEADBadTagException">if this cipher is decrypting in an
+            AEAD mode (such as GCM/CCM), and the received authentication tag
+            does not match the calculated value</exception>
       </Docs>
     </Member>
     <Member MemberName="EngineDoFinal">
@@ -387,10 +390,17 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Javax.Crypto.IllegalBlockSizeException">if the size of the resulting bytes is not a multiple of the
-             cipher block size.</exception>
-        <exception cref="T:Javax.Crypto.BadPaddingException">if the padding of the data does not match the padding scheme.
-</exception>
+        <exception cref="T:Javax.Crypto.IllegalBlockSizeException">if this cipher is a block cipher,
+            no padding has been requested, and the total
+            input length of the data processed by this cipher is not a multiple of
+            block size; or if this encryption algorithm is unable to
+            process the input data provided.</exception>
+        <exception cref="T:Javax.Crypto.BadPaddingException">if this cipher is in decryption mode,
+            and (un)padding has been requested, but the decrypted data is not
+            bounded by the appropriate padding bytes</exception>
+        <exception cref="T:Javax.Crypto.AEADBadTagException">if this cipher is decrypting in an
+            AEAD mode (such as GCM/CCM), and the received authentication tag
+            does not match the calculated value</exception>
       </Docs>
     </Member>
     <Member MemberName="EngineDoFinal">
@@ -466,11 +476,19 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Javax.Crypto.ShortBufferException">if the size of the <c>output</c> buffer is too small.</exception>
-        <exception cref="T:Javax.Crypto.IllegalBlockSizeException">if the size of the resulting bytes is not a multiple of the
-             cipher block size.</exception>
-        <exception cref="T:Javax.Crypto.BadPaddingException">if the padding of the data does not match the padding scheme.
-</exception>
+        <exception cref="T:Javax.Crypto.ShortBufferException">if the given output buffer is too small
+            to hold the result</exception>
+        <exception cref="T:Javax.Crypto.IllegalBlockSizeException">if this cipher is a block cipher,
+            no padding has been requested, and the total
+            input length of the data processed by this cipher is not a multiple of
+            block size; or if this encryption algorithm is unable to
+            process the input data provided.</exception>
+        <exception cref="T:Javax.Crypto.BadPaddingException">if this cipher is in decryption mode,
+            and (un)padding has been requested, but the decrypted data is not
+            bounded by the appropriate padding bytes</exception>
+        <exception cref="T:Javax.Crypto.AEADBadTagException">if this cipher is decrypting in an
+            AEAD mode (such as GCM/CCM), and the received authentication tag
+            does not match the calculated value</exception>
       </Docs>
     </Member>
     <Member MemberName="EngineGetBlockSize">
@@ -599,9 +617,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Security.InvalidKeyException">if the size of the key cannot be determined by this
-             implementation.
-</exception>
+        <exception cref="T:Java.Security.InvalidKeyException">if <c>key</c> is invalid.</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if this method is not overridden by the provider.</exception>
       </Docs>
     </Member>
     <Member MemberName="EngineGetOutputSize">
@@ -748,8 +765,8 @@
             <c>InvalidKeyException</c> if it is being
             initialized for decryption or key unwrapping.
             The generated parameters can be retrieved using
-            <c>#engineGetParameters() engineGetParameters</c> or
-            <c>#engineGetIV() engineGetIV</c> (if the parameter is an IV).</para>
+            <see cref="M:Javax.Crypto.CipherSpi.EngineGetParameters" /> or
+            <see cref="M:Javax.Crypto.CipherSpi.EngineGetIV" /> (if the parameter is an IV).</para>
           <para>If this cipher requires algorithm parameters that cannot be
             derived from the input parameters, and there are no reasonable
             provider-specific default values, initialization will
@@ -773,9 +790,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Security.InvalidKeyException">if the specified key cannot be used to initialize this cipher
-             instance.
-</exception>
+        <exception cref="T:Java.Security.InvalidKeyException">if the given key is inappropriate for
+            initializing this cipher, or requires
+            algorithm parameters that cannot be
+            determined from the given key.</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if <c>opmode</c> is
+            <c>WRAP_MODE</c> or <c>UNWRAP_MODE</c> is not implemented
+            by the cipher.</exception>
       </Docs>
     </Member>
     <Member MemberName="EngineInit">
@@ -827,8 +848,8 @@
             <c>InvalidAlgorithmParameterException</c> if it is being
             initialized for decryption or key unwrapping.
             The generated parameters can be retrieved using
-            <c>#engineGetParameters() engineGetParameters</c> or
-            <c>#engineGetIV() engineGetIV</c> (if the parameter is an IV).</para>
+            <see cref="M:Javax.Crypto.CipherSpi.EngineGetParameters" /> or
+            <see cref="M:Javax.Crypto.CipherSpi.EngineGetIV" /> (if the parameter is an IV).</para>
           <para>If this cipher requires algorithm parameters that cannot be
             derived from the input parameters, and there are no reasonable
             provider-specific default values, initialization will
@@ -852,11 +873,15 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Security.InvalidKeyException">if the specified key cannot be used to initialize this cipher
-             instance.</exception>
-        <exception cref="T:Java.Security.InvalidAlgorithmParameterException">if the specified parameters are inappropriate for this
-             cipher.
-</exception>
+        <exception cref="T:Java.Security.InvalidKeyException">if the given key is inappropriate for
+            initializing this cipher</exception>
+        <exception cref="T:Java.Security.InvalidAlgorithmParameterException">if the given algorithm
+            parameters are inappropriate for this cipher,
+            or if this cipher is being initialized for decryption or key unwrapping, requires
+            algorithm parameters, and <c>params</c> is null.</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if <c>opmode</c> is
+            <c>WRAP_MODE</c> or <c>UNWRAP_MODE</c> is not implemented
+            by the cipher.</exception>
       </Docs>
     </Member>
     <Member MemberName="EngineInit">
@@ -908,8 +933,8 @@
             <c>InvalidAlgorithmParameterException</c> if it is being
             initialized for decryption or key unwrapping.
             The generated parameters can be retrieved using
-            <c>#engineGetParameters() engineGetParameters</c> or
-            <c>#engineGetIV() engineGetIV</c> (if the parameter is an IV).</para>
+            <see cref="M:Javax.Crypto.CipherSpi.EngineGetParameters" /> or
+            <see cref="M:Javax.Crypto.CipherSpi.EngineGetIV" /> (if the parameter is an IV).</para>
           <para>If this cipher requires algorithm parameters that cannot be
             derived from the input parameters, and there are no reasonable
             provider-specific default values, initialization will
@@ -933,11 +958,15 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Security.InvalidKeyException">if the specified key cannot be used to initialize this cipher
-             instance.</exception>
-        <exception cref="T:Java.Security.InvalidAlgorithmParameterException">it the specified parameters are inappropriate for this
-             cipher.
-</exception>
+        <exception cref="T:Java.Security.InvalidKeyException">if the given key is inappropriate for
+            initializing this cipher</exception>
+        <exception cref="T:Java.Security.InvalidAlgorithmParameterException">if the given algorithm
+            parameters are inappropriate for this cipher,
+            or if this cipher is being initialized for decryption or key unwrapping, requires
+            algorithm parameters, and <c>params</c> is null.</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if <c>opmode</c> is
+            <c>WRAP_MODE</c> or <c>UNWRAP_MODE</c> is not implemented
+            by the cipher.</exception>
       </Docs>
     </Member>
     <Member MemberName="EngineSetMode">
@@ -979,9 +1008,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Security.NoSuchAlgorithmException">if the specified cipher mode is not supported by this
-             provider.
-</exception>
+        <exception cref="T:Java.Security.NoSuchAlgorithmException">if the requested cipher mode does
+            not exist</exception>
       </Docs>
     </Member>
     <Member MemberName="EngineSetPadding">
@@ -1023,9 +1051,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Javax.Crypto.NoSuchPaddingException">if the specified padding method is not supported by this
-             cipher.
-</exception>
+        <exception cref="T:Javax.Crypto.NoSuchPaddingException">if the requested padding mechanism
+            does not exist</exception>
       </Docs>
     </Member>
     <Member MemberName="EngineUnwrap">
@@ -1082,11 +1109,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Security.InvalidKeyException">if the <c>wrappedKey</c> cannot be unwrapped to a key of
-             type <c>wrappedKeyType</c> for the <c>wrappedKeyAlgorithm</c>.</exception>
-        <exception cref="T:Java.Security.NoSuchAlgorithmException">if no provider can be found that can create a key of type
-             <c>wrappedKeyType</c> for the <c>wrappedKeyAlgorithm</c>.
-</exception>
+        <exception cref="T:Java.Security.InvalidKeyException">if <c>wrappedKey</c> does not
+            represent a wrapped key of type <c>wrappedKeyType</c> for
+            the <c>wrappedKeyAlgorithm</c>.</exception>
+        <exception cref="T:Java.Security.NoSuchAlgorithmException">if no installed providers
+            can create keys of type <c>wrappedKeyType</c> for the
+            <c>wrappedKeyAlgorithm</c>.</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if this method is not supported.</exception>
       </Docs>
     </Member>
     <Member MemberName="EngineUpdate">
@@ -1147,8 +1176,9 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Javax.Crypto.ShortBufferException">if the size of the <c>output</c> buffer is too small.
-</exception>
+        <exception cref="T:Javax.Crypto.ShortBufferException">if there is insufficient space in the
+            output buffer</exception>
+        <exception cref="T:Java.Lang.NullPointerException">if either parameter is <c>null</c></exception>
       </Docs>
     </Member>
     <Member MemberName="EngineUpdate">
@@ -1205,10 +1235,6 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Java.Lang.IllegalStateException">if this cipher instance is not initialized for encryption or
-             decryption.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if the input is null, or if <c>inputOffset</c> and <c>inputLen</c> do not specify a valid chunk in the input buffer.
-</exception>
       </Docs>
     </Member>
     <Member MemberName="EngineUpdate">
@@ -1271,8 +1297,8 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Javax.Crypto.ShortBufferException">if the size of the <c>output</c> buffer is too small.
-</exception>
+        <exception cref="T:Javax.Crypto.ShortBufferException">if the given output buffer is too small
+            to hold the result</exception>
       </Docs>
     </Member>
     <Member MemberName="EngineUpdateAAD">
@@ -1324,6 +1350,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
+        <exception cref="T:Java.Lang.IllegalStateException">if this cipher is in a wrong state
+            (e.g., has not been initialized), does not accept AAD, or if
+            operating in either GCM or CCM mode and one of the <c>update</c>
+            methods has already been called for the active
+            encryption/decryption operation</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if this method
+            has not been overridden by an implementation</exception>
       </Docs>
     </Member>
     <Member MemberName="EngineUpdateAAD">
@@ -1375,12 +1408,13 @@
                      and used according to terms described in the 
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
-        <exception cref="T:Java.Lang.IllegalStateException">if this cipher instance is not initialized for encryption or
-             decryption.</exception>
-        <exception cref="T:Java.Lang.IllegalArgumentException">if <c>input</c> is <c>null</c>, or if <c>inputOffset</c> and
-             <c>inputLen</c> do not specify a valid chunk in the input
-             buffer.</exception>
-        <exception cref="T:Java.Lang.UnsupportedOperationException">if the cipher does not support AEAD</exception>
+        <exception cref="T:Java.Lang.IllegalStateException">if this cipher is in a wrong state
+            (e.g., has not been initialized), does not accept AAD, or if
+            operating in either GCM or CCM mode and one of the <c>update</c>
+            methods has already been called for the active
+            encryption/decryption operation</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if this method
+            has not been overridden by an implementation</exception>
       </Docs>
     </Member>
     <Member MemberName="EngineWrap">
@@ -1431,10 +1465,13 @@
                     <format type="text/html"><a href="https://creativecommons.org/licenses/by/2.5/" title="Creative Commons 2.5 Attribution License">Creative Commons 2.5 Attribution License.</a></format></para>
         </remarks>
         <since version="Added in API level 1" />
-        <exception cref="T:Javax.Crypto.IllegalBlockSizeException">if the size of the resulting bytes is not a multiple of the
-             cipher block size.</exception>
-        <exception cref="T:Java.Security.InvalidKeyException">if this cipher instance cannot wrap this key.
-</exception>
+        <exception cref="T:Javax.Crypto.IllegalBlockSizeException">if this cipher is a block cipher,
+            no padding has been requested, and the length of the encoding of the
+            key to be wrapped is not a multiple of the block size.</exception>
+        <exception cref="T:Java.Security.InvalidKeyException">if it is impossible or unsafe to
+            wrap the key with this cipher (e.g., a hardware protected key is
+            being passed to a software-only cipher).</exception>
+        <exception cref="T:Java.Lang.UnsupportedOperationException">if this method is not supported.</exception>
       </Docs>
     </Member>
     <Member MemberName="JniPeerMembers">

@@ -61,17 +61,18 @@
             level tokens.</para>
       <para>The current event state of the parser
             can be determined by calling the
-            <see cref="P:Org.XmlPull.V1.IXmlPullParser.EventType" /> method.
+            <see cref="P:Org.XmlPull.V1.IXmlPullParser.EventType" /> property.
             Initially, the parser is in the START_DOCUMENT
             state.</para>
       <para>The method <see cref="M:Org.XmlPull.V1.IXmlPullParser.Next" /> advances the parser to the
-            next event. The int value returned from next determines the current parser
-            state and is identical to the value returned from following calls to
-            getEventType ().</para>
+            next event. The <see cref="T:Org.XmlPull.V1.XmlPullParserNode" /> value returned from
+            <see cref="M:Org.XmlPull.V1.IXmlPullParser.Next" /> determines the current parser
+            state and is identical to the value returned from following reads of
+            <see cref="P:Org.XmlPull.V1.IXmlPullParser.EventType" />.</para>
       <para>Th following event types are seen by <see cref="M:Org.XmlPull.V1.IXmlPullParser.Next" />&lt;dl&gt;
             &lt;dt&gt;START_TAG&lt;dd&gt; An XML start tag was read.
             &lt;dt&gt;TEXT&lt;dd&gt; Text content was read;
-            the text content can be retrieved using the <see cref="P:Org.XmlPull.V1.IXmlPullParser.Text" /> method.
+            the text content can be retrieved using the <see cref="P:Org.XmlPull.V1.IXmlPullParser.Text" /> property.
              (when in validating mode <see cref="M:Org.XmlPull.V1.IXmlPullParser.Next" /> will not report ignorable whitespace, use <see cref="M:Org.XmlPull.V1.IXmlPullParser.NextToken" /> instead)
             &lt;dt&gt;END_TAG&lt;dd&gt; An end tag was read
             &lt;dt&gt;END_DOCUMENT&lt;dd&gt; No more events are available
@@ -93,42 +94,35 @@
                       and it was not declared in XMLDecl
             &lt;/ul&gt;
             
-            A minimal example for using this API may look as follows:</para>
-      <code lang="text/java">import java.io.IOException;
-            import java.io.StringReader;
-            
-            import org.xmlpull.v1.XmlPullParser;
-            import org.xmlpull.v1.&lt;a href="XmlPullParserException.html"&gt;XmlPullParserException&lt;/a&gt;;
-            import org.xmlpull.v1.&lt;a href="XmlPullParserFactory.html"&gt;XmlPullParserFactory&lt;/a&gt;;
-            
-            public class SimpleXmlPullApp
+            In .NET, <see cref="M:Org.XmlPull.V1.XmlPullParserFactory.NewPullParser" /> returns a
+            <see cref="T:System.Xml.XmlReader" />. This example wraps an XML reader in
+            <see cref="T:Android.Runtime.XmlReaderPullParser" /> to use the pull-parser event API:</para>
+      <code lang="csharp">using var input = new System.IO.StringReader("&lt;foo&gt;Hello World!&lt;/foo&gt;");
+            using var reader = System.Xml.XmlReader.Create(input);
+            using var parser = new Android.Runtime.XmlReaderPullParser(reader);
+
+            var eventType = parser.EventType;
+            while (eventType != Org.XmlPull.V1.XmlPullParserNode.EndDocument)
             {
-            
-                public static void main (String args[])
-                    throws XmlPullParserException, IOException
+                switch (eventType)
                 {
-                    XmlPullParserFactory factory = XmlPullParserFactory.newInstance();
-                    factory.setNamespaceAware(true);
-                    XmlPullParser xpp = factory.newPullParser();
-            
-                    xpp.&lt;a href="#setInput"&gt;setInput&lt;/a&gt;( new StringReader ( "&amp;lt;foo&gt;Hello World!&amp;lt;/foo&gt;" ) );
-                    int eventType = xpp.getEventType();
-                    while (eventType != XmlPullParser.END_DOCUMENT) {
-                     if(eventType == XmlPullParser.START_DOCUMENT) {
-                         System.out.println("Start document");
-                     } else if(eventType == XmlPullParser.START_TAG) {
-                         System.out.println("Start tag "+xpp.&lt;a href="#getName()"&gt;getName()&lt;/a&gt;);
-                     } else if(eventType == XmlPullParser.END_TAG) {
-                         System.out.println("End tag "+xpp.getName());
-                     } else if(eventType == XmlPullParser.TEXT) {
-                         System.out.println("Text "+xpp.&lt;a href="#getText()"&gt;getText()&lt;/a&gt;);
-                     }
-                     eventType = xpp.next();
-                    }
-                    System.out.println("End document");
+                    case Org.XmlPull.V1.XmlPullParserNode.StartDocument:
+                        System.Console.WriteLine("Start document");
+                        break;
+                    case Org.XmlPull.V1.XmlPullParserNode.StartTag:
+                        System.Console.WriteLine("Start tag " + parser.Name);
+                        break;
+                    case Org.XmlPull.V1.XmlPullParserNode.EndTag:
+                        System.Console.WriteLine("End tag " + parser.Name);
+                        break;
+                    case Org.XmlPull.V1.XmlPullParserNode.Text:
+                        System.Console.WriteLine("Text " + parser.Text);
+                        break;
                 }
+
+                eventType = parser.Next();
             }
-            </code>
+            System.Console.WriteLine("End document");</code>
       <para>The above example will generate the following output:</para>
       <code lang="text/java">Start document
             Start tag foo
@@ -891,15 +885,19 @@
           <para>If the prefix was not declared in the current scope,
             null is returned. The default namespace is included
             in the namespace table and is available via
-            getNamespace (null).</para>
-          <para>This method is a convenience method for</para>
-          <code lang="text/java">for (int i = getNamespaceCount(getDepth ())-1; i &gt;= 0; i--) {
-              if (getNamespacePrefix(i).equals( prefix )) {
-                return getNamespaceUri(i);
-              }
-             }
-             return null;
-            </code>
+            <see cref="M:Org.XmlPull.V1.IXmlPullParser.GetNamespace(System.String)">GetNamespace(null)</see>.</para>
+          <para>This method is a convenience method for the following lookup in
+            implementations that support namespace stack enumeration:</para>
+          <code lang="csharp">static string? FindDeclaredNamespace(Org.XmlPull.V1.IXmlPullParser parser, string? prefix)
+            {
+                for (int i = parser.GetNamespaceCount(parser.Depth) - 1; i &gt;= 0; i--)
+                {
+                    if (parser.GetNamespacePrefix(i) == prefix)
+                        return parser.GetNamespaceUri(i);
+                }
+
+                return null;
+            }</code>
           <para><b>Please note:</b> parser implementations
             may provide more efficient lookup, e.g. using a Hashtable.
             The 'xml' prefix is bound to "http://www.w3.org/XML/1998/namespace", as
@@ -956,15 +954,17 @@
              this function with <see cref="P:Org.XmlPull.V1.IXmlPullParser.Depth" />+1 argument to retrieve position of namespace
              prefixes and URIs that were declared on corresponding START_TAG.</para>
           <para><b>NOTE:</b> to retrieve list of namespaces declared in current element:</para>
-          <code lang="text/java">XmlPullParser pp = ...
-                  int nsStart = pp.getNamespaceCount(pp.getDepth()-1);
-                  int nsEnd = pp.getNamespaceCount(pp.getDepth());
-                  for (int i = nsStart; i &lt; nsEnd; i++) {
-                     String prefix = pp.getNamespacePrefix(i);
-                     String ns = pp.getNamespaceUri(i);
-                      // ...
-                 }
-            </code>
+          <code lang="csharp">static void PrintNamespaces(Org.XmlPull.V1.IXmlPullParser parser)
+            {
+                int start = parser.GetNamespaceCount(parser.Depth - 1);
+                int end = parser.GetNamespaceCount(parser.Depth);
+                for (int i = start; i &lt; end; i++)
+                {
+                    string? prefix = parser.GetNamespacePrefix(i);
+                    string? uri = parser.GetNamespaceUri(i);
+                    System.Console.WriteLine($"{prefix}: {uri}");
+                }
+            }</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/org/xmlpull/v1/XmlPullParser#getNamespaceCount(int)" title="Reference documentation">Java documentation for <code>org.xmlpull.v1.XmlPullParser.getNamespaceCount(int)</code>.</a>
@@ -1494,15 +1494,18 @@
             otherwise throw an exception.
             It will skip whitespace TEXT before actual tag if any.</para>
           <para>essentially it does this</para>
-          <code lang="text/java">int eventType = next();
-              if(eventType == TEXT &amp;&amp;  isWhitespace()) {   // skip whitespace
-                 eventType = next();
-              }
-              if (eventType != START_TAG &amp;&amp;  eventType != END_TAG) {
-                 throw new XmlPullParserException("expected start or end tag", this, null);
-              }
-              return eventType;
-            </code>
+          <code lang="csharp">static Org.XmlPull.V1.XmlPullParserNode ReadNextTag(Org.XmlPull.V1.IXmlPullParser parser)
+            {
+                var eventType = parser.Next();
+                if (eventType == Org.XmlPull.V1.XmlPullParserNode.Text &amp;&amp; parser.IsWhitespace)
+                    eventType = parser.Next();
+
+                if (eventType != Org.XmlPull.V1.XmlPullParserNode.StartTag
+                    &amp;&amp; eventType != Org.XmlPull.V1.XmlPullParserNode.EndTag)
+                    throw new Org.XmlPull.V1.XmlPullParserException("Expected a start or end tag.");
+
+                return eventType;
+            }</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/org/xmlpull/v1/XmlPullParser#nextTag()" title="Reference documentation">Java documentation for <code>org.xmlpull.v1.XmlPullParser.nextTag()</code>.</a>
@@ -1552,42 +1555,46 @@
             &lt;li&gt;&lt;tag&gt;foo&lt;/tag&gt;
             &lt;li&gt;&lt;tag&gt;&lt;/tag&gt; (which is equivalent to &lt;tag/&gt;
             both input can be parsed with the same code:</para>
-          <code lang="text/java">p.nextTag()
-              p.requireEvent(p.START_TAG, "", "tag");
-              String content = p.nextText();
-              p.requireEvent(p.END_TAG, "", "tag");
-            </code>
+          <code lang="csharp">static string? ReadTagText(Org.XmlPull.V1.IXmlPullParser parser)
+            {
+                parser.NextTag();
+                parser.Require(Org.XmlPull.V1.XmlPullParserNode.StartTag, "", "tag");
+                string? content = parser.NextText();
+                parser.Require(Org.XmlPull.V1.XmlPullParserNode.EndTag, "", "tag");
+                return content;
+            }</code>
           <para>This function together with nextTag make it very easy to parse XML that has
             no mixed content.</para>
           <para />
           <para>Essentially it does this</para>
-          <code lang="text/java">if(getEventType() != START_TAG) {
-                throw new XmlPullParserException(
-                  "parser must be on START_TAG to read next text", this, null);
-             }
-             int eventType = next();
-             if(eventType == TEXT) {
-                String result = getText();
-                eventType = next();
-                if(eventType != END_TAG) {
-                  throw new XmlPullParserException(
-                     "event TEXT it must be immediately followed by END_TAG", this, null);
-                 }
-                 return result;
-             } else if(eventType == END_TAG) {
-                return "";
-             } else {
-                throw new XmlPullParserException(
-                  "parser must be on START_TAG or TEXT to read text", this, null);
-             }
-            </code>
+          <code lang="csharp">static string? ReadNextText(Org.XmlPull.V1.IXmlPullParser parser)
+            {
+                if (parser.EventType != Org.XmlPull.V1.XmlPullParserNode.StartTag)
+                    throw new Org.XmlPull.V1.XmlPullParserException("Expected a start tag before reading text.");
+
+                var eventType = parser.Next();
+                if (eventType == Org.XmlPull.V1.XmlPullParserNode.EndTag)
+                    return "";
+
+                if (eventType != Org.XmlPull.V1.XmlPullParserNode.Text)
+                    throw new Org.XmlPull.V1.XmlPullParserException("Expected text or an end tag.");
+
+                string? result = parser.Text;
+                if (parser.Next() != Org.XmlPull.V1.XmlPullParserNode.EndTag)
+                    throw new Org.XmlPull.V1.XmlPullParserException("Expected an end tag immediately after text.");
+
+                return result;
+            }</code>
           <para><b>Warning:</b> Prior to API level 14, the pull parser returned by <c>android.util.Xml</c> did not always advance to the END_TAG event when this method was called.
-            Work around by using manually advancing after calls to nextText():</para>
-          <code lang="text/java">String text = xpp.nextText();
-             if (xpp.getEventType() != XmlPullParser.END_TAG) {
-                 xpp.next();
-             }
-            </code>
+            Work around by manually advancing after calls to <see cref="M:Org.XmlPull.V1.IXmlPullParser.NextText" />:</para>
+          <code lang="csharp">static string? ReadTextBeforeApi14(Org.XmlPull.V1.IXmlPullParser parser)
+            {
+                string? text = parser.NextText();
+                if (parser.EventType != Org.XmlPull.V1.XmlPullParserNode.EndTag)
+                    parser.Next();
+
+                return text;
+            }</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/org/xmlpull/v1/XmlPullParser#nextText()" title="Reference documentation">Java documentation for <code>org.xmlpull.v1.XmlPullParser.nextText()</code>.</a>
@@ -1865,11 +1872,14 @@
             the expected event and the current event that is not meeting the
             requirement.</para>
           <para>Essentially it does this</para>
-          <code lang="text/java">if (type != getEventType()
-             || (namespace != null &amp;&amp;  !namespace.equals( getNamespace () ) )
-             || (name != null &amp;&amp;  !name.equals( getName() ) ) )
-                throw new XmlPullParserException( "expected "+ TYPES[ type ]+getPositionDescription());
-            </code>
+          <code lang="csharp">static void CheckEvent(Org.XmlPull.V1.IXmlPullParser parser,
+                Org.XmlPull.V1.XmlPullParserNode type, string? namespaceUri, string? name)
+            {
+                if (type != parser.EventType
+                    || (namespaceUri != null &amp;&amp; namespaceUri != parser.Namespace)
+                    || (name != null &amp;&amp; name != parser.Name))
+                    throw new Org.XmlPull.V1.XmlPullParserException($"Expected {type} at {parser.PositionDescription}.");
+            }</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/org/xmlpull/v1/XmlPullParser#require(int,%20java.lang.String,%20java.lang.String)" title="Reference documentation">Java documentation for <code>org.xmlpull.v1.XmlPullParser.require(int, java.lang.String, java.lang.String)</code>.</a>
