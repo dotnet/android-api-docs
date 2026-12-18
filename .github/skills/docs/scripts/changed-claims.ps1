@@ -4,12 +4,14 @@ Lists removed or changed documentation sentences that need a source-backed reaso
 
 .DESCRIPTION
 Compares the merge base of -Base and HEAD with the working tree. If you give -Head,
-compares the merge base of -Base and -Head with -Head. Writes each removed or changed
-sentence that mentions an API, an Android version, "only", "may", a permission, an
-exception or a qualifier such as "unless", "at least", "null" or "not". The script
-does not write a sentence that the diff adds again, without change, in the same file.
-A sentence that repeats in one file shows one time, with a count such as (x3).
-Read ../references/claim-review.md before you use the output.
+compares the merge base of -Base and -Head with -Head. Examines the text in <Docs>
+elements. Writes each complete sentence that has a removed or changed line and that
+mentions an API, an Android version, "only", "may", a permission, an exception or a
+qualifier such as "unless", "at least", "null" or "not". The line number is the line
+where the sentence starts in the merge-base file. The script does not write a sentence
+that the changed lines of the new file contain without change, for example a sentence
+that only has new line breaks. A sentence that repeats in one file shows one time,
+with a count such as (x3). Read ../references/claim-review.md before you use the output.
 
 .EXAMPLE
 pwsh .github/skills/docs/scripts/changed-claims.ps1
@@ -36,15 +38,50 @@ $rules = [ordered]@{
 }
 
 $splitTag = '</?(?:para|summary|remarks|returns|value|example|list|item|term|description|listheader|code)\b[^>]*>|</(?:param|typeparam|exception)>'
-# Keep these opening tags. They identify the parameter or the exception type.
+# Start a new sentence before these tags. Keep them, because they identify the parameter or the exception type.
 $keepTag = '<(?:param|typeparam|exception)\b[^>]*>'
+# A cut also removes the white space around it, so a sentence does not start or end with white space.
+$boundary = [regex]::new("\s*(?:(?:$splitTag)\s*)+|\s*(?=$keepTag)|(?<=[.!?])\s+(?=[A-Z<])|\z")
+$docsBlock = [regex]::new('(?s)<Docs>(.*?)</Docs>')
 
-function Get-Flat([string] $text) {
-    return ($text -replace '\s+', ' ' -replace $splitTag, "`n" -replace $keepTag, "`n`$0" -replace ' ?\n ?', "`n").Trim()
-}
+# $text is one side of the diff. Each line starts with a diff mark: ' ', '-' or '+'.
+# Returns each complete sentence in a <Docs> element that includes a line with $mark.
+# Index is the position of the sentence in $text.
+function Get-ChangedSentences([string] $text, [string] $mark) {
+    # The character ranges of the changed lines, in order.
+    $starts = [Collections.Generic.List[int]]::new()
+    $ends = [Collections.Generic.List[int]]::new()
+    foreach ($line in [regex]::Matches($text, "(?m)^[$mark].*")) {
+        $starts.Add($line.Index)
+        $ends.Add($line.Index + $line.Length)
+    }
+    if ($starts.Count -eq 0) { return }
 
-function Get-Sentences([string] $text) {
-    return [regex]::Split((Get-Flat $text), '\n+|(?<=[.!?])\s+(?=[A-Z<])') | Where-Object { $_.Trim().Length -gt 0 }
+    # Replace each diff mark with a space. This keeps the positions.
+    $clean = $text -replace '(?m)^.', ' '
+    foreach ($docs in $docsBlock.Matches($clean)) {
+        $body = $docs.Groups[1]
+        $k = $ends.BinarySearch($body.Index)
+        if ($k -lt 0) { $k = -bnot $k }
+        if ($k -ge $ends.Count -or $starts[$k] -ge $body.Index + $body.Length) { continue }
+
+        $value = $body.Value
+        $from = 0
+        # The last cut (\z) ends the last sentence.
+        foreach ($cut in $boundary.Matches($value)) {
+            $to = $cut.Index
+            if ($to -gt $from) {
+                # Find the first changed line that does not end before the sentence.
+                $start = $body.Index + $from
+                $k = $ends.BinarySearch($start)
+                if ($k -lt 0) { $k = -bnot $k }
+                if ($k -lt $ends.Count -and $starts[$k] -lt $body.Index + $to) {
+                    [pscustomobject]@{ Index = $start; Sentence = $value.Substring($from, $to - $from) -replace '\s+', ' ' }
+                }
+            }
+            $from = $to + $cut.Length
+        }
+    }
 }
 
 $tip = if ($Head) { $Head } else { 'HEAD' }
@@ -52,79 +89,47 @@ $mergeBase = git merge-base $Base $tip
 if ($LASTEXITCODE -ne 0 -or -not $mergeBase) { throw "Cannot find the merge base of '$Base' and '$tip'." }
 $mergeBase = $mergeBase.Trim()
 
-$diffArgs = @('-c', 'core.quotepath=off', 'diff', '--no-color', '--no-ext-diff', '--unified=0', $mergeBase)
+# Use a very large context, so that the diff contains the full old file and the full new file.
+$diffArgs = @('-c', 'core.quotepath=off', 'diff', '--no-color', '--no-ext-diff', '--no-renames', '--unified=1000000', $mergeBase)
 if ($Head) { $diffArgs += $Head }
 $diffArgs += @('--') + $Path
 
 $oldEncoding = [Console]::OutputEncoding
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 try {
-    $lines = & git @diffArgs
+    $diff = (& git @diffArgs) -join "`n"
     if ($LASTEXITCODE -ne 0) { throw 'git diff failed.' }
 } finally {
     [Console]::OutputEncoding = $oldEncoding
 }
 
-# A block is a run of removed lines. It keeps the old line number of its first line.
-$files = [ordered]@{}
-$current = $null
-$block = $null
-$oldLine = 0
-
-function Close-Block {
-    if ($script:block) { $script:current.Removed.Add($script:block) }
-    $script:block = $null
-}
-
-foreach ($line in $lines) {
-    if ($line.StartsWith('diff --git ')) {
-        Close-Block
-        $current = $null
-    } elseif ($line.StartsWith('+++ ')) {
-        $name = $line.Substring(4)
-        if ($name.StartsWith('b/')) { $name = $name.Substring(2) }
-        $current = [pscustomobject]@{ Removed = [Collections.Generic.List[object]]::new(); Added = [Text.StringBuilder]::new() }
-        $files[$name] = $current
-    } elseif ($null -eq $current) {
-        continue
-    } elseif ($line -match '^@@ -(\d+)') {
-        Close-Block
-        $oldLine = [int] $Matches[1]
-    } elseif ($line.StartsWith('-')) {
-        if (-not $block) { $block = [pscustomobject]@{ Line = $oldLine; Lines = [Collections.Generic.List[string]]::new() } }
-        $block.Lines.Add($line.Substring(1))
-        $oldLine++
-    } elseif ($line.StartsWith('+')) {
-        [void] $current.Added.Append(' ').Append($line.Substring(1))
-    }
-}
-Close-Block
-
 $results = [ordered]@{}
-foreach ($file in $files.Keys) {
-    $entry = $files[$file]
-    if ($entry.Removed.Count -eq 0) { continue }
-    $added = Get-Flat $entry.Added.ToString()
-    foreach ($removed in $entry.Removed) {
-        $raw = $removed.Lines -join "`n"
-        $searchFrom = 0
-        foreach ($sentence in Get-Sentences $raw) {
-            # Find the old line where the sentence starts. The sentence can wrap.
-            $start = [regex]::Escape($sentence.Substring(0, [Math]::Min(40, $sentence.Length))) -replace '\\ ', '\s+'
-            $match = [regex]::new($start).Match($raw, $searchFrom)
-            $offset = 0
-            if ($match.Success) {
-                $searchFrom = $match.Index + 1
-                $offset = ([regex]::Matches($raw.Substring(0, $match.Index), "`n")).Count
-            }
-            if ($added.Contains($sentence)) { continue }
-            $hits = @($rules.Keys | Where-Object { $sentence -match $rules[$_] })
-            if ($hits.Count -eq 0) { continue }
-            # Overloads often repeat a sentence. Write it one time for each file.
-            $key = "$file`n$sentence"
-            if ($results.Contains($key)) { $results[$key].Count++; continue }
-            $results[$key] = [pscustomobject]@{ File = $file; Line = $removed.Line + $offset; Count = 1; Hits = $hits -join ','; Sentence = $sentence }
-        }
+foreach ($chunk in $diff -split '(?m)^diff --git ') {
+    $hunk = [regex]::Match($chunk, '(?m)^@@ .*\n')
+    if (-not $hunk.Success) { continue }
+    $file = [regex]::Match($chunk, '(?m)^\+\+\+ (?:b/)?(.*)').Groups[1].Value
+    if ($file -eq '/dev/null') { $file = [regex]::Match($chunk, '(?m)^--- (?:a/)?(.*)').Groups[1].Value }
+    $body = $chunk.Substring($hunk.Index + $hunk.Length)
+    if ($body -match '(?m)^@@ ') { throw "$file has more than one diff hunk." }
+
+    # Remove the added lines to get the old file. Remove the removed lines to get the new file.
+    $old = $body -replace '(?m)^[+\\].*\n?', ''
+    if ($old -notmatch '(?m)^-') { continue }
+    $new = $body -replace '(?m)^[-\\].*\n?', ''
+
+    # A sentence is kept when a changed part of the new file contains it without change.
+    $kept = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($sentence in Get-ChangedSentences $new '+') { [void] $kept.Add($sentence.Sentence) }
+    foreach ($sentence in Get-ChangedSentences $old '-') {
+        if ($kept.Contains($sentence.Sentence)) { continue }
+        $hits = @(foreach ($rule in $rules.Keys) { if ($sentence.Sentence -match $rules[$rule]) { $rule } })
+        if ($hits.Count -eq 0) { continue }
+        # Overloads often repeat a sentence. Write it one time for each file.
+        $key = "$file`n$($sentence.Sentence)"
+        if ($results.Contains($key)) { $results[$key].Count++; continue }
+        # The line number is 1 more than the number of line breaks before the sentence.
+        $line = 1 + $sentence.Index - $old.Substring(0, $sentence.Index).Replace("`n", '').Length
+        $results[$key] = [pscustomobject]@{ File = $file; Line = $line; Count = 1; Hits = $hits -join ','; Sentence = $sentence.Sentence }
     }
 }
 

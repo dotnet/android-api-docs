@@ -158,8 +158,9 @@ The script compares the working tree with the merge base of `origin/main`.
 Use `-Base` for a different base. Use `-Head` to examine a commit. Use
 `-Path` to limit the files.
 
-The script writes each sentence that the diff removes or changes and that
-mentions one of these items:
+The script examines the text in `<Docs>` elements. It writes each complete
+sentence that has a removed or changed line and that mentions one of these
+items:
 
 - An API: a `<see>`, `<c>` or `<paramref>` element, or a call such as `Foo()`
 - An Android version, an API level or a target SDK
@@ -169,6 +170,12 @@ mentions one of these items:
 - A qualifier such as "unless", "at least", "null" or "not"
 
 The script does not examine added sentences. Use Rules 1 and 2 for added text.
+
+Each line of output starts with `file:line`. The line is the line where the
+sentence starts in the merge-base version of the file. Use
+`git show <merge base>:<file>` to see it. The script does not write a sentence
+that the new text contains without change, for example a sentence that only has
+new line breaks.
 
 For each line of output, do one of these steps:
 
