@@ -49,16 +49,16 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary><b>[icu enhancement]</b> ICU's replacement for <c>java.util.Calendar</c>.</summary>
+    <summary><b>[icu enhancement]</b> ICU's replacement for <see cref="T:Java.Util.Calendar" />.</summary>
     <remarks>
-      <para><b>[icu enhancement]</b> ICU's replacement for <c>java.util.Calendar</c>.&#160;Methods, fields, and other functionality specific to ICU are labeled '&lt;strong&gt;[icu]&lt;/strong&gt;'.</para>
+      <para><b>[icu enhancement]</b> ICU's replacement for <see cref="T:Java.Util.Calendar" />.&#160;Methods, fields, and other functionality specific to ICU are labeled '<b>[icu]</b>'.</para>
       <para>
         <c>Calendar</c> is an abstract base class for converting between
             a <c>Date</c> object and a set of integer fields such as
             <c>YEAR</c>, <c>MONTH</c>, <c>DAY</c>, <c>HOUR</c>,
             and so on. (A <c>Date</c> object represents a specific instant in
             time with millisecond precision. See
-            <c>Date</c>
+            <see cref="T:Java.Util.Date" />
             for information about the <c>Date</c> class.)</para>
       <para>Subclasses of <c>Calendar</c> interpret a <c>Date</c>
             according to the rules of a specific calendar system.  ICU4J contains
@@ -67,18 +67,16 @@
             class method, <c>getInstance</c>, for getting a generally useful
             object of this type. <c>Calendar</c>'s <c>getInstance</c> method
             returns a calendar of a type appropriate to the locale, whose
-            time fields have been initialized with the current date and time:
-            &lt;blockquote&gt;</para>
-      <code lang="text/java">Calendar rightNow = Calendar.getInstance()</code>
-      <para>&lt;/blockquote&gt;</para>
+            time fields have been initialized with the current date and time:</para>
+      <code lang="csharp">Calendar rightNow = Calendar.Instance!;</code>
       <para>When a <c>ULocale</c> is used by <c>getInstance</c>, its
             '<c>calendar</c>' tag and value are retrieved if present.  If a recognized
             value is supplied, a calendar is provided and configured as appropriate.
             Currently recognized tags are "buddhist", "chinese", "coptic", "ethiopic",
             "gregorian", "hebrew", "islamic", "islamic-civil", "japanese", and "roc".  For
-            example: &lt;blockquote&gt;</para>
-      <code lang="text/java">Calendar cal = Calendar.getInstance(new ULocale("en_US@calendar=japanese"));</code>
-      <para>&lt;/blockquote&gt; will return an instance of JapaneseCalendar (using en_US conventions for
+            example:</para>
+      <code lang="csharp">Calendar cal = Calendar.GetInstance(new ULocale("en_US@calendar=japanese"))!;</code>
+      <para>will return an instance of JapaneseCalendar (using en_US conventions for
             minimum days in first week, start day of week, et cetera).</para>
       <para>A <c>Calendar</c> object can produce all the time field values
             needed to implement the date-time formatting for a particular language and
@@ -95,7 +93,7 @@
             <c>JANUARY</c>, <c>DAY_OF_MONTH</c> == 32 as February 1.  A
             non-lenient <c>GregorianCalendar</c> throws an exception when given
             out-of-range field settings.  When calendars recompute field values for
-            return by <c>get()</c>, they normalize them.  For example, a
+            return by <see cref="M:Android.Icu.Util.Calendar.Get(Android.Icu.Util.CalendarField)" />, they normalize them.  For example, a
             <c>GregorianCalendar</c> always produces <c>DAY_OF_MONTH</c>
             values between 1 and the length of the month.</para>
       <para>
@@ -108,10 +106,10 @@
             <c>WEEK_OF_YEAR</c> fields, <c>Calendar</c> must determine the
             first week of the month or year as a reference point.  The first week of a
             month or year is defined as the earliest seven day period beginning on
-            <see cref="P:Android.Icu.Util.Calendar.FirstDayOfWeek" /> and containing at least
-            <see cref="P:Android.Icu.Util.Calendar.MinimalDaysInFirstWeek" /> days of that month or year.  Weeks
+            <see cref="P:Android.Icu.Util.Calendar.FirstDayOfWeek"/> and containing at least
+            <see cref="P:Android.Icu.Util.Calendar.MinimalDaysInFirstWeek"/> days of that month or year.  Weeks
             numbered ..., -1, 0 precede the first week; weeks numbered 2, 3,... follow
-            it.  Note that the normalized numbering returned by <c>get()</c> may be
+            it.  Note that the normalized numbering returned by <see cref="M:Android.Icu.Util.Calendar.Get(Android.Icu.Util.CalendarField)" /> may be
             different.  For example, a specific <c>Calendar</c> subclass may
             designate the week before week 1 of a year as week <i>n</i> of the previous
             year.</para>
@@ -129,22 +127,15 @@
             will give preference to fields set more recently. For example, when
             determining the day, the calendar will look for one of the following
             combinations of fields.  The most recent combination, as determined by the
-            most recently set single field, will be used.
-            
-            &lt;blockquote&gt;</para>
-      <code lang="text/java">MONTH + DAY_OF_MONTH
-            MONTH + WEEK_OF_MONTH + DAY_OF_WEEK
-            MONTH + DAY_OF_WEEK_IN_MONTH + DAY_OF_WEEK
-            DAY_OF_YEAR
-            DAY_OF_WEEK + WEEK_OF_YEAR</code>
-      <para>&lt;/blockquote&gt;
-            
-            For the time of day:
-            
-            &lt;blockquote&gt;</para>
-      <code lang="text/java">HOUR_OF_DAY
-            AM_PM + HOUR</code>
-      <para>&lt;/blockquote&gt;</para>
+            most recently set single field, will be used.</para>
+      <code lang="text">MONTH + DAY_OF_MONTH
+MONTH + WEEK_OF_MONTH + DAY_OF_WEEK
+MONTH + DAY_OF_WEEK_IN_MONTH + DAY_OF_WEEK
+DAY_OF_YEAR
+DAY_OF_WEEK + WEEK_OF_YEAR</code>
+      <para>For the time of day:</para>
+      <code lang="text">HOUR_OF_DAY
+AM_PM + HOUR</code>
       <para><b>Ambiguous Wall Clock Time.</b> When time offset from UTC has
             changed, it produces an ambiguous time slot around the transition. For example,
             many US locations observe daylight saving time. On the date switching to daylight
@@ -159,7 +150,7 @@
             case, the ICU Calendar resolves the time using the UTC offset after the transition
             by default. For example, 1:30 AM on the date is resolved as 1:30 AM standard time.</para>
       <para>Ambiguous wall clock time resolution behaviors can be customized by Calendar APIs
-            <c>#setRepeatedWallTimeOption(int)</c> and <c>#setSkippedWallTimeOption(int)</c>.
+            <see cref="P:Android.Icu.Util.Calendar.RepeatedWallTimeOption" /> and <see cref="P:Android.Icu.Util.Calendar.SkippedWallTimeOption" />.
             These methods are available in ICU 49 or later versions.</para>
       <para><b>Note:</b> for some non-Gregorian calendars, different
             fields may be necessary for complete disambiguation. For example, a full
@@ -181,38 +172,37 @@
       </list>
       <para>The date or time format strings are not part of the definition of a
             calendar, as those must be modifiable or overridable by the user at
-            runtime. Use <c>DateFormat</c>
+            runtime. Use <see cref="T:Android.Icu.Text.DateFormat" />
             to format dates.</para>
       <para><b>Field manipulation methods</b></para>
       <para>
         <c>Calendar</c> fields can be changed using three methods:
-            <c>set()</c>, <c>add()</c>, and <c>roll()</c>.</para>
-      <para>&lt;strong&gt;<c>set(f, value)</c>&lt;/strong&gt; changes field
+            <c>Set</c>, <see cref="M:Android.Icu.Util.Calendar.Add(Android.Icu.Util.CalendarField,System.Int32)" />, and <c>Roll</c>.</para>
+      <para><b><c>Set(f, value)</c></b> changes field
             <c>f</c> to <c>value</c>.  In addition, it sets an
             internal member variable to indicate that field <c>f</c> has
             been changed. Although field <c>f</c> is changed immediately,
             the calendar's milliseconds is not recomputed until the next call to
-            <c>get()</c>, <see cref="P:Android.Icu.Util.Calendar.Time" />, or
-            <see cref="P:Android.Icu.Util.Calendar.TimeInMillis" /> is made. Thus, multiple calls to
-            <c>set()</c> do not trigger multiple, unnecessary
+            <see cref="M:Android.Icu.Util.Calendar.Get(Android.Icu.Util.CalendarField)" />, <see cref="P:Android.Icu.Util.Calendar.Time"/>, or
+            <see cref="P:Android.Icu.Util.Calendar.TimeInMillis"/> is made. Thus, multiple calls to
+            <c>Set</c> do not trigger multiple, unnecessary
             computations. As a result of changing a field using
-            <c>set()</c>, other fields may also change, depending on the
+            <c>Set</c>, other fields may also change, depending on the
             field, the field value, and the calendar system. In addition,
-            <c>get(f)</c> will not necessarily return <c>value</c>
+            <c>Get(f)</c> will not necessarily return <c>value</c>
             after the fields have been recomputed. The specifics are determined by
             the concrete calendar class.</para>
       <para><i>Example</i>: Consider a <c>GregorianCalendar</c>
-            originally set to August 31, 1999. Calling <c>set(Calendar.MONTH,
-            Calendar.SEPTEMBER)</c> sets the calendar to September 31,
+            originally set to August 31, 1999. Calling <c>Set(CalendarField.Month,
+            Calendar.September)</c> sets the calendar to September 31,
             1999. This is a temporary internal representation that resolves to
-            October 1, 1999 if <see cref="P:Android.Icu.Util.Calendar.Time" />is then called. However, a
-            call to <c>set(Calendar.DAY_OF_MONTH, 30)</c> before the call to
-            <see cref="P:Android.Icu.Util.Calendar.Time" /> sets the calendar to September 30, 1999, since
-            no recomputation occurs after <c>set()</c> itself.</para>
-      <para>&lt;strong&gt;<c>add(f, delta)</c>&lt;/strong&gt; adds <c>delta</c>
-            to field <c>f</c>.  This is equivalent to calling <c>set(f,
-            get(f) + delta)</c> with two adjustments:</para>
-      <para>&lt;blockquote&gt;</para>
+            October 1, 1999 if <see cref="P:Android.Icu.Util.Calendar.Time"/>is then called. However, a
+            call to <c>Set(CalendarField.DayOfMonth, 30)</c> before the call to
+            <see cref="P:Android.Icu.Util.Calendar.Time"/> sets the calendar to September 30, 1999, since
+            no recomputation occurs after <c>Set</c> itself.</para>
+      <para><b><c>Add(f, delta)</c></b> adds <c>delta</c>
+            to field <c>f</c>.  This is equivalent to calling <c>Set(f,
+            Get(f) + delta)</c> with two adjustments:</para>
       <para><b>Add rule 1</b>. The value of field <c>f</c>
               after the call minus the value of field <c>f</c> before the
               call is <c>delta</c>, modulo any overflow that has occurred in
@@ -228,12 +218,11 @@
               <c>DAY_OF_MONTH</c>. No adjustment is made to smaller fields
               that are not expected to be invariant. The calendar system
               determines what fields are expected to be invariant.</para>
-      <para>&lt;/blockquote&gt;</para>
-      <para>In addition, unlike <c>set()</c>, <c>add()</c> forces
+      <para>In addition, unlike <c>Set</c>, <see cref="M:Android.Icu.Util.Calendar.Add(Android.Icu.Util.CalendarField,System.Int32)" /> forces
             an immediate recomputation of the calendar's milliseconds and all
             fields.</para>
       <para><i>Example</i>: Consider a <c>GregorianCalendar</c>
-            originally set to August 31, 1999. Calling <c>add(Calendar.MONTH,
+            originally set to August 31, 1999. Calling <c>Add(CalendarField.Month,
             13)</c> sets the calendar to September 30, 2000. <b>Add rule
             1</b> sets the <c>MONTH</c> field to September, since
             adding 13 months to August gives September of the next year. Since
@@ -243,18 +232,16 @@
             it is a smaller field, <c>DAY_OF_WEEK</c> is not adjusted by
             rule 2, since it is expected to change when the month changes in a
             <c>GregorianCalendar</c>.</para>
-      <para>&lt;strong&gt;<c>roll(f, delta)</c>&lt;/strong&gt; adds
+      <para><b><c>Roll(f, delta)</c></b> adds
             <c>delta</c> to field <c>f</c> without changing larger
-            fields. This is equivalent to calling <c>add(f, delta)</c> with
+            fields. This is equivalent to calling <c>Add(f, delta)</c> with
             the following adjustment:</para>
-      <para>&lt;blockquote&gt;</para>
       <para><b>Roll rule</b>. Larger fields are unchanged after the
               call. A larger field represents a larger unit of
               time. <c>DAY_OF_MONTH</c> is a larger field than
               <c>HOUR</c>.</para>
-      <para>&lt;/blockquote&gt;</para>
       <para><i>Example</i>: Consider a <c>GregorianCalendar</c>
-            originally set to August 31, 1999. Calling <c>roll(Calendar.MONTH,
+            originally set to August 31, 1999. Calling <c>Roll(CalendarField.Month,
             8)</c> sets the calendar to April 30, <b>1999</b>.  Add
             rule 1 sets the <c>MONTH</c> field to April. Using a
             <c>GregorianCalendar</c>, the <c>DAY_OF_MONTH</c> cannot
@@ -263,9 +250,9 @@
             <c>YEAR</c> field value of 1999.</para>
       <para><i>Example</i>: Consider a <c>GregorianCalendar</c>
             originally set to Sunday June 6, 1999. Calling
-            <c>roll(Calendar.WEEK_OF_MONTH, -1)</c> sets the calendar to
+            <c>Roll(CalendarField.WeekOfMonth, -1)</c> sets the calendar to
             Tuesday June 1, 1999, whereas calling
-            <c>add(Calendar.WEEK_OF_MONTH, -1)</c> sets the calendar to
+            <c>Add(CalendarField.WeekOfMonth, -1)</c> sets the calendar to
             Sunday May 30, 1999. This is because the roll rule imposes an
             additional constraint: The <c>MONTH</c> must not change when the
             <c>WEEK_OF_MONTH</c> is rolled. Taken together with add rule 1,
@@ -275,26 +262,26 @@
             closest possible value to Sunday (where Sunday is the first day of the
             week).</para>
       <para><b>Usage model</b>. To motivate the behavior of
-            <c>add()</c> and <c>roll()</c>, consider a user interface
+            <see cref="M:Android.Icu.Util.Calendar.Add(Android.Icu.Util.CalendarField,System.Int32)" /> and <c>Roll</c>, consider a user interface
             component with increment and decrement buttons for the month, day, and
             year, and an underlying <c>GregorianCalendar</c>. If the
             interface reads January 31, 1999 and the user presses the month
             increment button, what should it read? If the underlying
-            implementation uses <c>set()</c>, it might read March 3, 1999. A
+            implementation uses <c>Set</c>, it might read March 3, 1999. A
             better result would be February 28, 1999. Furthermore, if the user
             presses the month increment button again, it should read March 31,
             1999, not March 28, 1999. By saving the original date and using either
-            <c>add()</c> or <c>roll()</c>, depending on whether larger
+            <see cref="M:Android.Icu.Util.Calendar.Add(Android.Icu.Util.CalendarField,System.Int32)" /> or <c>Roll</c>, depending on whether larger
             fields should be affected, the user interface can behave as most users
             will intuitively expect.</para>
-      <para><b>Note:</b> You should always use <c>#roll roll</c> and <c>#add add</c> rather
+      <para><b>Note:</b> You should always use <c>Roll</c> and <see cref="M:Android.Icu.Util.Calendar.Add(Android.Icu.Util.CalendarField,System.Int32)" /> rather
             than attempting to perform arithmetic operations directly on the fields
             of a <c>Calendar</c>.  It is quite possible for <c>Calendar</c> subclasses
             to have fields with non-linear behavior, for example missing months
             or days during non-leap years.  The subclasses' <c>add</c> and <c>roll</c>
             methods will take this into account, while simple arithmetic manipulations
             may give invalid results.</para>
-      <para>&lt;big&gt;&lt;big&gt;&lt;b&gt;Calendar Architecture in ICU4J&lt;/b&gt;&lt;/big&gt;&lt;/big&gt;</para>
+      <para><b>Calendar Architecture in ICU4J</b></para>
       <para>Recently the implementation of <c>Calendar</c> has changed
             significantly in order to better support subclassing. The original
             <c>Calendar</c> class was designed to support subclassing, but
@@ -306,21 +293,21 @@
             thoroughly. This section details the new subclassing API and other
             ways in which <c>android.icu.util.Calendar</c> differs from
             <c>java.util.Calendar</c>.</para>
-      <para>&lt;big&gt;&lt;b&gt;Changes&lt;/b&gt;&lt;/big&gt;</para>
+      <para><b>Changes</b></para>
       <para>Overview of changes between the classic <c>Calendar</c>
             architecture and the new architecture.</para>
       <list type="bullet">
         <item>
           <description>The <c>fields[]</c> array is <c>private</c> now
                 instead of <c>protected</c>.  Subclasses must access it
-                using the methods <see cref="M:Android.Icu.Util.Calendar.InternalSet(Android.Icu.Util.CalendarField,System.Int32)" /> and
-                <c>#internalGet</c>.  <b>Motivation:</b> Subclasses should
+                using the methods <see cref="M:Android.Icu.Util.Calendar.InternalSet(Android.Icu.Util.CalendarField,System.Int32)"/> and
+                <c>InternalGet</c>.  <b>Motivation:</b> Subclasses should
                 not directly access data members.</description>
         </item>
         <item>
           <description>The <c>time</c> long word is <c>private</c> now
                 instead of <c>protected</c>.  Subclasses may access it using
-                the method <see cref="M:Android.Icu.Util.Calendar.InternalGetTimeInMillis" />, which does not
+                the method <see cref="M:Android.Icu.Util.Calendar.InternalGetTimeInMillis"/>, which does not
                 provoke an update. <b>Motivation:</b> Subclasses should not
                 directly access data members.</description>
         </item>
@@ -332,7 +319,7 @@
                 should not have to reimplement common code. Certain behaviors are
                 common across calendar systems: The definition and behavior of
                 week-related fields and time fields, the arithmetic
-                (<c>#add(int, int) add</c> and <c>#roll(int, int) roll</c>) behavior of many
+                (<see cref="M:Android.Icu.Util.Calendar.Add(Android.Icu.Util.CalendarField,System.Int32)" /> and <see cref="M:Android.Icu.Util.Calendar.Roll(Android.Icu.Util.CalendarField,System.Int32)" />) behavior of many
                 fields, and the field validation system.</description>
         </item>
         <item>
@@ -341,7 +328,7 @@
         <item>
           <description>The <c>Calendar</c> base class contains some Gregorian
                 calendar algorithmic support that subclasses can use (specifically
-                in <see cref="M:Android.Icu.Util.Calendar.HandleComputeFields(System.Int32)" />).  Subclasses can use the
+                in <see cref="M:Android.Icu.Util.Calendar.HandleComputeFields(System.Int32)"/>).  Subclasses can use the
                 methods <c>getGregorianXxx()</c> to obtain precomputed
                 values. <b>Motivation:</b> This is required by all
                 <c>Calendar</c> subclasses in order to implement consistent
@@ -350,9 +337,9 @@
         </item>
         <item>
           <description>The <c>FIELD_COUNT</c> constant has been removed. Use
-                <see cref="P:Android.Icu.Util.Calendar.FieldCount" />.  In addition, framework API has been
+                <see cref="P:Android.Icu.Util.Calendar.FieldCount"/>.  In addition, framework API has been
                 added to allow subclasses to define additional fields.
-                &lt;b&gt;Motivation: &lt;/b&gt;The number of fields is not constant across
+                <b>Motivation: </b>The number of fields is not constant across
                 calendar systems.</description>
         </item>
         <item>
@@ -364,7 +351,7 @@
                 <c>Date(Long.MAX_VALUE)</c>. Instead, the
                 <c>Calendar</c> protected constants should be used.
                 <b>Motivation:</b> With
-                the addition of the <see cref="F:Android.Icu.Util.CalendarField.JulianDay" /> field, Julian day
+                the addition of the <see cref="F:Android.Icu.Util.CalendarField.JulianDay"/> field, Julian day
                 numbers must be restricted to a 32-bit <c>int</c>.  This
                 restricts the overall supported range. Furthermore, restricting
                 the supported range simplifies the computations by removing
@@ -373,11 +360,11 @@
                 <c>Long.MAX_VALUE</c>.</description>
         </item>
         <item>
-          <description>New fields are implemented: <see cref="F:Android.Icu.Util.CalendarField.JulianDay" /> defines
+          <description>New fields are implemented: <see cref="F:Android.Icu.Util.CalendarField.JulianDay"/> defines
                 single-field specification of the
-                date. <see cref="F:Android.Icu.Util.CalendarField.MillisecondsInDay" /> defines a single-field
-                specification of the wall time. <see cref="F:Android.Icu.Util.CalendarField.DowLocal" /> and
-                <see cref="F:Android.Icu.Util.CalendarField.YearWoy" /> implement localized day-of-week and
+                date. <see cref="F:Android.Icu.Util.CalendarField.MillisecondsInDay"/> defines a single-field
+                specification of the wall time. <see cref="F:Android.Icu.Util.CalendarField.DowLocal"/> and
+                <see cref="F:Android.Icu.Util.CalendarField.YearWoy"/> implement localized day-of-week and
                 week-of-year behavior.</description>
         </item>
         <item>
@@ -393,7 +380,7 @@
                 various international calendar systems.</description>
         </item>
       </list>
-      <para>&lt;big&gt;&lt;b&gt;Subclass API&lt;/b&gt;&lt;/big&gt;</para>
+      <para><b>Subclass API</b></para>
       <para>The original <c>Calendar</c> API was based on the experience
             of implementing a only a single subclass,
             <c>GregorianCalendar</c>. As a result, all of the subclassing
@@ -415,7 +402,7 @@
             <c>Calendar</c>. Subclasses no longer compute the week related
             fields and the time related fields. These are commonly handled for all
             calendars by the base class.</para>
-      <para>&lt;b&gt;Subclass computation of time <c>=&gt;</c> fields&lt;/b&gt;</para>
+      <para><b>Subclass computation of time <c>=&gt;</c> fields</b></para>
       <para>The <see cref="F:Android.Icu.Util.CalendarField.Era" />, <see cref="F:Android.Icu.Util.CalendarField.Year" />,
             <see cref="F:Android.Icu.Util.CalendarField.ExtendedYear" />, <see cref="F:Android.Icu.Util.CalendarField.Month" />,
             <see cref="F:Android.Icu.Util.CalendarField.DayOfMonth" />, and <see cref="F:Android.Icu.Util.CalendarField.DayOfYear" /> fields are
@@ -439,7 +426,7 @@
                 month, day of month, and extended year for the given date.</description>
         </item>
       </list>
-      <para>&lt;b&gt;Subclass computation of fields <c>=&gt;</c> time&lt;/b&gt;</para>
+      <para><b>Subclass computation of fields <c>=&gt;</c> time</b></para>
       <para>The interpretation of most field values is handled entirely by
             <c>Calendar</c>. <c>Calendar</c> determines which fields
             are set, which are not, which are set more recently, and so on. In
@@ -493,13 +480,13 @@
                 class.</description>
         </item>
         <item>
-          <description>Optionally, subclasses may override <c>#validateField</c>
+          <description>Optionally, subclasses may override <c>ValidateField</c>
                 to check any subclass-specific fields. If the
                 field's value is out of range, the method should throw an
                 <c>IllegalArgumentException</c>. The method may call
-                <c>super.validateField(field)</c> to handle fields in a
+                <c>base.ValidateField(field)</c> to handle fields in a
                 generic way, that is, to compare them to the range
-                <c>getMinimum(field)</c>..<c>getMaximum(field)</c>.</description>
+                <c>GetMinimum(field)</c>..<c>GetMaximum(field)</c>.</description>
         </item>
         <item>
           <description>Optionally, subclasses may override
@@ -511,24 +498,24 @@
         </item>
         <item>
           <description>Optionally, subclasses may override
-                <c>#handleGetDateFormat</c> to create a
+                <c>HandleGetDateFormat</c> to create a
                 <c>DateFormat</c> appropriate to this calendar. This is only
                 required if a calendar subclass redefines the use of a field (for
                 example, changes the <see cref="F:Android.Icu.Util.CalendarField.Era" /> field from a symbolic field
                 to a numeric one) or defines an additional field.</description>
         </item>
         <item>
-          <description>Optionally, subclasses may override <c>#roll roll</c> and
-                <c>#add add</c> to handle fields that are discontinuous. For
+          <description>Optionally, subclasses may override <c>Roll</c> and
+                <see cref="M:Android.Icu.Util.Calendar.Add(Android.Icu.Util.CalendarField,System.Int32)" /> to handle fields that are discontinuous. For
                 example, in the Hebrew calendar the month &quot;Adar I&quot; only
                 occurs in leap years; in other years the calendar jumps from
-                Shevat (month #4) to Adar (month #6). The <c>HebrewCalendar#add HebrewCalendar.add</c> and <c>HebrewCalendar#roll HebrewCalendar.roll</c> methods take this into
+                Shevat (month #4) to Adar (month #6). The <c>HebrewCalendar.Add</c> and <c>HebrewCalendar.Roll</c> methods take this into
                 account, so that adding 1 month to Shevat gives the proper result
-                (Adar) in a non-leap year. The protected utility method <c>#pinField pinField</c> is often useful when implementing these two
+                (Adar) in a non-leap year. The protected utility method <see cref="M:Android.Icu.Util.Calendar.PinField(Android.Icu.Util.CalendarField)" /> is often useful when implementing these two
                 methods.</description>
         </item>
       </list>
-      <para>&lt;big&gt;&lt;b&gt;Normalized behavior&lt;/b&gt;&lt;/big&gt;</para>
+      <para><b>Normalized behavior</b></para>
       <para>The behavior of certain fields has been made consistent across all
             calendar systems and implemented in <c>Calendar</c>.</para>
       <list type="bullet">
@@ -569,7 +556,7 @@
                 computed by the subclass.</description>
         </item>
       </list>
-      <para>&lt;big&gt;&lt;b&gt;Supported range&lt;/b&gt;&lt;/big&gt;</para>
+      <para><b>Supported range</b></para>
       <para>The allowable range of <c>Calendar</c> has been
             narrowed. <c>GregorianCalendar</c> used to attempt to support
             the range of dates with millisecond values from
@@ -582,7 +569,7 @@
             corresponds to years from ~5,800,000 BCE to ~5,800,000 CE. Programmers
             should use the protected constants in <c>Calendar</c> to
             specify an extremely early or extremely late date.</para>
-      <para>&lt;big&gt;&lt;b&gt;General notes&lt;/b&gt;&lt;/big&gt;</para>
+      <para><b>General notes</b></para>
       <list type="bullet">
         <item>
           <description>Calendars implementations are <i>proleptic</i>. For example,
@@ -816,7 +803,7 @@
         <remarks>
           <para>Add a signed amount to a specified field, using this calendar's rules.
             For example, to add three days to the current date, you can call
-            <c>add(Calendar.DATE, 3)</c>.</para>
+            <c>calendar.Add(Android.Icu.Util.CalendarField.Date, 3)</c>.</para>
           <para>When adding to certain fields, the values of other fields may conflict and
             need to be changed.  For example, when adding one to the <see cref="F:Android.Icu.Util.CalendarField.Month" /> field
             for the Gregorian date 1/31/96, the <see cref="F:Android.Icu.Util.CalendarField.DayOfMonth" /> field
@@ -839,8 +826,8 @@
           <para><b>Subclassing:</b></para>
           <para>This implementation of <c>add</c> assumes that the behavior of the
             field is continuous between its minimum and maximum, which are found by
-            calling <c>#getActualMinimum getActualMinimum</c> and
-            <c>#getActualMaximum getActualMaximum</c>.
+            calling <see cref="M:Android.Icu.Util.Calendar.GetActualMinimum(Android.Icu.Util.CalendarField)" /> and
+            <see cref="M:Android.Icu.Util.Calendar.GetActualMaximum(Android.Icu.Util.CalendarField)" />.
             For such fields, simple arithmetic operations are sufficient to
             perform the add.</para>
           <para>Subclasses that have fields for which this assumption of continuity breaks
@@ -848,7 +835,7 @@
             For example, in the Hebrew calendar the month "Adar I"
             only occurs in leap years; in other years the calendar jumps from
             Shevat (month #4) to Adar (month #6).  The
-            <c>HebrewCalendar#add HebrewCalendar.add</c> method takes this into account,
+            <c>HebrewCalendar.Add</c> method takes this into account,
             so that adding one month
             to a date in Shevat gives the proper result (Adar) in a non-leap year.</para>
           <para />
@@ -1498,7 +1485,7 @@
             subclasses that are Gregorian derivatives.  Subclasses may call this
             method to perform a Gregorian calendar millis-&gt;fields computation.
             To perform a Gregorian calendar fields-&gt;millis computation, call
-            computeGregorianMonthStart().</para>
+            <see cref="M:Android.Icu.Util.Calendar.ComputeGregorianMonthStart(System.Int32,System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/util/Calendar#computeGregorianFields(int)" title="Reference documentation">Java documentation for <code>android.icu.util.Calendar.computeGregorianFields(int)</code>.</a>
@@ -1549,7 +1536,7 @@
           <para>Compute the Julian day of a month of the Gregorian calendar.
             Subclasses may call this method to perform a Gregorian calendar
             fields-&gt;millis computation.  To perform a Gregorian calendar
-            millis-&gt;fields computation, call computeGregorianFields().</para>
+            millis-&gt;fields computation, call <see cref="M:Android.Icu.Util.Calendar.ComputeGregorianFields(System.Int32)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/util/Calendar#computeGregorianMonthStart(int,%20int)" title="Reference documentation">Java documentation for <code>android.icu.util.Calendar.computeGregorianMonthStart(int, int)</code>.</a>
@@ -2421,30 +2408,30 @@
             positive.  If this calendar is set <i>after</i> the given
             time, the returned value will be negative.  The
             <c>field</c> parameter specifies the units of the return
-            value.  For example, if <c>fieldDifference(when,
-            Calendar.MONTH)</c> returns 3, then this calendar is set to
+            value.  For example, if <c>FieldDifference(when,
+            CalendarField.Month)</c> returns 3, then this calendar is set to
             3 months before <c>when</c>, and possibly some additional
             time less than one month.</para>
           <para>As a side effect of this call, this calendar is advanced
             toward <c>when</c> by the given amount.  That is, calling
-            this method has the side effect of calling <c>add(field,
+            this method has the side effect of calling <c>Add(field,
             n)</c>, where <c>n</c> is the return value.</para>
           <para>Usage: To use this method, call it first with the largest
             field of interest, then with progressively smaller fields.  For
             example:</para>
-          <code lang="text/java">int y = cal.fieldDifference(when, Calendar.YEAR);
-            int m = cal.fieldDifference(when, Calendar.MONTH);
-            int d = cal.fieldDifference(when, Calendar.DATE);</code>
+          <code lang="csharp">int y = cal.FieldDifference(when, CalendarField.Year);
+int m = cal.FieldDifference(when, CalendarField.Month);
+int d = cal.FieldDifference(when, CalendarField.Date);</code>
           <para>computes the difference between <c>cal</c> and
             <c>when</c> in years, months, and days.</para>
-          <para>Note: <c>fieldDifference()</c> is
+          <para>Note: <see cref="M:Android.Icu.Util.Calendar.FieldDifference(Java.Util.Date,Android.Icu.Util.CalendarField)" /> is
             <i>asymmetrical</i>.  That is, in the following code:</para>
-          <code lang="text/java">cal.setTime(date1);
-            int m1 = cal.fieldDifference(date2, Calendar.MONTH);
-            int d1 = cal.fieldDifference(date2, Calendar.DATE);
-            cal.setTime(date2);
-            int m2 = cal.fieldDifference(date1, Calendar.MONTH);
-            int d2 = cal.fieldDifference(date1, Calendar.DATE);</code>
+          <code lang="csharp">cal.Time = date1;
+int m1 = cal.FieldDifference(date2, CalendarField.Month);
+int d1 = cal.FieldDifference(date2, CalendarField.Date);
+cal.Time = date2;
+int m2 = cal.FieldDifference(date1, CalendarField.Month);
+int d2 = cal.FieldDifference(date1, CalendarField.Date);</code>
           <para>one might expect that <c>m1 == -m2 &amp;&amp; d1 == -d2</c>.
             However, this is not generally the case, because of
             irregularities in the underlying calendar system (e.g., the
@@ -2613,7 +2600,7 @@
           <para>Divide two integers, returning the floor of the quotient.</para>
           <para>Unlike the built-in division, this is mathematically well-behaved.
             E.g., <c>-1/4</c> =&gt; 0
-            but <c>floorDivide(-1,4)</c> =&gt; -1.</para>
+            but <c>FloorDivide(-1,4)</c> =&gt; -1.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/util/Calendar#floorDivide(int,%20int)" title="Reference documentation">Java documentation for <code>android.icu.util.Calendar.floorDivide(int, int)</code>.</a>
@@ -2663,7 +2650,7 @@
           <para>Divide two long integers, returning the floor of the quotient.</para>
           <para>Unlike the built-in division, this is mathematically well-behaved.
             E.g., <c>-1/4</c> =&gt; 0
-            but <c>floorDivide(-1,4)</c> =&gt; -1.</para>
+            but <c>FloorDivide(-1,4)</c> =&gt; -1.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/util/Calendar#floorDivide(long,%20long)" title="Reference documentation">Java documentation for <code>android.icu.util.Calendar.floorDivide(long, long)</code>.</a>
@@ -2719,7 +2706,7 @@
             the modulus remainder.</para>
           <para>Unlike the built-in division, this is mathematically well-behaved.
             E.g., <c>-1/4</c> =&gt; 0 and <c>-1%4</c> =&gt; -1,
-            but <c>floorDivide(-1,4)</c> =&gt; -1 with <c>remainder[0]</c> =&gt; 3.</para>
+            but <c>FloorDivide(-1,4)</c> =&gt; -1 with <c>remainder[0]</c> =&gt; 3.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/util/Calendar#floorDivide(int,%20int,%20int[])" title="Reference documentation">Java documentation for <code>android.icu.util.Calendar.floorDivide(int, int, int[])</code>.</a>
@@ -2775,7 +2762,7 @@
             the modulus remainder.</para>
           <para>Unlike the built-in division, this is mathematically well-behaved.
             E.g., <c>-1/4</c> =&gt; 0 and <c>-1%4</c> =&gt; -1,
-            but <c>floorDivide(-1,4)</c> =&gt; -1 with <c>remainder[0]</c> =&gt; 3.</para>
+            but <c>FloorDivide(-1,4)</c> =&gt; -1 with <c>remainder[0]</c> =&gt; 3.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/util/Calendar#floorDivide(long,%20int,%20int[])" title="Reference documentation">Java documentation for <code>android.icu.util.Calendar.floorDivide(long, int, int[])</code>.</a>
@@ -2989,17 +2976,17 @@
         <returns>the minimum of the given field for the current date of this calendar</returns>
         <remarks>
           <para>Returns the minimum value that this field could have, given the current date.
-            For most fields, this is the same as <c>#getMinimum getMinimum</c>
-            and <c>#getGreatestMinimum getGreatestMinimum</c>.  However, some fields,
+            For most fields, this is the same as <see cref="M:Android.Icu.Util.Calendar.GetMinimum(Android.Icu.Util.CalendarField)" />
+            and <see cref="M:Android.Icu.Util.Calendar.GetGreatestMinimum(Android.Icu.Util.CalendarField)" />. However, some fields,
             especially those related to week number, are more complicated.</para>
-          <para>For example, assume <c>#getMinimalDaysInFirstWeek getMinimalDaysInFirstWeek</c>
-            returns 4 and <c>#getFirstDayOfWeek getFirstDayOfWeek</c> returns SUNDAY.
+          <para>For example, assume <see cref="P:Android.Icu.Util.Calendar.MinimalDaysInFirstWeek" />
+            is 4 and <see cref="P:Android.Icu.Util.Calendar.FirstDayOfWeek" /> is <see cref="F:Android.Icu.Util.Calendar.Sunday" />.
             If the first day of the month is Sunday, Monday, Tuesday, or Wednesday
             there will be four or more days in the first week, so it will be week number 1,
-            and <c>getActualMinimum(WEEK_OF_MONTH)</c> will return 1.  However,
+            and <c>GetActualMinimum(CalendarField.WeekOfMonth)</c> will return 1. However,
             if the first of the month is a Thursday, Friday, or Saturday, there are
             <i>not</i> four days in that week, so it is week number 0, and
-            <c>getActualMinimum(WEEK_OF_MONTH)</c> will return 0.</para>
+            <c>GetActualMinimum(CalendarField.WeekOfMonth)</c> will return 0.</para>
           <para />
           <para>
             <format type="text/html">
@@ -3106,7 +3093,7 @@
         <remarks>
           <para><b>[icu]</b> Returns a <c>DateFormat</c> appropriate to this calendar.
             Subclasses wishing to specialize this behavior should override
-            <c>#handleGetDateFormat</c>.</para>
+            <c>HandleGetDateFormat</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/util/Calendar#getDateTimeFormat(int,%20int,%20android.icu.util.ULocale)" title="Reference documentation">Java documentation for <code>android.icu.util.Calendar.getDateTimeFormat(int, int, android.icu.util.ULocale)</code>.</a>
@@ -3164,7 +3151,7 @@
         <remarks>
           <para><b>[icu]</b> Returns a <c>DateFormat</c> appropriate to this calendar.
             Subclasses wishing to specialize this behavior should override
-            <c>#handleGetDateFormat</c>.</para>
+            <c>HandleGetDateFormat</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/util/Calendar#getDateTimeFormat(int,%20int,%20java.util.Locale)" title="Reference documentation">Java documentation for <code>android.icu.util.Calendar.getDateTimeFormat(int, int, java.util.Locale)</code>.</a>
@@ -3358,7 +3345,7 @@
         <returns>the highest minimum value for the given time field.</returns>
         <remarks>
           <para>Returns the highest minimum value for the given field if varies.
-            Otherwise same as getMinimum(). For Gregorian, no difference.</para>
+            Otherwise same as <see cref="M:Android.Icu.Util.Calendar.GetMinimum(Android.Icu.Util.CalendarField)" />. For Gregorian, no difference.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/util/Calendar#getGreatestMinimum(int)" title="Reference documentation">Java documentation for <code>android.icu.util.Calendar.getGreatestMinimum(int)</code>.</a>
@@ -3703,7 +3690,7 @@
         <returns>the lowest maximum value for the given time field.</returns>
         <remarks>
           <para>Returns the lowest maximum value for the given field if varies.
-            Otherwise same as getMaximum(). e.g., for Gregorian DAY_OF_MONTH, 28.</para>
+            Otherwise same as <see cref="M:Android.Icu.Util.Calendar.GetMaximum(Android.Icu.Util.CalendarField)" />. e.g., for Gregorian DAY_OF_MONTH, 28.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/util/Calendar#getLeastMaximum(int)" title="Reference documentation">Java documentation for <code>android.icu.util.Calendar.getLeastMaximum(int)</code>.</a>
@@ -3752,7 +3739,7 @@
         <Parameter Name="limitType" Type="System.Int32" />
       </Parameters>
       <Docs>
-        <param name="field">the field, from 0..<c>getFieldCount()-1</c></param>
+        <param name="field">the field, from 0..<see cref="P:Android.Icu.Util.Calendar.FieldCount" />-1</param>
         <param name="limitType">the type specifier for the limit</param>
         <summary>Returns a limit for a field.</summary>
         <returns>The field limit selected by the field and limit-type arguments.</returns>
@@ -4416,7 +4403,7 @@
         <returns>The Julian day number calculated from the selected date-field combination.</returns>
         <remarks>
           <para>Subclasses may override this.  This method calls
-            handleGetMonthLength() to obtain the calendar-specific month
+            <see cref="M:Android.Icu.Util.Calendar.HandleGetMonthLength(System.Int32,System.Int32)" /> to obtain the calendar-specific month
             length.</para>
           <para>
             <format type="text/html">
@@ -4784,16 +4771,16 @@
           <para>Subclass API for defining limits of different types.
             Subclasses must implement this method to return limits for the
             following fields:</para>
-          <code lang="text/java">ERA
-            YEAR
-            MONTH
-            WEEK_OF_YEAR
-            WEEK_OF_MONTH
-            DAY_OF_MONTH
-            DAY_OF_YEAR
-            DAY_OF_WEEK_IN_MONTH
-            YEAR_WOY
-            EXTENDED_YEAR</code>
+          <code lang="text">ERA
+YEAR
+MONTH
+WEEK_OF_YEAR
+WEEK_OF_MONTH
+DAY_OF_MONTH
+DAY_OF_YEAR
+DAY_OF_WEEK_IN_MONTH
+YEAR_WOY
+EXTENDED_YEAR</code>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/util/Calendar#handleGetLimit(int,%20int)" title="Reference documentation">Java documentation for <code>android.icu.util.Calendar.handleGetLimit(int, int)</code>.</a>
@@ -5075,7 +5062,7 @@
                           defined leap year. False otherwise.</returns>
         <remarks>
           <para><b>[icu]</b> Returns true if the date is in a leap year. Recalculate the current time
-            field values if the time value has been changed by a call to * setTime().
+            field values if the time value has been changed by a call to * <see cref="P:Android.Icu.Util.Calendar.Time" />.
             This method is semantically const, but may alter the object in memory.
             A "leap year" is a year that contains more days than other years (for
             solar or lunar calendars) or more months than other years (for lunisolar
@@ -5383,7 +5370,7 @@
             weekend</returns>
         <remarks>
           <para><b>[icu]</b> Returns true if the given date and time is in the weekend in this calendar
-            system.  Equivalent to calling setTime() followed by <see cref="P:Android.Icu.Util.Calendar.IsWeekend" />.  Note: This
+            system.  Equivalent to calling <see cref="P:Android.Icu.Util.Calendar.Time" /> followed by <see cref="P:Android.Icu.Util.Calendar.IsWeekend" />.  Note: This
             method changes the time this calendar is set to.</para>
           <para>
             <format type="text/html">
@@ -5430,6 +5417,11 @@
             one.</summary>
         <returns>true if the calendars are equivalent according to this implementation; otherwise, false.</returns>
         <remarks>
+          <para><b>[icu]</b> Returns true if the given Calendar object is equivalent to this
+            one.  An equivalent Calendar will behave exactly as this one
+            does, but it may be set to a different time.  By contrast, for
+            the <see cref="M:Java.Lang.Object.Equals(Java.Lang.Object)" /> method to return true, the other Calendar must
+            be set to the same time.</para>
           <para>The base implementation compares the Java calendar class, leniency, time zone, first day of the week, minimum days in the first week, and repeated and skipped wall-time options. It does not compare the time. Subclasses can compare additional settings.</para>
           <para>
             <format type="text/html">
@@ -7512,11 +7504,11 @@
             to April 30.</para>
           <para><b>Subclassing:</b></para>
           <para>This utility method is intended for use by subclasses that need to implement
-            their own overrides of <c>#roll roll</c> and <c>#add add</c>.</para>
+            their own overrides of <c>Roll</c> and <see cref="M:Android.Icu.Util.Calendar.Add(Android.Icu.Util.CalendarField,System.Int32)" />.</para>
           <para><b>Note:</b>
             <c>pinField</c> is implemented in terms of
-            <c>#getActualMinimum getActualMinimum</c>
-            and <c>#getActualMaximum getActualMaximum</c>.  If either of those methods uses
+            <see cref="M:Android.Icu.Util.Calendar.GetActualMinimum(Android.Icu.Util.CalendarField)" />
+            and <see cref="M:Android.Icu.Util.Calendar.GetActualMaximum(Android.Icu.Util.CalendarField)" />.  If either of those methods uses
             a slow, iterative algorithm for a particular field, it would be
             unwise to attempt to call <c>pinField</c> for that field.  If you
             really do need to do so, you should override this method to do
@@ -7679,14 +7671,14 @@
       <Docs>
         <param name="option">the behavior for handling repeating wall time, either
             <c>WALLTIME_FIRST</c> or <c>WALLTIME_LAST</c>.</param>
-        <summary>&lt;strong&gt;[icu]&lt;/strong&gt;Gets the behavior for handling wall time repeating multiple times
-            at negative time zone offset transitions. -or- &lt;strong&gt;[icu]&lt;/strong&gt;Sets the behavior for handling wall time repeating multiple times
+        <summary><b>[icu]</b>Gets the behavior for handling wall time repeating multiple times
+            at negative time zone offset transitions. -or- <b>[icu]</b>Sets the behavior for handling wall time repeating multiple times
             at negative time zone offset transitions.</summary>
         <value>the behavior for handling repeating wall time, either
             <c>WALLTIME_FIRST</c> or <c>WALLTIME_LAST</c>.</value>
         <remarks>
           <para>Property getter documentation:</para>
-          <para>&lt;strong&gt;[icu]&lt;/strong&gt;Gets the behavior for handling wall time repeating multiple times
+          <para><b>[icu]</b>Gets the behavior for handling wall time repeating multiple times
             at negative time zone offset transitions.</para>
           <para>
             <format type="text/html">
@@ -7694,7 +7686,7 @@
             </format>
           </para>
           <para>Property setter documentation:</para>
-          <para>&lt;strong&gt;[icu]&lt;/strong&gt;Sets the behavior for handling wall time repeating multiple times
+          <para><b>[icu]</b>Sets the behavior for handling wall time repeating multiple times
             at negative time zone offset transitions. For example, 1:30 AM on
             November 6, 2011 in US Eastern time (America/New_York) occurs twice;
             1:30 AM EDT, then 1:30 AM EST one hour later. When <c>WALLTIME_FIRST</c>
@@ -7875,11 +7867,11 @@
             to its minimum and continue rolling. For
             example, to roll the current date up by one day, you can call:</para>
           <para>
-            <c>roll({@link #DATE}, true)</c>
+            <c>calendar.Roll(Android.Icu.Util.CalendarField.Date, true)</c>
           </para>
           <para>When rolling on the <see cref="F:Android.Icu.Util.CalendarField.Year" /> field, it will roll the year
             value in the range between 1 and the value returned by calling
-            <c>#getMaximum getMaximum</c>(<see cref="F:Android.Icu.Util.CalendarField.Year" />).</para>
+            <see cref="M:Android.Icu.Util.Calendar.GetMaximum(Android.Icu.Util.CalendarField)" /> with <see cref="F:Android.Icu.Util.CalendarField.Year" />.</para>
           <para>When rolling on certain fields, the values of other fields may conflict and
             need to be changed.  For example, when rolling the <c>MONTH</c> field
             for the Gregorian date 1/31/96 upward, the <c>DAY_OF_MONTH</c> field
@@ -7896,11 +7888,11 @@
             time (such as Buddhist, Hebrew, or Islamic), it is possible for add or roll to
             result in negative years for era 0 (that is the only way to represent years before
             the calendar epoch in such calendars).</para>
-          <para><b>Note:</b> Calling <c>roll(field, true)</c> N times is <i>not</i>
-            necessarily equivalent to calling <c>roll(field, N)</c>.  For example,
+          <para><b>Note:</b> Calling <c>calendar.Roll(field, true)</c> N times is <i>not</i>
+            necessarily equivalent to calling <c>calendar.Roll(field, N)</c>.  For example,
             imagine that you start with the date Gregorian date January 31, 1995.  If you call
-            <c>roll(Calendar.MONTH, 2)</c>, the result will be March 31, 1995.
-            But if you call <c>roll(Calendar.MONTH, true)</c>, the result will be
+            <c>calendar.Roll(Android.Icu.Util.CalendarField.Month, 2)</c>, the result will be March 31, 1995.
+            But if you call <c>calendar.Roll(Android.Icu.Util.CalendarField.Month, true)</c>, the result will be
             February 28, 1995.  Calling it one more time will give March 28, 1995, which
             is usually not the desired result.</para>
           <para><b>Note:</b> You should always use <c>roll</c> and <c>add</c> rather
@@ -7965,10 +7957,10 @@
         <remarks>
           <para>Rolls (up/down) a specified amount time on the given field.  For
             example, to roll the current date up by three days, you can call
-            <c>roll(Calendar.DATE, 3)</c>.  If the
+            <c>calendar.Roll(Android.Icu.Util.CalendarField.Date, 3)</c>.  If the
             field is rolled past its maximum allowable value, it will "wrap" back
             to its minimum and continue rolling.
-            For example, calling <c>roll(Calendar.DATE, 10)</c>
+            For example, calling <c>calendar.Roll(Android.Icu.Util.CalendarField.Date, 10)</c>
             on a Gregorian calendar set to 4/25/96 will result in the date 4/5/96.</para>
           <para>When rolling on certain fields, the values of other fields may conflict and
             need to be changed.  For example, when rolling the <see cref="F:Android.Icu.Util.CalendarField.Month" /> field
@@ -8000,18 +7992,18 @@
           <para><b>Subclassing:</b></para>
           <para>This implementation of <c>roll</c> assumes that the behavior of the
             field is continuous between its minimum and maximum, which are found by
-            calling <c>#getActualMinimum getActualMinimum</c> and <c>#getActualMaximum getActualMaximum</c>.
+            calling <see cref="M:Android.Icu.Util.Calendar.GetActualMinimum(Android.Icu.Util.CalendarField)" /> and <see cref="M:Android.Icu.Util.Calendar.GetActualMaximum(Android.Icu.Util.CalendarField)" />.
             For most such fields, simple addition, subtraction, and modulus operations
             are sufficient to perform the roll.  For week-related fields,
-            the results of <c>#getFirstDayOfWeek getFirstDayOfWeek</c> and
-            <c>#getMinimalDaysInFirstWeek getMinimalDaysInFirstWeek</c> are also necessary.
+            the results of <see cref="P:Android.Icu.Util.Calendar.FirstDayOfWeek" /> and
+            <see cref="P:Android.Icu.Util.Calendar.MinimalDaysInFirstWeek" /> are also necessary.
             Subclasses can override these two methods if their values differ from the defaults.</para>
           <para>Subclasses that have fields for which the assumption of continuity breaks
             down must override <c>roll</c> to handle those fields specially.
             For example, in the Hebrew calendar the month "Adar I"
             only occurs in leap years; in other years the calendar jumps from
             Shevat (month #4) to Adar (month #6).  The
-            <c>HebrewCalendar#roll HebrewCalendar.roll</c> method takes this into account,
+            <c>HebrewCalendar.Roll</c> method takes this into account,
             so that rolling the month of Shevat by one gives the proper result (Adar) in a
             non-leap year.</para>
           <para />
@@ -8364,7 +8356,7 @@
         <remarks>
           <para>Sets the values for the fields year, month, date, hour, minute, and second.
             Previous values of other fields are retained.  If this is not desired,
-            call <c>#clear</c> first.</para>
+            call <c>Clear</c> first.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/util/Calendar#set(int,%20int,%20int,%20int,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.icu.util.Calendar.set(int, int, int, int, int, int)</code>.</a>
@@ -8450,14 +8442,14 @@
         <param name="option">the behavior for handling skipped wall time at positive time zone
             offset transitions, one of <c>WALLTIME_FIRST</c>, <c>WALLTIME_LAST</c> and
             <c>WALLTIME_NEXT_VALID</c>.</param>
-        <summary>&lt;strong&gt;[icu]&lt;/strong&gt;Gets the behavior for handling skipped wall time at positive time zone offset
-            transitions. -or- &lt;strong&gt;[icu]&lt;/strong&gt;Sets the behavior for handling skipped wall time at positive time zone offset
+        <summary><b>[icu]</b>Gets the behavior for handling skipped wall time at positive time zone offset
+            transitions. -or- <b>[icu]</b>Sets the behavior for handling skipped wall time at positive time zone offset
             transitions.</summary>
         <value>the behavior for handling skipped wall time, one of
             <c>WALLTIME_FIRST</c>, <c>WALLTIME_LAST</c> and <c>WALLTIME_NEXT_VALID</c>.</value>
         <remarks>
           <para>Property getter documentation:</para>
-          <para>&lt;strong&gt;[icu]&lt;/strong&gt;Gets the behavior for handling skipped wall time at positive time zone offset
+          <para><b>[icu]</b>Gets the behavior for handling skipped wall time at positive time zone offset
             transitions.</para>
           <para>
             <format type="text/html">
@@ -8465,7 +8457,7 @@
             </format>
           </para>
           <para>Property setter documentation:</para>
-          <para>&lt;strong&gt;[icu]&lt;/strong&gt;Sets the behavior for handling skipped wall time at positive time zone offset
+          <para><b>[icu]</b>Sets the behavior for handling skipped wall time at positive time zone offset
             transitions. For example, 2:30 AM on March 13, 2011 in US Eastern time (America/New_York)
             does not exist because the wall time jump from 1:59 AM EST to 3:00 AM EDT. When
             <c>WALLTIME_FIRST</c> is used, 2:30 AM is interpreted as 30 minutes before 3:00 AM
@@ -8474,7 +8466,7 @@
             resolved as 3:30 AM EDT. When <c>WALLTIME_NEXT_VALID</c> is used, 2:30 AM will
             be resolved as next valid wall time, that is 3:00 AM EDT. The default value is
             <c>WALLTIME_LAST</c>.</para>
-          <para>&lt;b&gt;Note:&lt;/b&gt;This option is effective only when this calendar is <c>#isLenient() lenient</c>.
+          <para><b>Note:</b>This option is effective only when this calendar is <see cref="P:Android.Icu.Util.Calendar.Lenient" />.
             When the calendar is strict, such non-existing wall time will cause an exception.</para>
           <para>
             <format type="text/html">
@@ -9123,7 +9115,7 @@
           <para>Validate a single field of this calendar.  Subclasses should
             override this method to validate any calendar-specific fields.
             Generic fields can be handled by
-            <c>Calendar.validateField()</c>.</para>
+            <see cref="M:Android.Icu.Util.Calendar.ValidateField(Android.Icu.Util.CalendarField)" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/util/Calendar#validateField(int)" title="Reference documentation">Java documentation for <code>android.icu.util.Calendar.validateField(int)</code>.</a>
@@ -9267,11 +9259,11 @@
       </ReturnValue>
       <MemberValue>1</MemberValue>
       <Docs>
-        <summary>&lt;strong&gt;[icu]&lt;/strong&gt;Option used by <see cref="P:Android.Icu.Util.Calendar.RepeatedWallTimeOption" /> and
+        <summary><b>[icu]</b>Option used by <see cref="P:Android.Icu.Util.Calendar.RepeatedWallTimeOption" /> and
             <see cref="P:Android.Icu.Util.Calendar.SkippedWallTimeOption" /> specifying an ambiguous wall time
             to be interpreted as the earliest.</summary>
         <remarks>
-          <para>&lt;strong&gt;[icu]&lt;/strong&gt;Option used by <see cref="P:Android.Icu.Util.Calendar.RepeatedWallTimeOption" /> and
+          <para><b>[icu]</b>Option used by <see cref="P:Android.Icu.Util.Calendar.RepeatedWallTimeOption" /> and
             <see cref="P:Android.Icu.Util.Calendar.SkippedWallTimeOption" /> specifying an ambiguous wall time
             to be interpreted as the earliest.</para>
           <para>
@@ -9316,11 +9308,11 @@
       </ReturnValue>
       <MemberValue>0</MemberValue>
       <Docs>
-        <summary>&lt;strong&gt;[icu]&lt;/strong&gt;Option used by <see cref="P:Android.Icu.Util.Calendar.RepeatedWallTimeOption" /> and
+        <summary><b>[icu]</b>Option used by <see cref="P:Android.Icu.Util.Calendar.RepeatedWallTimeOption" /> and
             <see cref="P:Android.Icu.Util.Calendar.SkippedWallTimeOption" /> specifying an ambiguous wall time
             to be interpreted as the latest.</summary>
         <remarks>
-          <para>&lt;strong&gt;[icu]&lt;/strong&gt;Option used by <see cref="P:Android.Icu.Util.Calendar.RepeatedWallTimeOption" /> and
+          <para><b>[icu]</b>Option used by <see cref="P:Android.Icu.Util.Calendar.RepeatedWallTimeOption" /> and
             <see cref="P:Android.Icu.Util.Calendar.SkippedWallTimeOption" /> specifying an ambiguous wall time
             to be interpreted as the latest.</para>
           <para>
@@ -9365,10 +9357,10 @@
       </ReturnValue>
       <MemberValue>2</MemberValue>
       <Docs>
-        <summary>&lt;strong&gt;[icu]&lt;/strong&gt;Option used by <see cref="P:Android.Icu.Util.Calendar.SkippedWallTimeOption" /> specifying an
+        <summary><b>[icu]</b>Option used by <see cref="P:Android.Icu.Util.Calendar.SkippedWallTimeOption" /> specifying an
             ambiguous wall time to be interpreted as the next valid wall time.</summary>
         <remarks>
-          <para>&lt;strong&gt;[icu]&lt;/strong&gt;Option used by <see cref="P:Android.Icu.Util.Calendar.SkippedWallTimeOption" /> specifying an
+          <para><b>[icu]</b>Option used by <see cref="P:Android.Icu.Util.Calendar.SkippedWallTimeOption" /> specifying an
             ambiguous wall time to be interpreted as the next valid wall time.</para>
           <para>
             <format type="text/html">
@@ -9463,21 +9455,21 @@
         <summary>Returns the week number of a day, within a period.</summary>
         <returns>The week number (one-based), or zero if the day falls before
                          the first week because
-                         <c>#getMinimalDaysInFirstWeek getMinimalDaysInFirstWeek</c>
+                         <see cref="P:Android.Icu.Util.Calendar.MinimalDaysInFirstWeek" />
                          is more than one.</returns>
         <remarks>
           <para>Returns the week number of a day, within a period. This may be the week number in
             a year, or the week number in a month. Usually this will be a value &gt;= 1, but if
             some initial days of the period are excluded from week 1, because
-            <c>#getMinimalDaysInFirstWeek getMinimalDaysInFirstWeek</c> is &gt; 1,
+            <see cref="P:Android.Icu.Util.Calendar.MinimalDaysInFirstWeek" /> is &gt; 1,
             then the week number will be zero for those
             initial days. This method requires the day of week for the given date in order to
             determine the result.</para>
           <para><b>Subclassing:</b></para>
           <para>This method is intended for use by subclasses in implementing their
-            <c>#computeTime computeTime</c> and/or <c>#computeFields computeFields</c> methods.
-            It is often useful in <c>#getActualMinimum getActualMinimum</c> and
-            <c>#getActualMaximum getActualMaximum</c> as well.</para>
+            <see cref="M:Android.Icu.Util.Calendar.ComputeTime" /> and/or <see cref="M:Android.Icu.Util.Calendar.ComputeFields" /> methods.
+            It is often useful in <see cref="M:Android.Icu.Util.Calendar.GetActualMinimum(Android.Icu.Util.CalendarField)" /> and
+            <see cref="M:Android.Icu.Util.Calendar.GetActualMaximum(Android.Icu.Util.CalendarField)" /> as well.</para>
           <para />
           <para>
             <format type="text/html">
@@ -9535,22 +9527,22 @@
         <summary>Returns the week number of a day, within a period.</summary>
         <returns>The week number (one-based), or zero if the day falls before
                          the first week because
-                         <c>#getMinimalDaysInFirstWeek getMinimalDaysInFirstWeek</c>
+                         <see cref="P:Android.Icu.Util.Calendar.MinimalDaysInFirstWeek" />
                          is more than one.</returns>
         <remarks>
           <para>Returns the week number of a day, within a period. This may be the week number in
             a year or the week number in a month. Usually this will be a value &gt;= 1, but if
             some initial days of the period are excluded from week 1, because
-            <c>#getMinimalDaysInFirstWeek getMinimalDaysInFirstWeek</c> is &gt; 1, then
+            <see cref="P:Android.Icu.Util.Calendar.MinimalDaysInFirstWeek" /> is &gt; 1, then
             the week number will be zero for those
             initial days. This method requires the day number and day of week for some
             known date in the period in order to determine the day of week
             on the desired day.</para>
           <para><b>Subclassing:</b></para>
           <para>This method is intended for use by subclasses in implementing their
-            <c>#computeTime computeTime</c> and/or <c>#computeFields computeFields</c> methods.
-            It is often useful in <c>#getActualMinimum getActualMinimum</c> and
-            <c>#getActualMaximum getActualMaximum</c> as well.</para>
+            <see cref="M:Android.Icu.Util.Calendar.ComputeTime" /> and/or <see cref="M:Android.Icu.Util.Calendar.ComputeFields" /> methods.
+            It is often useful in <see cref="M:Android.Icu.Util.Calendar.GetActualMinimum(Android.Icu.Util.CalendarField)" /> and
+            <see cref="M:Android.Icu.Util.Calendar.GetActualMaximum(Android.Icu.Util.CalendarField)" /> as well.</para>
           <para>This variant is handy for computing the week number of some other
             day of a period (often the first or last day of the period) when its day
             of the week is not known but the day number and day of week for some other

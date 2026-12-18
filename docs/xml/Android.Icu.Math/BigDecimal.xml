@@ -56,14 +56,14 @@
             <c>String</c> and character array (<c>char[]</c>) objects, as well as conversions to and from the Java
             primitive types (which may not be exact) and <c>BigInteger</c>.</para>
       <para>In the descriptions of constructors and methods in this documentation, the value of a <c>BigDecimal</c> number
-            object is shown as the result of invoking the <c>toString()</c> method on the object. The internal
+            object is shown as the result of invoking the <see cref="M:Java.Lang.Object.ToString" /> method on the object. The internal
             representation of a decimal number is neither defined nor exposed, and is not permitted to affect the result of any
             operation.</para>
       <para>The floating point arithmetic provided by this class is defined by the ANSI X3.274-1996 standard, and is also
             documented at <c>http://www2.hursley.ibm.com/decimal</c></para>
       <para><i>[This URL will change.]</i></para>
       <para><b>Operator methods</b></para>
-      <para>Operations on <c>BigDecimal</c> numbers are controlled by a <c>MathContext</c> object, which provides the
+      <para>Operations on <c>BigDecimal</c> numbers are controlled by a <see cref="T:Android.Icu.Math.MathContext" /> object, which provides the
             context (precision and other information) for the operation. Methods that can take a <c>MathContext</c>
             parameter implement the standard arithmetic operators for <c>BigDecimal</c> objects and are known as
             <i>operator methods</i>. The default settings provided by the constant <see cref="P:Android.Icu.Math.MathContext.Default" /> (<c>digits=9,
@@ -80,67 +80,58 @@
             the right-hand operand.</para>
       <para>For example, adding two <c>BigDecimal</c> objects referred to by the names <c>award</c> and
             <c>extra</c> could be written as any of:</para>
-      <para>
-        <c>
-                award.add(extra)
-            &lt;br&gt;award.add(extra, MathContext.DEFAULT)
-            &lt;br&gt;award.add(extra, acontext)
-            </c>
-      </para>
+      <code lang="text">award.add(extra)
+award.add(extra, MathContext.DEFAULT)
+award.add(extra, acontext)</code>
       <para>(where <c>acontext</c> is a <c>MathContext</c> object), which would return a <c>BigDecimal</c>
             object whose value is the result of adding <c>award</c> and <c>extra</c> under the appropriate context
             settings.</para>
       <para>When a <c>BigDecimal</c> operator method is used, a set of rules define what the result will be (and, by
             implication, how the result would be represented as a character string). These rules are defined in the BigDecimal
-            arithmetic documentation (see the URL above), but in summary:
-            &lt;ul&gt;
-            &lt;li&gt;Results are normally calculated with up to some maximum number of significant digits. For example, if the
+            arithmetic documentation (see the URL above), but in summary:</para>
+      <list type="bullet">
+        <item>
+          <description>Results are normally calculated with up to some maximum number of significant digits. For example, if the
             <c>MathContext</c> parameter for an operation were <c>MathContext.DEFAULT</c> then the result would be
-            rounded to 9 digits; the division of 2 by 3 would then result in 0.666666667. &lt;br&gt;
+            rounded to 9 digits; the division of 2 by 3 would then result in 0.666666667.
             You can change the default of 9 significant digits by providing the method with a suitable <c>MathContext</c>
             object. This lets you calculate using as many digits as you need -- thousands, if necessary. Fixed point (scaled)
             arithmetic is indicated by using a <c>digits</c> setting of 0 (or omitting the <c>MathContext</c>
-            parameter). &lt;br&gt;
-            Similarly, you can change the algorithm used for rounding from the default "classic" algorithm.
-            &lt;li&gt;
-            In standard arithmetic (that is, when the <c>form</c> setting is not <c>PLAIN</c>), a zero result is
-            always expressed as the single digit <c>'0'</c> (that is, with no sign, decimal point, or exponent part).
-            &lt;li&gt;
-            Except for the division and power operators in standard arithmetic, trailing zeros are preserved (this is in contrast
+            parameter).
+            Similarly, you can change the algorithm used for rounding from the default "classic" algorithm.</description>
+        </item>
+        <item>
+          <description>In standard arithmetic (that is, when the <c>form</c> setting is not <c>PLAIN</c>), a zero result is
+            always expressed as the single digit <c>'0'</c> (that is, with no sign, decimal point, or exponent part).</description>
+        </item>
+        <item>
+          <description>Except for the division and power operators in standard arithmetic, trailing zeros are preserved (this is in contrast
             to binary floating point operations and most electronic calculators, which lose the information about trailing zeros
-            in the fractional part of results). &lt;br&gt;
-            So, for example:</para>
-      <para>
-        <c>
-                new BigDecimal("2.40").add(     new BigDecimal("2"))      =&gt; "4.40"
-            &lt;br&gt;new BigDecimal("2.40").subtract(new BigDecimal("2"))      =&gt; "0.40"
-            &lt;br&gt;new BigDecimal("2.40").multiply(new BigDecimal("2"))      =&gt; "4.80"
-            &lt;br&gt;new BigDecimal("2.40").divide(  new BigDecimal("2"), def) =&gt; "1.2"
-            </c>
-      </para>
+            in the fractional part of results).
+            So, for example:</description>
+        </item>
+      </list>
+      <code lang="text">new BigDecimal("2.40").add(     new BigDecimal("2"))      =&gt; "4.40"
+new BigDecimal("2.40").subtract(new BigDecimal("2"))      =&gt; "0.40"
+new BigDecimal("2.40").multiply(new BigDecimal("2"))      =&gt; "4.80"
+new BigDecimal("2.40").divide(  new BigDecimal("2"), def) =&gt; "1.2"</code>
       <para>where the value on the right of the <c>=&gt;</c> would be the result of the operation, expressed as a
             <c>String</c>, and <c>def</c> (in this and following examples) refers to <c>MathContext.DEFAULT</c>
             ). This preservation of trailing zeros is desirable for most calculations (including financial calculations). If
-            necessary, trailing zeros may be easily removed using division by 1.
-            &lt;li&gt;
-            In standard arithmetic, exponential form is used for a result depending on its value and the current setting of
+            necessary, trailing zeros may be easily removed using division by 1.</para>
+      <list type="bullet">
+        <item>
+          <description>In standard arithmetic, exponential form is used for a result depending on its value and the current setting of
             <c>digits</c> (the default is 9 digits). If the number of places needed before the decimal point exceeds the
             <c>digits</c> setting, or the absolute value of the number is less than <c>0.000001</c>, then the number
-            will be expressed in exponential notation; thus</para>
-      <para>
-        <c>
-              new BigDecimal("1e+6").multiply(new BigDecimal("1e+6"), def)
-            </c>
-      </para>
+            will be expressed in exponential notation; thus</description>
+        </item>
+      </list>
+      <code lang="text">new BigDecimal("1e+6").multiply(new BigDecimal("1e+6"), def)</code>
       <para>results in <c>1E+12</c> instead of <c>1000000000000</c>, and</para>
-      <para>
-        <c>
-              new BigDecimal("1").divide(new BigDecimal("3E+10"), def)
-            </c>
-      </para>
+      <code lang="text">new BigDecimal("1").divide(new BigDecimal("3E+10"), def)</code>
       <para>results in <c>3.33333333E-11</c> instead of <c>0.0000000000333333333</c>.</para>
-      <para>The form of the exponential notation (scientific or engineering) is determined by the <c>form</c> setting.
-            &lt;/ul&gt;</para>
+      <para>The form of the exponential notation (scientific or engineering) is determined by the <c>form</c> setting.</para>
       <para>The names of methods in this class follow the conventions established by <c>java.lang.Number</c>,
             <c>java.math.BigInteger</c>, and <c>java.math.BigDecimal</c> in Java 1.1 and Java 1.2.</para>
       <para>
@@ -460,15 +451,13 @@
         <remarks>
           <para>Constructs a <c>BigDecimal</c> object from a <c>String</c>.</para>
           <para>Constructs a <c>BigDecimal</c> from the parameter, which must not be <c>null</c> and must represent a
-            valid <i>number</i>, as described formally in the documentation referred to <c>BigDecimal above</c>.</para>
+            valid <i>number</i>, as described formally in the documentation referred to <see cref="T:Android.Icu.Math.BigDecimal" /> above.</para>
           <para>In summary, numbers in <c>String</c> form must have at least one digit, may have a leading sign, may have a
             decimal point, and exponential notation may be used. They follow conventional syntax, and may not contain blanks.</para>
           <para>Some valid strings from which a <c>BigDecimal</c> might be constructed are:</para>
-          <code lang="text/java">"0" -- Zero "12" -- A whole number "-76" -- A signed whole number "12.70" -- Some decimal places "+0.003" -- Plus
-            sign is allowed "17." -- The same as 17 ".5" -- The same as 0.5 "4E+9" -- Exponential notation "0.73e-7" --
-            Exponential notation
-            
-            </code>
+          <code lang="text">"0" -- Zero "12" -- A whole number "-76" -- A signed whole number "12.70" -- Some decimal places "+0.003" -- Plus
+sign is allowed "17." -- The same as 17 ".5" -- The same as 0.5 "4E+9" -- Exponential notation "0.73e-7" --
+Exponential notation</code>
           <para>(Exponential notation means that the number includes an optional sign and a power of ten following an
             '<c>E</c>' that indicates how the decimal point will be shifted. Thus the <c>"4E+9"</c> above is
             just a short way of writing <c>4000000000</c>, and the <c>"0.73e-7"</c> is short for <c>
@@ -647,7 +636,7 @@
         <remarks>
           <para>Returns a plain <c>BigDecimal</c> whose value is the absolute value of this <c>BigDecimal</c>.</para>
           <para>The same as <see cref="M:Android.Icu.Math.BigDecimal.Abs(Android.Icu.Math.MathContext)" />, where the context is <c>new MathContext(0, MathContext.PLAIN)</c>.</para>
-          <para>The length of the decimal part (the scale) of the result will be <c>this.scale()</c></para>
+          <para>The length of the decimal part (the scale) of the result will be the current object's <see cref="M:Android.Icu.Math.BigDecimal.Scale" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/math/BigDecimal#abs()" title="Reference documentation">Java documentation for <code>android.icu.math.BigDecimal.abs()</code>.</a>
@@ -791,8 +780,8 @@
         <returns>A <c>BigDecimal</c> whose value is <c>this+rhs</c>.</returns>
         <remarks>
           <para>Returns a <c>BigDecimal</c> whose value is <c>this+rhs</c>.</para>
-          <para>Implements the addition (&lt;b&gt;<c>+</c>&lt;/b&gt;) operator (as defined in the decimal documentation, see
-            <c>BigDecimal class header</c>), and returns the result as a <c>BigDecimal</c> object.</para>
+          <para>Implements the addition (<b><c>+</c></b>) operator (as defined in the decimal documentation, see
+            <see cref="T:Android.Icu.Math.BigDecimal" /> class header), and returns the result as a <c>BigDecimal</c> object.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/math/BigDecimal#add(android.icu.math.BigDecimal,%20android.icu.math.MathContext)" title="Reference documentation">Java documentation for <code>android.icu.math.BigDecimal.add(android.icu.math.BigDecimal, android.icu.math.MathContext)</code>.</a>
@@ -933,20 +922,23 @@
                     or greater than <c>rhs</c>.</returns>
         <remarks>
           <para>Compares this <c>BigDecimal</c> to another.</para>
-          <para>Implements numeric comparison, (as defined in the decimal documentation, see <c>BigDecimal class header</c>),
+          <para>Implements numeric comparison, (as defined in the decimal documentation, see <see cref="T:Android.Icu.Math.BigDecimal" /> class header),
             and returns a result of type <c>int</c>.</para>
-          <para>The result will be:
-            &lt;table cellpadding=2&gt;
-            &lt;tr&gt;
-            &lt;td align=right&gt;&lt;b&gt;-1&lt;/b&gt;&lt;/td&gt; &lt;td&gt;if the current object is less than the first parameter&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td align=right&gt;&lt;b&gt;0&lt;/b&gt;&lt;/td&gt; &lt;td&gt;if the current object is equal to the first parameter&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;tr&gt;
-            &lt;td align=right&gt;&lt;b&gt;1&lt;/b&gt;&lt;/td&gt; &lt;td&gt;if the current object is greater than the first parameter.&lt;/td&gt;
-            &lt;/tr&gt;
-            &lt;/table&gt;</para>
+          <para>The result will be:</para>
+          <list type="table">
+            <item>
+              <term><b>-1</b></term>
+              <description>if the current object is less than the first parameter</description>
+            </item>
+            <item>
+              <term><b>0</b></term>
+              <description>if the current object is equal to the first parameter</description>
+            </item>
+            <item>
+              <term><b>1</b></term>
+              <description>if the current object is greater than the first parameter.</description>
+            </item>
+          </list>
           <para>A <see cref="M:Android.Icu.Math.BigDecimal.CompareTo(Android.Icu.Math.BigDecimal)" /> method is also provided.</para>
           <para>
             <format type="text/html">
@@ -994,7 +986,7 @@
         <remarks>
           <para>Returns a plain <c>BigDecimal</c> whose value is <c>this/rhs</c>, using fixed point arithmetic.</para>
           <para>The same as <see cref="M:Android.Icu.Math.BigDecimal.Divide(Android.Icu.Math.BigDecimal,Android.Icu.Math.RoundOptions)" />, where the <c>BigDecimal</c> is <c>rhs</c>, and the
-            rounding mode is <see cref="F:Android.Icu.Math.RoundOptionsUnused.HalfUp" />.
+            rounding mode is <see cref="F:Android.Icu.Math.RoundOptions.HalfUp" />.
             
             The length of the decimal part (the scale) of the result will be the same as the scale of the current object, if
             the latter were formatted without exponential notation.</para>
@@ -1045,8 +1037,8 @@
         <returns>A <c>BigDecimal</c> whose value is <c>this/rhs</c>.</returns>
         <remarks>
           <para>Returns a <c>BigDecimal</c> whose value is <c>this/rhs</c>.</para>
-          <para>Implements the division (&lt;b&gt;<c>/</c>&lt;/b&gt;) operator (as defined in the decimal documentation, see
-            <c>BigDecimal class header</c>), and returns the result as a <c>BigDecimal</c> object.</para>
+          <para>Implements the division (<b><c>/</c></b>) operator (as defined in the decimal documentation, see
+            <see cref="T:Android.Icu.Math.BigDecimal" /> class header), and returns the result as a <c>BigDecimal</c> object.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/math/BigDecimal#divide(android.icu.math.BigDecimal,%20android.icu.math.MathContext)" title="Reference documentation">Java documentation for <code>android.icu.math.BigDecimal.divide(android.icu.math.BigDecimal, android.icu.math.MathContext)</code>.</a>
@@ -1096,7 +1088,7 @@
       </Parameters>
       <Docs>
         <param name="rhs">The <c>BigDecimal</c> for the right hand side of the division.</param>
-        <param name="round">The <c>int</c> rounding mode to be used for the division (see the <c>MathContext</c> class).</param>
+        <param name="round">The <see cref="T:Android.Icu.Math.RoundOptions" /> rounding mode to be used for the division (see the <see cref="T:Android.Icu.Math.MathContext" /> class).</param>
         <summary>Returns a plain <c>BigDecimal</c> whose value is <c>this/rhs</c>, using fixed point arithmetic and a
             rounding mode.</summary>
         <returns>A plain <c>BigDecimal</c> whose value is <c>this/rhs</c>, using fixed point arithmetic and
@@ -1105,7 +1097,7 @@
           <para>Returns a plain <c>BigDecimal</c> whose value is <c>this/rhs</c>, using fixed point arithmetic and a
             rounding mode.</para>
           <para>The same as <see cref="M:Android.Icu.Math.BigDecimal.Divide(Android.Icu.Math.BigDecimal,System.Int32,Android.Icu.Math.RoundOptions)" />, where the <c>BigDecimal</c> is <c>rhs</c>, and the
-            second parameter is <c>this.scale()</c>, and the third is <c>round</c>.</para>
+            second parameter is the current object's <see cref="M:Android.Icu.Math.BigDecimal.Scale" />, and the third is <c>round</c>.</para>
           <para>The length of the decimal part (the scale) of the result will therefore be the same as the scale of the current
             object, if the latter were formatted without exponential notation.</para>
           <para />
@@ -1160,7 +1152,7 @@
       <Docs>
         <param name="rhs">The <c>BigDecimal</c> for the right hand side of the division.</param>
         <param name="scale">The <c>int</c> scale to be used for the result.</param>
-        <param name="round">The <c>int</c> rounding mode to be used for the division (see the <c>MathContext</c> class).</param>
+        <param name="round">The <see cref="T:Android.Icu.Math.RoundOptions" /> rounding mode to be used for the division (see the <see cref="T:Android.Icu.Math.MathContext" /> class).</param>
         <summary>Returns a plain <c>BigDecimal</c> whose value is <c>this/rhs</c>, using fixed point arithmetic and a
             given scale and rounding mode.</summary>
         <returns>A plain <c>BigDecimal</c> whose value is <c>this/rhs</c>, using fixed point arithmetic and
@@ -1268,8 +1260,8 @@
         <returns>A <c>BigDecimal</c> whose value is the integer part of <c>this/rhs</c>.</returns>
         <remarks>
           <para>Returns a <c>BigDecimal</c> whose value is the integer part of <c>this/rhs</c>.</para>
-          <para>Implements the integer division operator (as defined in the decimal documentation, see <c>BigDecimal class
-            header</c>), and returns the result as a <c>BigDecimal</c> object.</para>
+          <para>Implements the integer division operator (as defined in the decimal documentation, see <see cref="T:Android.Icu.Math.BigDecimal" /> class
+            header), and returns the result as a <c>BigDecimal</c> object.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/math/BigDecimal#divideInteger(android.icu.math.BigDecimal,%20android.icu.math.MathContext)" title="Reference documentation">Java documentation for <code>android.icu.math.BigDecimal.divideInteger(android.icu.math.BigDecimal, android.icu.math.MathContext)</code>.</a>
@@ -1499,8 +1491,8 @@
                        (no exponential notation).</param>
         <param name="exformint">The <c>int</c> specifying the form of exponential notation to be used (
                        <see cref="F:Android.Icu.Math.MathNotationForm.Scientific" /> or <see cref="F:Android.Icu.Math.MathNotationForm.Engineering" />).</param>
-        <param name="exround">The <c>int</c> specifying the rounding mode to use. Use -1 for the default,
-                       <see cref="F:Android.Icu.Math.RoundOptionsUnused.HalfUp" />.</param>
+        <param name="exround">The <see cref="T:Android.Icu.Math.RoundOptions" /> value specifying the rounding mode to use.
+                       Use <c>(RoundOptions)(-1)</c> for the default, <see cref="F:Android.Icu.Math.RoundOptions.HalfUp" />.</param>
         <summary>Returns the <c>String</c> representation of this <c>BigDecimal</c>, modified by layout parameters and
             allowing exponential notation.</summary>
         <returns>A <c>String</c> representing this <c>BigDecimal</c>, laid out according to the specified
@@ -1515,8 +1507,8 @@
             for BigDecimal arithmetic. However, if the function is provided elsewhere, it may be removed from this class.
             </i>
           </para>
-          <para>The parameters are all of type <c>int</c>. A value of -1 for any parameter indicates that the default
-            action or value for that parameter should be used.</para>
+          <para>The first five parameters are of type <c>int</c>. A value of -1 for any parameter indicates that the default
+            action or value for that parameter should be used. For <paramref name="exround" />, cast -1 to <see cref="T:Android.Icu.Math.RoundOptions" />.</para>
           <para>The first two parameters (<c>before</c> and <c>after</c>) specify the number of characters to be used
             for the integer part and decimal part of the result respectively, as defined for <see cref="M:Android.Icu.Math.BigDecimal.Format(System.Int32,System.Int32)" />. If
             either of these is -1 (which indicates the default action), the number of characters used will be exactly as many
@@ -1542,12 +1534,11 @@
             <see cref="F:Android.Icu.Math.MathNotationForm.Scientific" /> or <see cref="F:Android.Icu.Math.MathNotationForm.Engineering" />. If the latter, engineering, form is requested,
             up to three digits (plus sign, if negative) may be needed for the integer part of the result (<c>before</c>
             ). Otherwise, only one digit (plus sign, if negative) is needed.</para>
-          <para>Finally, the sixth argument, <c>exround</c>, selects the rounding algorithm to be used, and must be one of
-            the values indicated by a public constant in the <c>MathContext</c> class whose name starts with <c>ROUND_
-            </c>. The default (<c>ROUND_HALF_UP</c>) may also be selected by using the value -1, as before.</para>
-          <para>The special value <c>MathContext.ROUND_UNNECESSARY</c> may be used to detect whether non-zero digits are
-            discarded -- if <c>exround</c> has this value than if non-zero digits would be discarded (rounded) during
-            formatting then an <c>ArithmeticException</c> is thrown.</para>
+          <para>Finally, the sixth argument, <paramref name="exround" />, selects the rounding algorithm to be used, and must be one of
+            the values in <see cref="T:Android.Icu.Math.RoundOptions" />. The default (<see cref="F:Android.Icu.Math.RoundOptions.HalfUp" />)
+            may also be selected by using <c>(RoundOptions)(-1)</c>, as before.</para>
+          <para>If <paramref name="exround" /> is <see cref="F:Android.Icu.Math.RoundOptions.Unnecessary" />
+            and formatting would discard non-zero digits, the method throws an <c>ArithmeticException</c>.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/math/BigDecimal#format(int,%20int,%20int,%20int,%20int,%20int)" title="Reference documentation">Java documentation for <code>android.icu.math.BigDecimal.format(int, int, int, int, int, int)</code>.</a>
@@ -2235,8 +2226,8 @@
         <returns>A <c>BigDecimal</c> whose value is <c>this*rhs</c>.</returns>
         <remarks>
           <para>Returns a <c>BigDecimal</c> whose value is <c>this*rhs</c>.</para>
-          <para>Implements the multiplication (&lt;b&gt;<c>&#42;</c>&lt;/b&gt;) operator (as defined in the decimal documentation, see
-            <c>BigDecimal class header</c>), and returns the result as a <c>BigDecimal</c> object.</para>
+          <para>Implements the multiplication (<b><c>&#42;</c></b>) operator (as defined in the decimal documentation, see
+            <see cref="T:Android.Icu.Math.BigDecimal" /> class header), and returns the result as a <c>BigDecimal</c> object.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/math/BigDecimal#multiply(android.icu.math.BigDecimal,%20android.icu.math.MathContext)" title="Reference documentation">Java documentation for <code>android.icu.math.BigDecimal.multiply(android.icu.math.BigDecimal, android.icu.math.MathContext)</code>.</a>
@@ -2281,7 +2272,7 @@
           <para>Returns a plain <c>BigDecimal</c> whose value is <c>-this</c>.</para>
           <para>The same as <see cref="M:Android.Icu.Math.BigDecimal.Negate(Android.Icu.Math.MathContext)" />, where the context is <c>new MathContext(0, MathContext.PLAIN)</c>
             .</para>
-          <para>The length of the decimal part (the scale) of the result will be be <c>this.scale()</c></para>
+          <para>The length of the decimal part (the scale) of the result will be the current object's <see cref="M:Android.Icu.Math.BigDecimal.Scale" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/math/BigDecimal#negate()" title="Reference documentation">Java documentation for <code>android.icu.math.BigDecimal.negate()</code>.</a>
@@ -2327,8 +2318,8 @@
         <returns>A <c>BigDecimal</c> whose value is <c>-this</c>.</returns>
         <remarks>
           <para>Returns a <c>BigDecimal</c> whose value is <c>-this</c>.</para>
-          <para>Implements the negation (Prefix &lt;b&gt;<c>-</c>&lt;/b&gt;) operator (as defined in the decimal documentation, see
-            <c>BigDecimal class header</c>), and returns the result as a <c>BigDecimal</c> object.</para>
+          <para>Implements the negation (Prefix <b><c>-</c></b>) operator (as defined in the decimal documentation, see
+            <see cref="T:Android.Icu.Math.BigDecimal" /> class header), and returns the result as a <c>BigDecimal</c> object.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/math/BigDecimal#negate(android.icu.math.MathContext)" title="Reference documentation">Java documentation for <code>android.icu.math.BigDecimal.negate(android.icu.math.MathContext)</code>.</a>
@@ -2414,7 +2405,7 @@
           <para>Returns a plain <c>BigDecimal</c> whose value is <c>+this</c>. Note that <c>this</c> is not
             necessarily a plain <c>BigDecimal</c>, but the result will always be.</para>
           <para>The same as <see cref="M:Android.Icu.Math.BigDecimal.Plus(Android.Icu.Math.MathContext)" />, where the context is <c>new MathContext(0, MathContext.PLAIN)</c>.</para>
-          <para>The length of the decimal part (the scale) of the result will be be <c>this.scale()</c></para>
+          <para>The length of the decimal part (the scale) of the result will be the current object's <see cref="M:Android.Icu.Math.BigDecimal.Scale" />.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/math/BigDecimal#plus()" title="Reference documentation">Java documentation for <code>android.icu.math.BigDecimal.plus()</code>.</a>
@@ -2460,8 +2451,8 @@
         <returns>A <c>BigDecimal</c> whose value is <c>+this</c>.</returns>
         <remarks>
           <para>Returns a <c>BigDecimal</c> whose value is <c>+this</c>.</para>
-          <para>Implements the plus (Prefix &lt;b&gt;<c>+</c>&lt;/b&gt;) operator (as defined in the decimal documentation, see
-            <c>BigDecimal class header</c>), and returns the result as a <c>BigDecimal</c> object.</para>
+          <para>Implements the plus (Prefix <b><c>+</c></b>) operator (as defined in the decimal documentation, see
+            <see cref="T:Android.Icu.Math.BigDecimal" /> class header), and returns the result as a <c>BigDecimal</c> object.</para>
           <para>This method is useful for rounding or otherwise applying a context to a decimal value.</para>
           <para>
             <format type="text/html">
@@ -2562,8 +2553,8 @@
         <returns>A <c>BigDecimal</c> whose value is <c>this**rhs</c>.</returns>
         <remarks>
           <para>Returns a <c>BigDecimal</c> whose value is <c>this**rhs</c>.</para>
-          <para>Implements the power (&lt;b&gt;<c>^</c>&lt;/b&gt;) operator (as defined in the decimal documentation, see
-            <c>BigDecimal class header</c>), and returns the result as a <c>BigDecimal</c> object.</para>
+          <para>Implements the power (<b><c>^</c></b>) operator (as defined in the decimal documentation, see
+            <see cref="T:Android.Icu.Math.BigDecimal" /> class header), and returns the result as a <c>BigDecimal</c> object.</para>
           <para>The first parameter is the power to which the <c>this</c> will be raised; it must be in the range
             -999999999 through 999999999, and must have a decimal part of zero. Note that these restrictions may be removed
             in the future, so they should not be used as a test for a whole number.</para>
@@ -2667,7 +2658,7 @@
         <returns>A <c>BigDecimal</c> whose value is the remainder of <c>this+rhs</c>.</returns>
         <remarks>
           <para>Returns a <c>BigDecimal</c> whose value is the remainder of <c>this/rhs</c>.</para>
-          <para>Implements the remainder operator (as defined in the decimal documentation, see <c>BigDecimal class header</c>),
+          <para>Implements the remainder operator (as defined in the decimal documentation, see <see cref="T:Android.Icu.Math.BigDecimal" /> class header),
             and returns the result as a <c>BigDecimal</c> object.</para>
           <para>This is not the modulo operator -- the result may be negative.</para>
           <para>
@@ -3175,7 +3166,7 @@
       </Parameters>
       <Docs>
         <param name="scale">The <c>int</c> specifying the scale of the resulting <c>BigDecimal</c>.</param>
-        <param name="round">The <c>int</c> rounding mode to be used for the division (see the <c>MathContext</c> class).</param>
+        <param name="round">The <see cref="T:Android.Icu.Math.RoundOptions" /> rounding mode to be used for the division (see the <see cref="T:Android.Icu.Math.MathContext" /> class).</param>
         <summary>Returns a plain <c>BigDecimal</c> with a given scale.</summary>
         <returns>A plain <c>BigDecimal</c> with the given scale.</returns>
         <remarks>
@@ -3372,8 +3363,8 @@
         <returns>A <c>BigDecimal</c> whose value is <c>this-rhs</c>.</returns>
         <remarks>
           <para>Returns a <c>BigDecimal</c> whose value is <c>this-rhs</c>.</para>
-          <para>Implements the subtraction (&lt;b&gt;<c>-</c>&lt;/b&gt;) operator (as defined in the decimal documentation, see
-            <c>BigDecimal class header</c>), and returns the result as a <c>BigDecimal</c> object.</para>
+          <para>Implements the subtraction (<b><c>-</c></b>) operator (as defined in the decimal documentation, see
+            <see cref="T:Android.Icu.Math.BigDecimal" /> class header), and returns the result as a <c>BigDecimal</c> object.</para>
           <para>
             <format type="text/html">
               <a href="https://developer.android.com/reference/android/icu/math/BigDecimal#subtract(android.icu.math.BigDecimal,%20android.icu.math.MathContext)" title="Reference documentation">Java documentation for <code>android.icu.math.BigDecimal.subtract(android.icu.math.BigDecimal, android.icu.math.MathContext)</code>.</a>
@@ -3703,7 +3694,7 @@
       <Docs>
         <summary>Returns the number as a <c>BigInteger</c> after removing the scale.</summary>
         <returns>The <c>java.math.BigInteger</c> equal in value to this <c>BigDecimal</c> multiplied by ten to
-                    the power of <c>this.scale()</c>.</returns>
+                    the power of the current object's <see cref="M:Android.Icu.Math.BigDecimal.Scale" />.</returns>
         <remarks>
           <para>Returns the number as a <c>BigInteger</c> after removing the scale. That is, the number is expressed as a
             plain number, any decimal point is then removed (retaining the digits of any decimal part), and the result is

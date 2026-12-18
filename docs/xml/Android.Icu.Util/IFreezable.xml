@@ -55,60 +55,71 @@
             strangers&quot;) or the Andy Grove approach (&quot;Only the Paranoid
             Survive&quot;).</para>
       <para>For example, suppose we have a simple class:</para>
-      <code lang="text/java">public class A {
-                 protected Collection b;
-            
-                 protected Collection c;
-            
-                 public Collection get_b() {
-                         return b;
-                 }
-            
-                 public Collection get_c() {
-                         return c;
-                 }
-            
-                 public A(Collection new_b, Collection new_c) {
-                         b = new_b;
-                         c = new_c;
-                 }
-            }
-            </code>
+      <code lang="csharp">public class A {
+     protected Java.Util.ICollection b;
+
+     protected Java.Util.ICollection c;
+
+     public Java.Util.ICollection get_b() {
+             return b;
+     }
+
+     public Java.Util.ICollection get_c() {
+             return c;
+     }
+
+     public A(Java.Util.ICollection new_b, Java.Util.ICollection new_c) {
+             b = new_b;
+             c = new_c;
+     }
+}</code>
       <para>Since the class doesn't have any setters, someone might think that it is
             immutable. You know where this is leading, of course; this class is unsafe in
             a number of ways. The following illustrates that.</para>
-      <code lang="text/java">public test1(SupposedlyImmutableClass x, SafeStorage y) {
-               // unsafe getter
-               A a = x.getA();
-               Collection col = a.get_b();
-               col.add(something); // a has now been changed, and x too
-            
-               // unsafe constructor
-               a = new A(col, col);
-               y.store(a);
-               col.add(something); // a has now been changed, and y too
-             }
-            </code>
+      <code lang="csharp">public void test1(SupposedlyImmutableClass x, SafeStorage y) {
+   // unsafe getter
+   A a = x.getA();
+   Java.Util.ICollection col = a.get_b();
+   col.Add(something); // a has now been changed, and x too
+
+   // unsafe constructor
+   a = new A(col, col);
+   y.store(a);
+   col.Add(something); // a has now been changed, and y too
+}</code>
       <para>There are a few different techniques for having safe classes.</para>
-      <para>&lt;ol&gt;
-            &lt;li&gt;Const objects. In C++, you can declare parameters const.&lt;/li&gt;
-            &lt;li&gt;Immutable wrappers. For example, you can put a collection in an
-            immutable wrapper.&lt;/li&gt;
-            &lt;li&gt;Always-Immutable objects. Java uses this approach, with a few
+      <list type="number">
+        <item>
+          <description>Const objects. In C++, you can declare parameters const.</description>
+        </item>
+        <item>
+          <description>Immutable wrappers. For example, you can put a collection in an
+            immutable wrapper.</description>
+        </item>
+        <item>
+          <description>Always-Immutable objects. Java uses this approach, with a few
             variations. Examples:
-            &lt;ol&gt;
-            &lt;li&gt;Simple. Once a Color is created (eg from R, G, and B integers) it is
-            immutable.&lt;/li&gt;
-            &lt;li&gt;Builder Class. There is a separate 'builder' class. For example,
+            <list type="number">
+              <item>
+                <description>Simple. Once a Color is created (eg from R, G, and B integers) it is
+            immutable.</description>
+              </item>
+              <item>
+                <description>Builder Class. There is a separate 'builder' class. For example,
             modifiable Strings are created using StringBuffer (which doesn't have the
             full String API available). Once you want an immutable form, you create one
-            with toString().&lt;/li&gt;
-            &lt;li&gt;Primitives. These are always safe, since they are copied on input/output
-            from methods.&lt;/li&gt;
-            &lt;/ol&gt;
-            &lt;/li&gt;
-            &lt;li&gt;Cloning. Where you need an object to be safe, you clone it.&lt;/li&gt;
-            &lt;/ol&gt;</para>
+            with toString().</description>
+              </item>
+              <item>
+                <description>Primitives. These are always safe, since they are copied on input/output
+            from methods.</description>
+              </item>
+            </list></description>
+        </item>
+        <item>
+          <description>Cloning. Where you need an object to be safe, you clone it.</description>
+        </item>
+      </list>
       <para>There are advantages and disadvantages of each of these.</para>
       <list type="number">
         <item>
@@ -148,49 +159,45 @@
             other objects).)</para>
       <para>Here is what needs to be done to implement this interface, depending on the
             type of the object.</para>
-      <para>&lt;h3&gt;&lt;b&gt;Immutable Objects&lt;/b&gt;&lt;/h3&gt;</para>
+      <para><b>Immutable Objects</b></para>
       <para>These are the easiest. You just use the interface to reflect that, by adding
             the following:</para>
-      <code lang="text/java">public class A implements Freezable&lt;A&gt; {
-              ...
-              public final boolean isFrozen() {return true;}
-              public final A freeze() {return this;}
-              public final A cloneAsThawed() { return this; }
-              }
-            </code>
+      <code lang="csharp">public class A : Java.Lang.Object, Android.Icu.Util.IFreezable {
+  // ...
+  public bool IsFrozen => true;
+  public Java.Lang.Object Freeze() { return this; }
+  public Java.Lang.Object CloneAsThawed() { return this; }
+}</code>
       <para>These can be final methods because subclasses of immutable objects must
             themselves be immutable. (Note: <c>freeze</c> is returning
             <c>this</c> for chaining.)</para>
-      <para>&lt;h3&gt;&lt;b&gt;Mutable Objects&lt;/b&gt;&lt;/h3&gt;</para>
+      <para><b>Mutable Objects</b></para>
       <para>Add a protected 'flagging' field:</para>
-      <code lang="text/java">protected volatile boolean frozen; // WARNING: must be volatile
-            </code>
+      <code lang="csharp">protected volatile bool frozen; // WARNING: must be volatile</code>
       <para>Add the following methods:</para>
-      <code lang="text/java">public final boolean isFrozen() {
-                 return frozen;
-            };
-            
-            public A freeze() {
-                 frozen = true;  // WARNING: must be final statement before return
-                 return this;
-            }
-            </code>
+      <code lang="csharp">public bool IsFrozen {
+     get { return frozen; }
+}
+
+public Java.Lang.Object Freeze() {
+     frozen = true;  // WARNING: must be final statement before return
+     return this;
+}</code>
       <para>Add a <see cref="M:Android.Icu.Util.IFreezable.CloneAsThawed" /> method following the normal pattern for
             <c>clone()</c>, except that <c>frozen=false</c> in the new
             clone.</para>
       <para>Then take the setters (that is, any method that can change the internal state
             of the object), and add the following as the first statement:</para>
-      <code lang="text/java">if (isFrozen()) {
-                 throw new UnsupportedOperationException(&quot;Attempt to modify frozen object&quot;);
-            }
-            </code>
-      <para>&lt;h4&gt;&lt;b&gt;Subclassing&lt;/b&gt;&lt;/h4&gt;</para>
+      <code lang="csharp">if (IsFrozen) {
+     throw new Java.Lang.UnsupportedOperationException("Attempt to modify frozen object");
+}</code>
+      <para><b>Subclassing</b></para>
       <para>Any subclass of a <c>Freezable</c> will just use its superclass's
             flagging field. It must override <see cref="M:Android.Icu.Util.IFreezable.Freeze" /> and
             <see cref="M:Android.Icu.Util.IFreezable.CloneAsThawed" /> to call the superclass, but normally does not
             override <see cref="P:Android.Icu.Util.IFreezable.IsFrozen" />. It must then just pay attention to its
             own getters, setters and fields.</para>
-      <para>&lt;h4&gt;&lt;b&gt;Internal Caches&lt;/b&gt;&lt;/h4&gt;</para>
+      <para><b>Internal Caches</b></para>
       <para>Internal caches are cases where the object is logically unmodified, but
             internal state of the object changes. For example, there are const C++
             functions that cast away the const on the &quot;this&quot; pointer in order
@@ -207,18 +214,17 @@
             with the above steps. But remember that you <i><b>have</b></i> allowed
             access to unsafe internals if you have any code like the following, in a
             getter, setter, or constructor:</para>
-      <code lang="text/java">Collection getStuff() {
-                 return stuff;
-            } // caller could keep reference &amp; modify
-            
-            void setStuff(Collection x) {
-                 stuff = x;
-            } // caller could keep reference &amp; modify
-            
-            MyClass(Collection x) {
-                 stuff = x;
-            } // caller could keep reference &amp; modify
-            </code>
+      <code lang="csharp">Java.Util.ICollection getStuff() {
+     return stuff;
+} // caller could keep reference &amp; modify
+
+void setStuff(Java.Util.ICollection x) {
+     stuff = x;
+} // caller could keep reference &amp; modify
+
+MyClass(Java.Util.ICollection x) {
+     stuff = x;
+} // caller could keep reference &amp; modify</code>
       <para>These also illustrated in the code sample in <b>Background</b> above.</para>
       <para>To deal with unsafe internals, the simplest course of action is to do the
             work in the <see cref="M:Android.Icu.Util.IFreezable.Freeze" /> function. Just make all of your internal
@@ -226,20 +232,18 @@
             work properly. Here is an example:</para>
       <para><b>Warning!</b> The 'frozen' boolean MUST be volatile, and must be set as the last statement
             in the method.</para>
-      <code lang="text/java">public A freeze() {
-                 if (!frozen) {
-                         foo.freeze();
-                         frozen = true;
-                 }
-                 return this;
-            }
-            </code>
+      <code lang="csharp">public Java.Lang.Object Freeze() {
+     if (!frozen) {
+             foo.Freeze();
+             frozen = true;
+     }
+     return this;
+}</code>
       <para>If the field is a <c>Collection</c> or <c>Map</c>, then to
             make it frozen you have two choices. If you have never allowed access to the
             collection from outside your object, then just wrap it to prevent future
             modification.</para>
-      <code lang="text/java">zone_to_country = Collections.unmodifiableMap(zone_to_country);
-            </code>
+      <code lang="csharp">zone_to_country = Java.Util.Collections.UnmodifiableMap(zone_to_country);</code>
       <para>If you have <i>ever</i> allowed access, then do a <c>clone()</c>
             before wrapping it.</para>
       <code lang="text/java">zone_to_country = Collections.unmodifiableMap(zone_to_country.clone());
@@ -249,14 +253,11 @@
             to make the entire collection immutable. The recursing code should pick the
             most specific collection available, to avoid the necessity of later
             downcasing.</para>
-      <para>&lt;blockquote&gt;</para>
-      <para>&lt;b&gt;Note: &lt;/b&gt;An annoying flaw in Java is that the generic collections, like
+      <para><b>Note: </b>An annoying flaw in Java is that the generic collections, like
             <c>Map</c> or <c>Set</c>, don't have a <c>clone()</c>
             operation. When you don't know the type of the collection, the simplest
             course is to just create a new collection:</para>
-      <code lang="text/java">zone_to_country = Collections.unmodifiableMap(new HashMap(zone_to_country));
-            </code>
-      <para>&lt;/blockquote&gt;</para>
+      <code lang="csharp">zone_to_country = Java.Util.Collections.UnmodifiableMap(new Android.Runtime.JavaDictionary(zone_to_country));</code>
       <para>
         <format type="text/html">
           <a href="https://developer.android.com/reference/android/icu/util/Freezable" title="Reference documentation">Java documentation for <code>android.icu.util.Freezable</code>.</a>
