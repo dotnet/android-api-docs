@@ -34,7 +34,8 @@ report each change that breaks one of these rules:
 1. Keep the Android version scope. A claim must be true on each Android
    version where the member exists. Do not remove "On Android 12 and later",
    an API level, a target-SDK rule or a permission branch unless pinned AOSP
-   source shows the same behavior on all those versions.
+   source shows the same behavior on all those versions. A source-backed
+   correction to a different range is correct.
 2. Describe Android behavior, not Java SE or upstream Javadoc behavior. When
    the Android implementation is different, the Android implementation is
    correct. Examples: ICU collation rules, StAX types that exist only in
@@ -46,6 +47,8 @@ report each change that breaks one of these rules:
    PR description gives these reasons in a "Removed or changed claims"
    section. Report a removed caveat that has no reason.
 
-To list those sentences, run
+The PR author lists those sentences with
 `pwsh .github\skills\docs\scripts\changed-claims.ps1` from the repository
-root.
+root. A reviewer that cannot run the script examines the removed lines and
+the added lines in the diff and compares them with the reasons in the PR
+description.

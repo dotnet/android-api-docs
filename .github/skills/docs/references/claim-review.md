@@ -33,7 +33,9 @@ attribute. The Android reference also shows it.
 3. If the two API levels are different, write the version scope in the
    sentence. For example: "On Android 12 (API level 31) and later, ...".
 4. Do not remove a version scope from the current text. Remove it only when
-   pinned source shows the same behavior on all supported versions.
+   pinned source shows the same behavior on all supported versions. If pinned
+   source shows a different range, replace the range with the correct range.
+   Keep each part of the scope that is still correct.
 5. Apply the same rule to permissions. Permission rules often change with the
    Android version and with the target SDK of the app.
 6. Apply the same rule to examples. An example must not call an API that is
@@ -57,8 +59,9 @@ Examples:
   34 throw `IllegalArgumentException`.
 - [#2157][r2157b]: The `StartScan` text gave one permission rule for all
   versions. Android 11 uses `BLUETOOTH_ADMIN`. Android 12 and later use
-  `BLUETOOTH_SCAN`. The location rule depends on the target SDK and on
-  `neverForLocation`.
+  `BLUETOOTH_SCAN`, but the Android 12 split-permission rules keep the old
+  grants for apps that target an older SDK. The location rule depends on the
+  target SDK and on `neverForLocation`.
 - [#2153][r2153b]: A new example for `FileSystems.NewFileSystem` called
   `Map.of`. `Map.of` needs API 30, but the method exists from API 26.
 - [#2156][r2156c]: The `Instant.Until` text gave a zero result without a
@@ -91,8 +94,11 @@ Examples:
 - [#2156][r2156a]: The `HALF_DAYS` rule in `LocalDateTime.Plus` and related
   overloads. Android adds `amount / 256` days and then `(amount % 256) * 12`
   hours. The general day-overflow rule does not apply.
-- [#2156][r2156b]: `ISQLXML` showed StAX types as supported. The StAX
-  packages exist only in Java SE. They are not in the Android public API.
+- [#2156][r2156b]: `ISQLXML` has examples that show StAX types as
+  supported. The StAX packages exist only in Java SE. They are not in the
+  Android public API. These examples were already on `main`, so the review
+  did not count them against the PR. Do not copy text of this type to other
+  members.
 - [#2164][r2164a]: The `Cipher.Init` text added jurisdiction-policy limits.
   Android removes that enforcement. The `DoFinal` text said that `NoPadding`
   rejects a partial block only for encryption. The Android Bouncy Castle
@@ -107,8 +113,11 @@ Examples:
 - [#2153][r2153b]: A `SetAttribute` example used `dos:hidden`. The default
   Android file system provider has no DOS view.
 - [#2157][r2157a]: The deprecated `WriteCharacteristic` and `WriteDescriptor`
-  overloads got an `IllegalArgumentException` from Javadoc. The Android code
-  catches the failure and returns `false`.
+  overloads got an `IllegalArgumentException` from Javadoc. On API 33 and
+  later, the Android code catches the failure and returns `false`. On API 32
+  and earlier, a null value returns `false`, and a null characteristic or
+  descriptor throws `NullPointerException`. No Android version gives the
+  caller an `IllegalArgumentException`.
 
 ## Rule 3: Keep correct caveats from the current text
 
@@ -117,7 +126,9 @@ source check. Imported text often does not have them.
 
 1. For each sentence that your change removes or changes, find the reason.
 2. If the old sentence is correct, keep it or keep its meaning.
-3. Remove or change a caveat only when pinned source shows that it is false.
+3. Remove or change a caveat only when pinned source shows that it is false
+   or incomplete. When you correct a caveat, keep each part that is still
+   correct.
 4. Keep qualifiers such as "only", "may", "unless", "at least", "complete
    unit", "null" and "not". A small word can change the contract.
 5. Keep receiver labels and parameter names that make two links different.
@@ -162,10 +173,11 @@ The script examines the text in `<Docs>` elements. It writes each complete
 sentence that has a removed or changed line and that mentions one of these
 items:
 
-- An API: a `<see>`, `<c>` or `<paramref>` element, or a call such as `Foo()`
+- An API: a `<see>`, `<c>` or `<paramref>` element, a call such as `Foo()`,
+  or a constant such as `BLUETOOTH_SCAN`
 - An Android version, an API level or a target SDK
 - "only" or "may"
-- A permission
+- A permission, or the word "requires"
 - An exception
 - A qualifier such as "unless", "at least", "null" or "not"
 
@@ -174,8 +186,8 @@ The script does not examine added sentences. Use Rules 1 and 2 for added text.
 Each line of output starts with `file:line`. The line is the line where the
 sentence starts in the merge-base version of the file. Use
 `git show <merge base>:<file>` to see it. The script does not write a sentence
-that the new text contains without change, for example a sentence that only has
-new line breaks.
+that the new text of the same member contains without change, for example a
+sentence that only has new line breaks.
 
 For each line of output, do one of these steps:
 
