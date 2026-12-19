@@ -8,7 +8,8 @@ description: Run Android API documentation campaigns with parallel sessions, dea
 ## 1. Start with the defaults
 
 Read current repository instructions and `tools\importer.md`. Before assigning
-or implementing an issue, read [implementation.md](references/implementation.md).
+or implementing an issue, read [implementation.md](references/implementation.md)
+and [claim-review.md](references/claim-review.md).
 
 A request to start a documentation campaign uses these defaults; the user need
 not name this skill. Do not ask them to repeat the workflow. Explicit changes
@@ -138,8 +139,9 @@ For each required rubber-duck review, set task.model to that exact model and
 verify it from tool metadata. If verification fails, report the blocker without
 substituting or asking the user.
 Read: current repository instructions, tools\importer.md,
-.github\skills\docs\SKILL.md (review instructions), and
-.github\skills\docs\references\implementation.md.
+.github\skills\docs\SKILL.md (review instructions),
+.github\skills\docs\references\implementation.md, and
+.github\skills\docs\references\claim-review.md.
 Complete the full namespace and verify it as specified in that reference.
 Review cycle: <reviewer order, exact ping, requirements after corrective pushes>.
 Limits: <deadline, unfinished-work policy, dependencies, archival permission>.
@@ -153,15 +155,27 @@ Do not expand the assignment, schedule or enable Agent merge without permission.
 Require the full-scope checks in the implementation reference before calling
 an issue ready. A partial import or zero candidates is not completion.
 
+Before each review request, do the claim check in
+[claim-review.md](references/claim-review.md). Run
+`pwsh .github\skills\docs\scripts\changed-claims.ps1`. Give a source-backed
+reason for each sentence that it lists, or keep the sentence.
+
 For each required rubber-duck review, select the verified campaign model
 explicitly and confirm it ran from tool metadata as in the campaign check.
 Record that evidence with the review. If the reviewer cannot run or the actual
 model cannot be confirmed, report the review blocker to the coordinator. Do not
 substitute a model, ask the user again, or count that review as complete.
+In the review prompt, tell the reviewer to read
+`.github\skills\docs\references\claim-review.md` and to apply its three rules
+and its review checklist to the complete diff. Give the reviewer the script
+output and your recorded reasons. Tell it to report each lost version scope,
+each Java SE or upstream claim that Android contradicts, and each correct
+caveat that the change removed.
 Fix findings and repeat affected checks.
 
 If publication is authorized, open a PR for the verified scope after verification,
-keeping it to about 120 changed files or fewer. Include scope, sources and checks.
+keeping it to about 120 changed files or fewer. Include scope, sources, checks
+and the "Removed or changed claims" section from the claim check.
 Use a `Fixes` reference only for the last part, after the other parts merge,
 their changes are included in its branch, and the complete issue passes its
 checks. Until then, use a non-closing issue reference. A partial fix must not

@@ -87,6 +87,7 @@ suite and relevant mode tests. Use existing test tools.
 | Bytes | Unchanged outside approved replacement spans, including BOM/encoding/newlines |
 | API | Declarations, signatures, attributes, IDs and metadata unchanged |
 | Documentation | Authored text and retained references/attribution preserved |
+| Claims | [claim-review.md](claim-review.md) rules met; each sentence from `changed-claims.ps1` kept or given a source-backed reason |
 | Tests | `git diff --check` and suitable existing tests pass |
 | Evidence | Counts before/after, reports, pinned sources, commands and binary/source checks retained |
 

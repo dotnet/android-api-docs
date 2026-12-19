@@ -24,3 +24,31 @@ instead of guessing. Never update generated `docs\xml\index.xml`. After an
 apply run, parse every changed XML file and run `git diff --check`. The importer
 also excludes non-API `docs\xml\_filter.xml` and generated
 `docs\xml\FrameworksIndex` files.
+
+## Review documentation claims
+
+When you write, change or review text in `docs\xml`, follow
+[claim-review.md](skills/docs/references/claim-review.md). In a PR review,
+report each change that breaks one of these rules:
+
+1. Keep the Android version scope. A claim must be true on each Android
+   version where the member exists. Do not remove "On Android 12 and later",
+   an API level, a target-SDK rule or a permission branch unless pinned AOSP
+   source shows the same behavior on all those versions. A source-backed
+   correction to a different range is correct.
+2. Describe Android behavior, not Java SE or upstream Javadoc behavior. When
+   the Android implementation is different, the Android implementation is
+   correct. Examples: ICU collation rules, StAX types that exist only in
+   Java SE, and `SecurityManager` or jurisdiction-policy checks that Android
+   removes.
+3. Keep correct caveats from the current text. Each removed or changed
+   sentence that mentions an API, an Android version, "only", "may", a
+   permission, an exception or a qualifier needs a source-backed reason. The
+   PR description gives these reasons in a "Removed or changed claims"
+   section. Report a removed caveat that has no reason.
+
+The PR author lists those sentences with
+`pwsh .github\skills\docs\scripts\changed-claims.ps1` from the repository
+root. A reviewer that cannot run the script examines the removed lines and
+the added lines in the diff and compares them with the reasons in the PR
+description.
